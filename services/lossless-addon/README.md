@@ -36,3 +36,5 @@ Production deploys from GitHub Actions (`.github/workflows/lossless-addon-deploy
 `PAUSED = "true"` in `wrangler.toml` turns every search/stream away with HTTP 503 (apps back off for six hours); set it back to `"false"` and deploy to resume.
 
 Playback and downloads go straight from the provider to the device; the Worker never proxies audio. Cloudflare and upstream quotas still apply.
+
+The Worker is published at https://opentune-arabic-lossless.if12is.workers.dev (its manifests: /monochrome/, /archive/, /musopen/, /netease/ + manifest.json).
