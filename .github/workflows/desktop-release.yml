@@ -13,6 +13,10 @@ on:
   workflow_run:
     workflows: ["Release"]
     types: [completed]
+  # Pushing a branch named desktop-release/<tag> (e.g. desktop-release/v1.0.1) rebuilds and
+  # replaces that release's desktop files, the same as running this by hand.
+  push:
+    branches: ["desktop-release/**"]
   workflow_dispatch:
     inputs:
       tag:
@@ -23,14 +27,14 @@ permissions:
   contents: write
 
 concurrency:
-  group: desktop-release-${{ github.event.inputs.tag || github.event.workflow_run.head_sha }}
+  group: desktop-release-${{ github.event.inputs.tag || github.event.workflow_run.head_sha || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   # Which release, and the commit it was built from.
   release:
     if: >-
-      ${{ github.event_name == 'workflow_dispatch' ||
+      ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
     runs-on: ubuntu-latest
     outputs:
@@ -47,6 +51,7 @@ jobs:
           INPUT_TAG: ${{ github.event.inputs.tag }}
         run: |
           set -euo pipefail
+          if [ -z "$INPUT_TAG" ] && [[ "$GITHUB_REF" == refs/heads/desktop-release/* ]]; then INPUT_TAG="${GITHUB_REF#refs/heads/desktop-release/}"; fi
           tag="${INPUT_TAG:-v$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -n 1)}"
           if ! gh release view "$tag" > /dev/null 2>&1; then
             echo "::notice::No release $tag to attach desktop downloads to."
