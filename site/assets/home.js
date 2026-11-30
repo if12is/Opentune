@@ -46,7 +46,7 @@
 
   const fileRow = (a, label, hint, main) =>
     '<a class="file' + (main ? " main" : "") + '" href="' + esc(safe(a.browser_download_url)) + '">' + icon("i-down") +
-    "<b>" + label + "</b>" + (hint ? "<small>" + hint + "</small>" : "") + (a.size ? '<small class="ltr">' + mb(a.size) + "</small>" : "") + "</a>";
+    "<b>" + label + "</b>" + (hint ? '<small dir="ltr" class="ltr">' + hint + "</small>" : "") + (a.size ? '<small class="ltr">' + mb(a.size) + "</small>" : "") + "</a>";
   const ghRow = (text) => '<a class="file" href="' + LATEST_PAGE + '">' + icon("i-ext", "flip") + "<b>" + text + "</b></a>";
 
   function paintDownloads(rel) {

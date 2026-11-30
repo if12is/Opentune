@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 root = Path(__file__).resolve().parents[1]
 reports = root / 'website-reports'
 reports.mkdir(exist_ok=True)
-url = (root / 'site/together/index.html').as_uri()
+url = (root / 'site/together/index.html').as_uri() + '?lang=en'
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page(user_agent='Android Chrome')

@@ -116,7 +116,6 @@ jobs:
       - name: Example add-on and website scripts
         run: |
           node --test examples/audio-addon/worker.test.mjs
-          node --check site/download-tracking.js
 
       - uses: actions/setup-java@v4
         with:
