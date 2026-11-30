@@ -817,14 +817,16 @@ fun ArtworkPane(
     val offsetX = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val threshold = with(LocalDensity.current) { 96.dp.toPx() }
+    // Next is a swipe toward the start of the line: leftwards in English, rightwards in Arabic.
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
 
     Box(
         modifier
             .fillMaxWidth()
-            .pointerInput(Unit) {
+            .pointerInput(rtl) {
                 detectHorizontalDragGestures(
                     onDragEnd = {
-                        val dx = offsetX.value
+                        val dx = if (rtl) -offsetX.value else offsetX.value
                         when {
                             dx < -threshold -> onSwipeNext()
                             dx > threshold -> onSwipePrevious()
@@ -1739,8 +1741,9 @@ fun ArtworkSwipeArea(
 ) {
     val threshold = with(LocalDensity.current) { 96.dp.toPx() }
     var dx by remember { mutableFloatStateOf(0f) }
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     Box(
-        modifier.pointerInput(Unit) {
+        modifier.pointerInput(rtl) {
             detectHorizontalDragGestures(
                 onDragStart = { dx = 0f },
                 onDragEnd = {
@@ -1751,7 +1754,7 @@ fun ArtworkSwipeArea(
                 },
             ) { change, amount ->
                 change.consume()
-                dx += amount
+                dx += if (rtl) -amount else amount
             }
         },
         content = content,

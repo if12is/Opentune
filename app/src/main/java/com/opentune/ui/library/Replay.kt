@@ -285,6 +285,7 @@ internal fun ReplayStory(summary: ReplaySummary, range: ReplayRange, onDismiss: 
     }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     val go: (Int) -> Unit = { by -> page = (page + by).coerceIn(0, pages.lastIndex) }
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val p = pages[page]
         Box(
@@ -293,16 +294,16 @@ internal fun ReplayStory(summary: ReplaySummary, range: ReplayRange, onDismiss: 
                 .onKeyEvent { e ->
                     if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
                     when (e.key) {
-                        Key.DirectionRight -> { go(1); true }
-                        Key.DirectionLeft -> { go(-1); true }
+                        Key.DirectionRight -> { go(if (rtl) -1 else 1); true }
+                        Key.DirectionLeft -> { go(if (rtl) 1 else -1); true }
                         else -> false
                     }
                 }
-                .pointerInput(pages.size) {
+                .pointerInput(pages.size, rtl) {
                     detectTapGestures(
                         onPress = { held = true; tryAwaitRelease(); held = false },
                         onLongPress = { },
-                        onTap = { at -> go(if (at.x < size.width / 3f) -1 else 1) },
+                        onTap = { at -> go(if ((if (rtl) at.x > size.width * 2f / 3f else at.x < size.width / 3f)) -1 else 1) },
                     )
                 },
         ) {

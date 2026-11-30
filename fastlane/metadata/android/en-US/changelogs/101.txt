@@ -1,1 +1,5 @@
-1.0.1
+• Every screen checked in Arabic: home, library, player, lyrics, queue, settings, dialogs
+• Playback controls, seek bar, equalizer and sliders stay left to right in Arabic
+• Swipes, story taps and slide-ins follow the reading direction
+• Western digits in Arabic, and Latin words like "5 dB" no longer flip
+• About 25 more strings translated

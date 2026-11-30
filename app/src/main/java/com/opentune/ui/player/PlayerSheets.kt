@@ -154,7 +154,8 @@ private fun ValueSlider(
             Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             Text(format(value), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
-        Slider(value = value.coerceIn(range), onValueChange = { onChange(snap(it)) }, valueRange = range)
+        // Slower to faster, lower to higher: left to right in Arabic too, like the volume bar.
+        com.opentune.ui.theme.KeepLtr { Slider(value = value.coerceIn(range), onValueChange = { onChange(snap(it)) }, valueRange = range) }
     }
 }
 

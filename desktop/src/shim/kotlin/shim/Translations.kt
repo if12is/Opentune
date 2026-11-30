@@ -10,6 +10,9 @@ object Tr {
 
     fun t(english: String): String = english
 
+    /** [t], with left-to-right runs kept together in right-to-left languages: nothing to do in English. */
+    fun display(english: String): String = english
+
     /** [template] with `{0}`, `{1}`… replaced by [args] in order. */
     fun f(template: String, vararg args: Any?): String {
         if (args.isEmpty() || '{' !in template) return template

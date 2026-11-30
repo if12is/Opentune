@@ -155,7 +155,8 @@ private fun CommentRow(c: SongComments.Comment) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(c.author, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
+                // Isolated, so a handle like "@name" keeps its @ in front of it in right-to-left text.
+                Text("\u2068${c.author}\u2069", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
                     color = if (c.byCreator) scheme.primary else scheme.onSurface, maxLines = 1)
                 c.published?.let {
                     Text("  ·  $it", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant, maxLines = 1)
@@ -169,7 +170,7 @@ private fun CommentRow(c: SongComments.Comment) {
                         Text(" ${c.likes}", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
                     }
                     if (c.replies != null) {
-                        Text((if (c.likes != null) "    " else "") + "${c.replies} ${if (c.replies == "1") "reply" else "replies"}",
+                        Text((if (c.likes != null) "    " else "") + com.opentune.i18n.Tr.f(if (c.replies == "1") "{0} reply" else "{0} replies", c.replies),
                             style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
                     }
                 }

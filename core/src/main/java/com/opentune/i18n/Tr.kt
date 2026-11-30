@@ -143,6 +143,8 @@ object Tr {
 
     private const val LRM = '\u200E'
     private const val LATIN_TOKEN = "[A-Za-z0-9{}](?:[A-Za-z0-9{}.,:%+\\-'/&]*[A-Za-z0-9{}%])?"
+    /** A step number at the start of a line ("1. "), which would otherwise show as ".1" in right-to-left text. */
+    private val LIST_NUMBER = Regex("^\\d{1,2}[.)](?= )")
     private val LATIN_RUN = Regex("$LATIN_TOKEN(?: $LATIN_TOKEN)+")
 
     /**
@@ -150,8 +152,9 @@ object Tr {
      * between a number and Latin letters otherwise lets the bidi algorithm swap them ("dB 5").
      * A left-to-right mark on each side makes the run its own direction.
      */
-    internal fun isolateLatin(text: String): String =
-        LATIN_RUN.replace(text) { m -> if (m.value.any { it in 'A'..'Z' || it in 'a'..'z' }) "$LRM${m.value}$LRM" else m.value }
+    internal fun isolateLatin(text: String): String = LIST_NUMBER.replace(
+        LATIN_RUN.replace(text) { m -> if (m.value.any { it in 'A'..'Z' || it in 'a'..'z' }) "$LRM${m.value}$LRM" else m.value },
+    ) { m -> "$LRM${m.value}$LRM" }
 
     /** For tests: translations given directly. */
     internal fun useTable(tag: String, entries: Map<String, String>) { joined.clear(); isolated.clear(); table = entries; language = tag }

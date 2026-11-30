@@ -179,7 +179,7 @@ private fun DiscordWebPageView(
                     override fun onReceivedHttpError(view: WebView, request: android.webkit.WebResourceRequest, response: android.webkit.WebResourceResponse) {
                         if (request.isForMainFrame && !gone.get()) {
                             onLoading(false)
-                            onProblem("Discord's page returned HTTP ${response.statusCode}. Try Retry page shortly.")
+                            onProblem(com.opentune.i18n.Tr.f("Discord's page returned HTTP {0}. Try Retry page shortly.", response.statusCode))
                         }
                     }
                     override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) { if (!gone.get()) onLoading(true) }

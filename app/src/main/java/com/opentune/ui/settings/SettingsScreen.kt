@@ -1101,7 +1101,7 @@ private fun settingsSections(
                     ToggleRow("Skip non-music parts", pb.sponsorBlock, { v -> AppSettings.updatePlayback { it.copy(sponsorBlock = v) } }, summary = "Jumps over talking, skits and sponsor reads in music videos, from SponsorBlock", icon = Icons.Rounded.FastForward)
                 },
                 if (pb.sponsorBlock) Entry("SponsorBlock categories", "sponsorblock skip categories") {
-                    NavRow("What to skip", { sponsorBlockDialog = true }, summary = pb.sponsorBlockCategories.mapNotNull { SponsorBlock.CATEGORIES[it]?.label }.joinToString().ifEmpty { "Nothing" }, icon = Icons.Rounded.FastForward)
+                    NavRow("What to skip", { sponsorBlockDialog = true }, summary = pb.sponsorBlockCategories.mapNotNull { SponsorBlock.CATEGORIES[it]?.label }.joinToString(com.opentune.i18n.Tr.t(", ")) { com.opentune.i18n.Tr.t(it) }.ifEmpty { "Nothing" }, icon = Icons.Rounded.FastForward)
                 } else null,
                 Entry("Stop music on close from recents", "swipe away") {
                     ToggleRow("Stop music on close from recents", pb.stopOnTaskRemoved, { v -> AppSettings.updatePlayback { it.copy(stopOnTaskRemoved = v) } }, summary = "Stops playback when swiped away from recent apps", icon = Icons.Rounded.MusicOff)
@@ -1438,8 +1438,8 @@ private fun settingsSections(
                     val haptics = com.opentune.ui.components.rememberHaptics()
                     SettingRow(
                         "Haptic feedback",
-                        summary = com.opentune.ui.components.Haptics.label(ui.hapticStrength) +
-                                if (ui.hapticStrength > 0f) " · ${(ui.hapticStrength * 100).roundToInt()}%" else " · No taps or buzzes",
+                        summary = com.opentune.ui.components.Haptics.label(ui.hapticStrength).let { if (it == "Light" && com.opentune.ui.theme.isArabicUi) "خفيف" else com.opentune.i18n.Tr.t(it) } +
+                                if (ui.hapticStrength > 0f) " · ${(ui.hapticStrength * 100).roundToInt()}%" else com.opentune.i18n.Tr.t(" · No taps or buzzes"),
                         icon = Icons.Rounded.Vibration,
                         below = {
                             Slider(
@@ -1467,7 +1467,7 @@ private fun settingsSections(
                 Entry("Lyrics text size", "font bigger smaller") {
                     SettingRow(
                         "Lyrics text size",
-                        summary = "${(ui.lyricsTextScale * 100).roundToInt()}%" + if (ui.lyricsTextScale == 1f) " · Standard" else "",
+                        summary = "${(ui.lyricsTextScale * 100).roundToInt()}%" + if (ui.lyricsTextScale == 1f) " · " + com.opentune.i18n.Tr.t("Standard") else "",
                         icon = Icons.Rounded.FormatSize,
                         below = {
                             Slider(
@@ -1481,7 +1481,7 @@ private fun settingsSections(
                 },
                 Entry("Lyrics alignment", "lyrics center centre left align") {
                     SettingRow("Lyrics alignment", icon = Icons.Rounded.FormatAlignCenter, below = {
-                        PillSegmented(LyricsAlign.entries, ui.lyricsAlign, { it.label }, { a -> AppSettings.updateUi { it.copy(lyricsAlign = a) } })
+                        PillSegmented(LyricsAlign.entries, ui.lyricsAlign, { if (it == LyricsAlign.LEFT && com.opentune.ui.theme.isArabicUi) "Start" else it.label }, { a -> AppSettings.updateUi { it.copy(lyricsAlign = a) } })
                     })
                 },
                 Entry("Glow on the sung line", "lyrics glow shine highlight") {
@@ -1497,7 +1497,7 @@ private fun settingsSections(
                     NavRow(
                         "Lyrics sources",
                         { lyricsSourcesDialog = true },
-                        summary = lyricsSettings.ordered.filter { it.enabled }.joinToString(", then ") { it.source.label }.ifEmpty { "None: lyrics are off" },
+                        summary = lyricsSettings.ordered.filter { it.enabled }.joinToString(com.opentune.i18n.Tr.t(", then ")) { com.opentune.i18n.Tr.t(it.source.label) }.ifEmpty { "None: lyrics are off" },
                         icon = Icons.Rounded.TextFields,
                     )
                 },
@@ -1563,7 +1563,7 @@ private fun settingsSections(
                 Entry("Smart download limit", "automatic offline songs storage threshold") {
                     var limit by remember(lib.smartDownloadLimit) { mutableStateOf(lib.smartDownloadLimit.coerceIn(10, 500).toFloat()) }
                     SettingRow("Smart download limit", icon = Icons.Rounded.Storage,
-                        summary = "${limit.toInt()} songs · Space used depends on download quality", below = {
+                        summary = com.opentune.i18n.Tr.f("{0} songs · Space used depends on download quality", limit.toInt()), below = {
                             Slider(value = limit, onValueChange = { limit = (kotlin.math.round(it / 10f) * 10f).coerceIn(10f, 500f) },
                                 onValueChangeFinished = { AppSettings.updateLibrary { it.copy(smartDownloadLimit = limit.toInt()) } },
                                 valueRange = 10f..500f, steps = 48, enabled = lib.smartDownloads)
@@ -1572,7 +1572,7 @@ private fun settingsSections(
                 Entry("Smart download battery", "automatic offline battery threshold charging") {
                     var minimum by remember(lib.smartDownloadMinBattery) { mutableStateOf(lib.smartDownloadMinBattery.coerceIn(15, 80).toFloat()) }
                     SettingRow("Smart download battery", icon = Icons.Rounded.BatteryFull,
-                        summary = "At least ${minimum.toInt()}% battery, or while charging", below = {
+                        summary = com.opentune.i18n.Tr.f("At least {0}% battery, or while charging", minimum.toInt()), below = {
                             Slider(value = minimum, onValueChange = { minimum = (kotlin.math.round(it / 5f) * 5f).coerceIn(15f, 80f) },
                                 onValueChangeFinished = { AppSettings.updateLibrary { it.copy(smartDownloadMinBattery = minimum.toInt()) } },
                                 valueRange = 15f..80f, steps = 12, enabled = lib.smartDownloads)

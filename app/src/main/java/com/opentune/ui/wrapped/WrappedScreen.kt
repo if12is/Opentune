@@ -300,18 +300,23 @@ fun WrappedScreen(actions: SongActions, onBack: () -> Unit, nowMs: Long = System
             }
         }
     }
+    // The story reads from the start side: in Arabic its "back" edge is on the right.
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     Box(
         Modifier
             .fillMaxSize()
             .background(LOOKS[0].field)
-            .pointerInput(slides.size) {
+            .pointerInput(slides.size, rtl) {
                 detectTapGestures(
                     onPress = {
                         held = true
                         tryAwaitRelease()
                         held = false
                     },
-                    onTap = { at -> if (at.x < size.width * 0.3f) go(index - 1, at) else go(index + 1, at) },
+                    onTap = { at ->
+                        val back = if (rtl) at.x > size.width * 0.7f else at.x < size.width * 0.3f
+                        if (back) go(index - 1, at) else go(index + 1, at)
+                    },
                 )
             },
     ) {
