@@ -1,5 +1,5 @@
-/** The publisher's own add-on server, whose source needs this browser verified. Unset by default: no protected source. */
-export const OFFICIAL_ADDON: string = import.meta.env.VITE_OFFICIAL_ADDON_ORIGIN || '';
+/** OpenTune Arabic's own lossless add-on server (a Cloudflare Worker, services/lossless-addon); its sources need this browser verified. VITE_OFFICIAL_ADDON_ORIGIN overrides it. */
+export const OFFICIAL_ADDON: string = import.meta.env.VITE_OFFICIAL_ADDON_ORIGIN || 'https://opentune-arabic-lossless.if12is.workers.dev';
 import { t } from '@/i18n';
 type Session = { key: CryptoKey; session: string; expires: number; offset: number };
 export type Pairing = { id: string; poll: string; code: string; link: string; expires: number; key: CryptoKey };

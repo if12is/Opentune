@@ -127,8 +127,12 @@ internal object Addons {
     // ---- The published catalog ---------------------------------------------------
 
     /** Where the website says the owner's server is; the catalog is only ever read from one of these. */
-    private const val CONFIG_URL = "https://if12is.github.io/Opentune/usage-config.json"
-    private val CATALOG_HOSTS = emptySet<String>() // none in the fork: the owner-curated catalog is off until a host is named
+    /** OpenTune Arabic's built-in lossless sources, from the fork's own Cloudflare Worker (services/lossless-addon). */
+    internal val BUILT_IN: List<Published> = listOf(
+        Published("archive", "Internet Archive (FLAC)", "${AddonPairing.OFFICIAL}/archive/manifest.json", true),
+        Published("musopen", "Musopen Classical (FLAC)", "${AddonPairing.OFFICIAL}/musopen/manifest.json", true),
+        Published("netease", "NetEase (FLAC)", "${AddonPairing.OFFICIAL}/netease/manifest.json", true),
+    )
     private const val REFRESH_MS = 15 * 60_000L
     @Volatile private var lastCheck = 0L
 
@@ -167,7 +171,7 @@ internal object Addons {
      * Folds in what the owner publishes; quiet on failure, the list as it was
      * keeps working. As on the phone, the signed configuration from the
      * owner's server (its /control/ page) decides; only when it carries no
-     * list is the older catalog behind the website's usage address asked.
+     * list is the built-in official list used.
      */
     suspend fun syncPublished(force: Boolean = false): Boolean = withContext(Dispatchers.IO) {
         if (!force && System.currentTimeMillis() - lastCheck < REFRESH_MS) return@withContext true
@@ -179,11 +183,7 @@ internal object Addons {
                     val url = runCatching { manifestUrl(s.url) }.getOrNull() ?: return@mapNotNull null
                     Published(s.id, s.name.take(80), url, s.enabled)
                 }
-            } else {
-                val base = JSONObject(text(CONFIG_URL)).getString("apiBase").toHttpUrl()
-                require(base.isHttps && base.host in CATALOG_HOSTS) { "Unexpected source catalog address" }
-                publishedOf(text(base.newBuilder().encodedPath("/v1/addons").build().toString()))
-            }
+            } else BUILT_IN
             lastCheck = System.currentTimeMillis()
             val merged = merge(saved.value.sources, published)
             if (merged != saved.value.sources) save { it.copy(sources = merged) }
@@ -306,7 +306,7 @@ internal object Addons {
  * signed with it. Access lasts up to 12 hours; the key never leaves this computer.
  */
 internal object AddonPairing {
-    const val OFFICIAL = "https://addon-opentune.rethinknow.in"
+    const val OFFICIAL = "https://opentune-arabic-lossless.if12is.workers.dev"
     /** The Origin this app pairs under; the server and the phone know it (services/lossless-addon/auth.mjs). */
     private const val ORIGIN = "opentune-desktop://app"
 

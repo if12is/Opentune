@@ -58,12 +58,12 @@ class SourcesTest {
 
     @Test fun thePublishedCatalogFoldsInLikeOnThePhone() {
         val published = Addons.publishedOf(
-            """{"sources":[{"id":"mono","name":"Monochrome","url":"https://addon-opentune.rethinknow.in/monochrome/manifest.json","enabled":true},
+            """{"sources":[{"id":"mono","name":"Monochrome","url":"https://opentune-arabic-lossless.if12is.workers.dev/monochrome/manifest.json","enabled":true},
                {"id":"bad id!","name":"X","url":"https://x.example/manifest.json"},
-               {"id":"net","name":"NetEase","url":"https://addon-opentune.rethinknow.in/netease","enabled":false}]}""",
+               {"id":"net","name":"NetEase","url":"https://opentune-arabic-lossless.if12is.workers.dev/netease","enabled":false}]}""",
         )
         assertEquals(listOf("mono", "net"), published.map { it.id })
-        assertEquals("https://addon-opentune.rethinknow.in/netease/manifest.json", published[1].url)
+        assertEquals("https://opentune-arabic-lossless.if12is.workers.dev/netease/manifest.json", published[1].url)
         val mine = Addons.Source("mine", "Mine", "https://mine.example/manifest.json")
         val stale = Addons.Source("admin:gone", "Gone", "https://gone.example/manifest.json", admin = true)
         val turnedOff = Addons.Source("admin:mono", "Old name", "https://old.example/manifest.json", enabled = false, admin = true)
@@ -85,10 +85,19 @@ class SourcesTest {
     }
 
     @Test fun onlyTheOfficialServersSearchesAreSigned() {
-        assertTrue(AddonPairing.protects("https://addon-opentune.rethinknow.in/monochrome/search?q=a"))
-        assertFalse(AddonPairing.protects("https://addon-opentune.rethinknow.in/monochrome/manifest.json"))
+        assertTrue(AddonPairing.protects("https://opentune-arabic-lossless.if12is.workers.dev/monochrome/search?q=a"))
+        assertFalse(AddonPairing.protects("https://opentune-arabic-lossless.if12is.workers.dev/monochrome/manifest.json"))
         assertFalse(AddonPairing.protects("https://other.example/monochrome/search?q=a"))
         assertEquals(emptyMap<String, String>(), AddonPairing.headersFor("https://other.example/search?q=a"))
+    }
+
+    @Test fun theBuiltInCatalogPointsAtTheForkServer() {
+        assertTrue(Addons.BUILT_IN.isNotEmpty())
+        for (p in Addons.BUILT_IN) {
+            assertTrue(p.url, p.url.startsWith(AddonPairing.OFFICIAL + "/"))
+            assertTrue(p.url.endsWith("/manifest.json"))
+            assertTrue(Addons.manifestUrl(p.url) == p.url)
+        }
     }
 
     @Test fun songLengthsReadAsSeconds() {

@@ -1,5 +1,6 @@
 import { currentConfig, refreshConfig } from '@/config/remote';
 import { endpoint, type Addon } from '@opentune/shared/addons';
+import { OFFICIAL_ADDON } from './verification';
 
 /**
  * Where the site says the publisher's server is; the catalog is only ever read from one of these hosts.
@@ -13,7 +14,14 @@ const REFRESH_MS = 15 * 60_000;
 export type Published = { id: string; name: string; url: string; enabled?: boolean };
 
 /** The publisher's own servers. Their /monochrome/ manifest, and the root one that aliases it, are no longer offered. */
-const OWN_HOSTS = CATALOG_HOSTS;
+const OWN_HOSTS = [...CATALOG_HOSTS, new URL(OFFICIAL_ADDON).hostname];
+
+/** OpenTune Arabic's built-in lossless sources (Monochrome is served by the Worker but deliberately not offered). Used when no catalog is configured. */
+export const BUILT_IN: Published[] = [
+  { id: 'archive', name: 'Internet Archive (FLAC)', url: `${OFFICIAL_ADDON}/archive/manifest.json` },
+  { id: 'musopen', name: 'Musopen Classical (FLAC)', url: `${OFFICIAL_ADDON}/musopen/manifest.json` },
+  { id: 'netease', name: 'NetEase (FLAC)', url: `${OFFICIAL_ADDON}/netease/manifest.json` },
+];
 
 /** A Monochrome source saved before it was removed: dropped from the list, so songs play from the others. */
 export function isRetiredSource(url: string): boolean {
@@ -66,7 +74,7 @@ export async function fetchPublished(force = false): Promise<Published[] | null>
   await refreshConfig(force);
   const configured = currentConfig().data.sources;
   if (configured !== null) return publishedOf({ sources: configured });
-  if (!CONFIG_URL) return null;
+  if (!CONFIG_URL) return BUILT_IN;
   if (!force && lastCheck && Date.now() - lastCheck < REFRESH_MS) return null;
   running ??= (async () => {
     const config = (await (await fetch(CONFIG_URL, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(8000) })).json()) as { apiBase?: unknown };

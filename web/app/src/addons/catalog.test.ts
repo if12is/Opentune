@@ -42,3 +42,15 @@ describe('published sources', () => {
     expect(() => publishedOf({ sources: 'nope' })).toThrow();
   });
 });
+
+describe('built-in official sources', () => {
+  it('offers the fork Worker’s lossless sources, none of them retired', async () => {
+    const { BUILT_IN } = await import('./catalog');
+    const { OFFICIAL_ADDON } = await import('./verification');
+    expect(BUILT_IN.length).toBeGreaterThan(0);
+    for (const s of BUILT_IN) {
+      expect(s.url.startsWith(`${OFFICIAL_ADDON}/`)).toBe(true);
+      expect(isRetiredSource(s.url)).toBe(false);
+    }
+  });
+});

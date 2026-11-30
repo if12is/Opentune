@@ -21,16 +21,30 @@ REPLACEMENTS = [
     ("github.com/justshivv/Opentune", "github.com/if12is/Opentune"),
     ("justshivv.github.io/Opentune", "if12is.github.io/Opentune"),
     ("raw.githubusercontent.com/justshivv/Opentune", "raw.githubusercontent.com/if12is/Opentune"),
+    # Upstream's lossless add-on Worker -> the fork's own (services/lossless-addon).
+    ("opentune-lossless-addon.create-a-new-site-with-sites.workers.dev", "opentune-arabic-lossless.if12is.workers.dev"),
 ]
 
 # Paths the fork removed on purpose; upstream may add them back.
 DROPPED = [
     "usage-api",
-    "services",
+    # services/lossless-addon is ours (Cloudflare Worker); only the upstream VPS/usage/dashboard parts are dropped.
+    "services/lossless-addon/vps",
+    "services/lossless-addon/reports",
+    "services/lossless-addon/server.mjs",
+    "services/lossless-addon/server.test.mjs",
+    "services/lossless-addon/usage-server.mjs",
+    "services/lossless-addon/usage-server.test.mjs",
+    "services/lossless-addon/control.mjs",
+    "services/lossless-addon/control.test.mjs",
+    "services/lossless-addon/control-ui.test.mjs",
+    "services/lossless-addon/control.js",
+    "services/lossless-addon/control.css",
+    "services/lossless-addon/control.html",
+    "services/lossless-addon/pool.mjs",
+    "services/lossless-addon/pool.test.mjs",
     ".github/workflows/usage-api.yml",
     ".github/workflows/usage-insights.yml",
-    ".github/workflows/lossless-addon.yml",
-    ".github/workflows/lossless-addon-deploy.yml",
     ".github/workflows/addon-probe.yml",
     ".github/workflows/addon-verification-clients.yml",
     ".github/workflows/store-package.yml",
@@ -53,6 +67,7 @@ TEXT_SUFFIXES = {
 WATCH = [
     (re.compile(r"discord\.gg/|discord\.com/invite", re.I), "Discord invite link"),
     (re.compile(r"workers\.dev", re.I), "Cloudflare Worker host (possibly upstream telemetry)"),
+    (re.compile(r"opentune-lossless-addon|rethinknow", re.I), "upstream add-on identity (the fork uses opentune-arabic-lossless)"),
     (re.compile(r"justshivv", re.I), "mention of the original developer"),
 ]
 # Lines that are allowed to name the original developer.
