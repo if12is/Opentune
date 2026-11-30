@@ -284,6 +284,9 @@ private fun TimeBar(position: () -> Long, durationMs: Long, onSeek: (Long) -> Un
     val p = position()
     val fraction = drag ?: if (durationMs > 0) (p.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
     val shownMs = (fraction * durationMs).toLong()
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+    ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(formatTime(shownMs), style = MaterialTheme.typography.labelLarge, color = scheme.primary)
         Box(
@@ -309,6 +312,7 @@ private fun TimeBar(position: () -> Long, durationMs: Long, onSeek: (Long) -> Un
                 },
         )
         Text("-" + formatTime((durationMs - shownMs).coerceAtLeast(0)), style = MaterialTheme.typography.labelLarge, color = scheme.primary)
+    }
     }
 }
 

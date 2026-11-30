@@ -8,6 +8,7 @@ import { usePlayer } from '@/state/player';
 import type { CTrack } from './messages';
 import { moveQueuedRemote, playQueuedRemote, removeQueuedRemote } from './connect';
 import type { Device } from './session';
+import { t } from '@/i18n';
 
 const square = 'grid size-7 place-items-center rounded-[6px] text-secondary transition-colors duration-150 hover:bg-quinary aria-pressed:text-key';
 
@@ -63,22 +64,16 @@ function RemoteRow({
       </div>
       {anchor && (
         <Menu anchor={anchor} onClose={close} label={track.title}>
-          <MenuItem onSelect={() => (close(), playQueuedRemote(at, track))}>Play Now</MenuItem>
+          <MenuItem onSelect={() => (close(), playQueuedRemote(at, track))}>{t('Play Now')}</MenuItem>
           {count > 1 && <MenuSeparator />}
           {at > 0 && (
-            <MenuItem icon={<ArrowUp size={15} />} onSelect={() => (close(), moveQueuedRemote(at, at - 1, track))}>
-              Move Up
-            </MenuItem>
+            <MenuItem icon={<ArrowUp size={15} />} onSelect={() => (close(), moveQueuedRemote(at, at - 1, track))}>{t('Move Up')}</MenuItem>
           )}
           {at < count - 1 && (
-            <MenuItem icon={<ArrowDown size={15} />} onSelect={() => (close(), moveQueuedRemote(at, at + 1, track))}>
-              Move Down
-            </MenuItem>
+            <MenuItem icon={<ArrowDown size={15} />} onSelect={() => (close(), moveQueuedRemote(at, at + 1, track))}>{t('Move Down')}</MenuItem>
           )}
           <MenuSeparator />
-          <MenuItem destructive onSelect={() => (close(), removeQueuedRemote(at, track))}>
-            Remove from Up Next
-          </MenuItem>
+          <MenuItem destructive onSelect={() => (close(), removeQueuedRemote(at, track))}>{t('Remove from Up Next')}</MenuItem>
         </Menu>
       )}
     </li>
@@ -100,11 +95,11 @@ export function RemoteUpNext({ device }: { device: Device }) {
   return (
     <>
       <div className="flex items-center gap-1.5 px-5 pt-[23px] pb-3">
-        <h3 className="flex-1 type-title-2-emphasized">Up Next</h3>
+        <h3 className="flex-1 type-title-2-emphasized">{t('Up Next')}</h3>
         {queue.length > 1 && (
           <button
             className={square}
-            aria-label="Shuffle"
+            aria-label={t('Shuffle')}
             title={shuffle ? 'Shuffle is on there' : 'Shuffle Up Next there'}
             aria-pressed={shuffle}
             // Goes to the device playing (player.ts sends shuffle there while it plays elsewhere).
@@ -131,7 +126,7 @@ export function RemoteUpNext({ device }: { device: Device }) {
             ))}
           </ul>
         ) : (
-          <p className="px-2.5 type-callout text-secondary">Nothing after this one.</p>
+          <p className="px-2.5 type-callout text-secondary">{t('Nothing after this one.')}</p>
         )}
       </div>
     </>

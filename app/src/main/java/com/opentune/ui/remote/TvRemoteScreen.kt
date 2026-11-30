@@ -426,6 +426,7 @@ private fun Trackpad(send: (RemoteMessage) -> Unit, config: TrackpadConfig, hapt
 @Composable
 private fun ButtonPad(send: (RemoteMessage) -> Unit, haptics: () -> Unit) {
     fun key(k: RemoteKey, repeat: Boolean = false) = send(RemoteMessage.Key(k, repeat))
+    com.opentune.ui.theme.KeepLtr {
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly) {
         DPad(
             onKey = { k, repeat -> if (!repeat) haptics(); key(k, repeat) },
@@ -436,6 +437,7 @@ private fun ButtonPad(send: (RemoteMessage) -> Unit, haptics: () -> Unit) {
             PadButton(Icons.Rounded.FastForward, "Forward 10 seconds", repeating = { r -> key(RemoteKey.FORWARD, r) }) { }
             PadButton(Icons.Rounded.SkipNext, "Next") { haptics(); key(RemoteKey.NEXT) }
         }
+    }
     }
 }
 

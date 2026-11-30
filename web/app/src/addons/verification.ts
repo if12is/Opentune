@@ -1,4 +1,6 @@
-export const OFFICIAL_ADDON = 'https://addon-opentune.rethinknow.in';
+/** The publisher's own add-on server, whose source needs this browser verified. Unset by default: no protected source. */
+export const OFFICIAL_ADDON: string = import.meta.env.VITE_OFFICIAL_ADDON_ORIGIN || '';
+import { t } from '@/i18n';
 type Session = { key: CryptoKey; session: string; expires: number; offset: number };
 export type Pairing = { id: string; poll: string; code: string; link: string; expires: number; key: CryptoKey };
 const bytes = (s: string) => new TextEncoder().encode(s);
@@ -35,14 +37,14 @@ export async function startPairing(): Promise<Pairing> {
   const keys = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
   const publicKey = await crypto.subtle.exportKey('jwk', keys.publicKey);
   const result = await call('/auth/web/start', { key: publicKey });
-  if (typeof result.id !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(result.id) || typeof result.poll !== 'string' || typeof result.code !== 'string' || typeof result.expires !== 'number') throw new Error('Invalid browser verification response');
+  if (typeof result.id !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(result.id) || typeof result.poll !== 'string' || typeof result.code !== 'string' || typeof result.expires !== 'number') throw new Error(t('Invalid browser verification response'));
   return { id: result.id, poll: result.poll, code: result.code, expires: result.expires, link: 'opentune://addon-approve?id=' + result.id, key: keys.privateKey };
 }
 export async function pollPairing(pair: Pairing): Promise<boolean> {
-  if (Date.now() >= pair.expires) throw new Error('Request expired. Start verification again.');
+  if (Date.now() >= pair.expires) throw new Error(t('Request expired. Start verification again.'));
   const result = await call('/auth/web/status', { id: pair.id, poll: pair.poll });
   if (!result.session) return false;
-  if (typeof result.session !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(result.session) || typeof result.expires !== 'number' || typeof result.serverTime !== 'number') throw new Error('Invalid verification response');
+  if (typeof result.session !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(result.session) || typeof result.expires !== 'number' || typeof result.serverTime !== 'number') throw new Error(t('Invalid verification response'));
   await stored({ key: pair.key, session: result.session, expires: result.expires, offset: result.serverTime - Date.now() });
   return true;
 }
@@ -51,7 +53,7 @@ export async function verifiedUntil(): Promise<number> {
 }
 export async function disconnectVerification(): Promise<void> { await stored(null); }
 export function isOfficialAddon(url: string): boolean {
-  try { return new URL(url).origin === OFFICIAL_ADDON; } catch { return false; }
+  try { return !!OFFICIAL_ADDON && new URL(url).origin === OFFICIAL_ADDON; } catch { return false; }
 }
 export function needsVerification(url: string): boolean {
   const u = new URL(url); return isOfficialAddon(url) && u.pathname !== '/' && !u.pathname.endsWith('/manifest.json') && !u.pathname.endsWith('/health');
@@ -59,7 +61,7 @@ export function needsVerification(url: string): boolean {
 export async function verificationHeaders(url: string): Promise<Record<string, string>> {
   if (!needsVerification(url)) return {};
   const value = await stored();
-  if (!value || value.expires <= Date.now() + value.offset) throw new Error('Open Settings › Audio sources and verify this browser with the official NepTune app');
+  if (!value || value.expires <= Date.now() + value.offset) throw new Error(t('Open Settings › Audio sources and verify this browser with the official OpenTune Arabic app'));
   const time = String(Date.now() + value.offset), nonce = b64(crypto.getRandomValues(new Uint8Array(24))), u = new URL(url);
   const message = ['OpenTune-Addon-v1', value.session, time, nonce, 'GET', u.pathname + u.search, await hash('')].join('\n');
   const signature = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, value.key, bytes(message));

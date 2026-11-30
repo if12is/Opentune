@@ -15,6 +15,7 @@ import { useArtworkColor, type ArtworkColor } from '@/lib/artworkColor';
 import { usePageTint } from '@/lib/usePageTint';
 import { toast } from '@/components/Toast';
 import { ArtistSkeleton } from '@/skeletons/PageSkeletons';
+import { t } from '@/i18n';
 
 /** The smaller round buttons either side of Play, glass over the photograph. */
 const heroSide =
@@ -34,17 +35,17 @@ function SubscribeButton({ name, subscription }: { name: string; subscription: {
         subscribed ? 'bg-[#0000004d] text-white enabled:hover:bg-[#00000066] [backdrop-filter:blur(20px)_saturate(1.6)]' : 'bg-white text-black enabled:hover:brightness-95'
       }`}
       aria-pressed={subscribed}
-      aria-label={subscribed ? `Unsubscribe from ${name}` : `Subscribe to ${name}`}
+      aria-label={subscribed ? t('Unsubscribe from {name}', { name }) : t('Subscribe to {name}', { name })}
       disabled={change.isPending}
       onClick={() =>
         change.mutate(
           { channelId, subscribed: !subscribed },
-          { onError: () => toast(subscribed ? 'Couldn’t unsubscribe. Try again.' : 'Couldn’t subscribe. Try again.') },
+          { onError: () => toast(subscribed ? t('Couldn’t unsubscribe. Try again.') : t('Couldn’t subscribe. Try again.')) },
         )
       }
     >
       {subscribed && <Check size={14} strokeWidth={2.6} />}
-      {subscribed ? 'Subscribed' : 'Subscribe'}
+      {subscribed ? t('Subscribed') : t('Subscribe')}
     </button>
   );
 }
@@ -164,7 +165,7 @@ export default function ArtistPage() {
   if (!artist.data) return <ArtistSkeleton />;
 
   const data = artist.data;
-  const topSongs = { title: `${data.name}: Top Songs`, type: 'artist' as const, id: data.id };
+  const topSongs = { title: t('{name}: Top Songs', { name: data.name }), type: 'artist' as const, id: data.id };
   const play = () => playList(data.topSongs, 0, { source: topSongs });
   return (
     <>
@@ -212,8 +213,8 @@ export default function ArtistPage() {
           <div className="mt-2.5 flex items-center gap-4">
             <button
               className={heroSide}
-              aria-label={`Shuffle ${data.name}`}
-              title="Shuffle"
+              aria-label={t('Shuffle {name}', { name: data.name })}
+              title={t('Shuffle')}
               disabled={!data.topSongs.length}
               onClick={() => shuffleList(data.topSongs, { source: topSongs })}
             >
@@ -229,7 +230,7 @@ export default function ArtistPage() {
                   ? ({ '--play-fill': apple.keyColor ?? '#ffffff', '--play-glyph': apple.background } as CSSProperties)
                   : undefined
               }
-              aria-label={`Play ${data.name}`}
+              aria-label={t('Play {name}', { name: data.name })}
               disabled={!data.topSongs.length}
               onClick={play}
             >
@@ -237,14 +238,14 @@ export default function ArtistPage() {
             </button>
             <button
               className={heroSide}
-              aria-label={`${data.name} Radio`}
-              title="Radio"
+              aria-label={t('{title} Radio', { title: data.name })}
+              title={t('Radio')}
               disabled={!data.topSongs.length}
               onClick={() => {
                 const player = usePlayer.getState();
                 // The top song, then AutoPlay keeps the artist's sound going.
                 if (!player.autoplay) player.setAutoplay(true);
-                player.playTrack(data.topSongs[0]!, { title: `${data.name} Radio`, type: 'radio', id: data.id });
+                player.playTrack(data.topSongs[0]!, { title: t('{title} Radio', { title: data.name }), type: 'radio', id: data.id });
               }}
             >
               <Radio size={18} strokeWidth={2.2} />
@@ -253,14 +254,12 @@ export default function ArtistPage() {
           {!apple && appleUngranted.length > 0 && (
             // The lyrics panel's permission notice, as a pill over the photograph.
             <div className="mt-3 flex items-center gap-2.5 rounded-[999px] bg-[#0000004d] py-1.5 pe-2 ps-3.5 type-callout text-[#ffffffcc] [backdrop-filter:blur(20px)_saturate(1.6)]">
-              <span>Apple Music artist art needs the extension’s permission.</span>
+              <span>{t('Apple Music artist art needs the extension’s permission.')}</span>
               <button
                 className="flex-none rounded-[999px] bg-[#ffffff26] px-2.5 py-1 type-callout-emphasized text-white hover:bg-[#ffffff40]"
                 // Stays until the extension confirms the grant (checked when this tab comes back).
                 onClick={requestAppleAccess}
-              >
-                Allow
-              </button>
+              >{t('Allow')}</button>
             </div>
           )}
         </div>
@@ -268,7 +267,7 @@ export default function ArtistPage() {
 
       {data.topSongs.length > 0 && (
         <TrackShelf
-          title="Top Songs"
+          title={t('Top Songs')}
           to={data.topSongsSeeAll ? browseHref(data.topSongsSeeAll) : null}
           tracks={data.topSongs}
           source={topSongs}
@@ -278,9 +277,9 @@ export default function ArtistPage() {
       <Shelves shelves={data.shelves} />
 
       {data.description && (
-        <section className="mx-(--body-gutter) mt-3 mb-10" aria-label={`About ${data.name}`}>
-          <h2 className="type-title-2-emphasized">About {data.name}</h2>
-          <p className="mt-2 max-w-[720px] type-body-tall whitespace-pre-line text-secondary">{data.description}</p>
+        <section className="mx-(--body-gutter) mt-3 mb-10" aria-label={t('About {name}', { name: data.name })}>
+          <h2 className="type-title-2-emphasized">{t('About {name}', { name: data.name })}</h2>
+          <p className="mt-2 max-w-[720px] type-body-tall whitespace-pre-line text-secondary" dir="auto">{data.description}</p>
         </section>
       )}
     </>

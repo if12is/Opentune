@@ -1,16 +1,19 @@
 import { currentConfig, refreshConfig } from '@/config/remote';
 import { endpoint, type Addon } from '@opentune/shared/addons';
 
-/** Where the site says the owner's server is; the catalog is only ever read from one of these. */
-const CONFIG_URL = 'https://justshivv.github.io/Opentune/usage-config.json';
-const CATALOG_HOSTS = ['addon-opentune.rethinknow.in', 'opentune-usage.create-a-new-site-with-sites.workers.dev'];
+/**
+ * Where the site says the publisher's server is; the catalog is only ever read from one of these hosts.
+ * Both are unset by default (no published catalog); VITE_ADDON_CONFIG_URL and VITE_ADDON_CATALOG_HOSTS (comma separated) set them.
+ */
+const CONFIG_URL: string = import.meta.env.VITE_ADDON_CONFIG_URL || '';
+const CATALOG_HOSTS: string[] = String(import.meta.env.VITE_ADDON_CATALOG_HOSTS || '').split(',').map((h) => h.trim()).filter(Boolean);
 /** As on Android: looked at on start and when Audio sources opens, at most this often. */
 const REFRESH_MS = 15 * 60_000;
 
 export type Published = { id: string; name: string; url: string; enabled?: boolean };
 
-/** OpenTune's own servers. Their /monochrome/ manifest, and the root one that aliases it, are no longer offered. */
-const OWN_HOSTS = ['addon-opentune.rethinknow.in', 'opentune-lossless-addon.create-a-new-site-with-sites.workers.dev'];
+/** The publisher's own servers. Their /monochrome/ manifest, and the root one that aliases it, are no longer offered. */
+const OWN_HOSTS = CATALOG_HOSTS;
 
 /** A Monochrome source saved before it was removed: dropped from the list, so songs play from the others. */
 export function isRetiredSource(url: string): boolean {
@@ -63,6 +66,7 @@ export async function fetchPublished(force = false): Promise<Published[] | null>
   await refreshConfig(force);
   const configured = currentConfig().data.sources;
   if (configured !== null) return publishedOf({ sources: configured });
+  if (!CONFIG_URL) return null;
   if (!force && lastCheck && Date.now() - lastCheck < REFRESH_MS) return null;
   running ??= (async () => {
     const config = (await (await fetch(CONFIG_URL, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(8000) })).json()) as { apiBase?: unknown };

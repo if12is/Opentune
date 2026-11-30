@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+
+vi.hoisted(() => { vi.stubEnv('VITE_OFFICIAL_ADDON_ORIGIN', 'https://addon.example.test'); });
 import { OFFICIAL_ADDON, isOfficialAddon, needsVerification, verificationHeaders } from './verification';
 
 afterEach(() => vi.unstubAllGlobals());

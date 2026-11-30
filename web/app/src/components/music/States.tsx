@@ -1,6 +1,7 @@
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { config } from '@/config';
 import { isMobileBrowser } from '@/lib/platform';
+import { t } from '@/i18n';
 
 /** A page-sized message, centred: also the Spotify page's sign-in invitation. */
 export const stateStyles = {
@@ -14,29 +15,21 @@ export const stateStyles = {
  * In place of a YouTube page when the extension isn't installed (prompt §1): an invitation, not an error.
  * A phone browser can't install it, so there it points at the Android app, as the shell's banner does.
  */
-export function NeedsExtension({ what = 'YouTube Music' }: { what?: string }) {
+export function NeedsExtension({ what = t('YouTube Music') }: { what?: string }) {
   if (isMobileBrowser()) {
     return (
       <div className={stateStyles.state}>
-        <p className={stateStyles.title}>Browse {what} in the NepTune app</p>
-        <p className={stateStyles.detail}>
-          This page reaches YouTube Music through the NepTune extension, which phone browsers can’t run. The Android app has everything.
-        </p>
-        <a href={config.androidAppUrl} target="_blank" rel="noreferrer" className={stateStyles.button}>
-          Get the App
-        </a>
+        <p className={stateStyles.title}>{t('Browse {what} in the OpenTune Arabic app', { what })}</p>
+        <p className={stateStyles.detail}>{t('This page reaches YouTube Music through the OpenTune Arabic extension, which phone browsers can’t run. The Android app has everything.')}</p>
+        <a href={config.androidAppUrl} target="_blank" rel="noreferrer" className={stateStyles.button}>{t('Get the App')}</a>
       </div>
     );
   }
   return (
     <div className={stateStyles.state}>
-      <p className={stateStyles.title}>Browse {what} with the NepTune extension</p>
-      <p className={stateStyles.detail}>
-        The extension lets this page reach YouTube Music from your own browser. Addons and lyrics work without it.
-      </p>
-      <PrefetchLink to="/extension" className={stateStyles.button}>
-        Get the Extension
-      </PrefetchLink>
+      <p className={stateStyles.title}>{t('Browse {what} with the OpenTune Arabic extension', { what })}</p>
+      <p className={stateStyles.detail}>{t('The extension lets this page reach YouTube Music from your own browser. Addons and lyrics work without it.')}</p>
+      <PrefetchLink to="/extension" className={stateStyles.button}>{t('Get the Extension')}</PrefetchLink>
     </div>
   );
 }
@@ -44,11 +37,9 @@ export function NeedsExtension({ what = 'YouTube Music' }: { what?: string }) {
 export function LoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   return (
     <div className={stateStyles.state}>
-      <p className={stateStyles.title}>Couldn’t load this page</p>
+      <p className={stateStyles.title}>{t('Couldn’t load this page')}</p>
       <p className={stateStyles.detail}>{error instanceof Error ? error.message : String(error)}</p>
-      <button className={stateStyles.button} onClick={onRetry}>
-        Try Again
-      </button>
+      <button className={stateStyles.button} onClick={onRetry}>{t('Try Again')}</button>
     </div>
   );
 }
@@ -66,10 +57,8 @@ export function EmptyState({ title, detail }: { title: string; detail?: string }
 export function LoadMoreError({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="flex items-center justify-center gap-2.5 px-(--body-gutter) pt-6 pb-10 type-callout text-secondary">
-      <span>Couldn’t load more.</span>
-      <button className="type-callout-emphasized text-key" onClick={onRetry}>
-        Try Again
-      </button>
+      <span>{t('Couldn’t load more.')}</span>
+      <button className="type-callout-emphasized text-key" onClick={onRetry}>{t('Try Again')}</button>
     </div>
   );
 }

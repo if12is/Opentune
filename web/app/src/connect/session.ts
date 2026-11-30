@@ -1,3 +1,4 @@
+import { t as tr } from '@/i18n';
 import { newPrivateKey, publicKeyOf } from '@/together/crypto';
 import { RelayPool, signedEvent, type NostrEvent } from '@/together/nostr';
 import { RELAYS, type Transport, type TransportFactory } from '@/together/session';
@@ -841,6 +842,6 @@ export class ConnectSession {
 
   private nameOf(id: string): string {
     if (id === this.myId) return this.myName;
-    return this.devices.get(id)?.name || 'The other device';
+    return this.devices.get(id)?.name || tr('The other device');
   }
 }

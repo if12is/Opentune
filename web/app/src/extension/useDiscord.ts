@@ -5,6 +5,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { queryClient } from '@/lib/queryClient';
 import { extensionQueryKey, useExtension } from './useExtension';
+import { t } from '@/i18n';
 
 /**
  * Discord rich presence (prompt §7.2–7.3). The extension holds the account
@@ -58,7 +59,7 @@ export function useDiscord(): DiscordStatus {
 
 function bridgeCall() {
   const extension = detected();
-  if (!extension) throw new Error('The extension is not installed');
+  if (!extension) throw new Error(t('The extension is not installed'));
   return extension.bridge;
 }
 

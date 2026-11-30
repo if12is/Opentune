@@ -9,7 +9,10 @@
   if (state.length !== 1 || !/^[A-Za-z0-9_-]{43}$/.test(state[0]) ||
       !((code.length === 1 && code[0].length > 0 && code[0].length <= 4096 && error.length === 0) ||
         (error.length === 1 && code.length === 0))) {
-    document.getElementById('message').textContent = 'This sign-in link is incomplete. Start Spotify sign-in again in OpenTune.';
+    // The text follows the page language (see assets/i18n.js), also when it is switched later.
+    const message = document.getElementById('message');
+    if (message.setAttribute) message.setAttribute('data-i18n', 's.invalid');
+    message.textContent = typeof OT !== 'undefined' ? OT.t('s.invalid') : 'This sign-in link is incomplete. Start Spotify sign-in again in OpenTune.';
     return;
   }
   const output = new URLSearchParams({state: state[0]});

@@ -19,6 +19,7 @@ import {
   type ResolvedPlayer,
 } from './resolver';
 import { ShakaPlayerAdapter } from './ShakaPlayerAdapter';
+import { t } from '@/i18n';
 
 /** How often, and how far apart, a search that only failed on server errors is asked again. */
 const LOSSLESS_RETRIES = 3;
@@ -101,7 +102,7 @@ export class YouTubeEngine {
   private async ensurePlayer(): Promise<shaka.Player> {
     if (this.player) return this.player;
     shaka.polyfill.installAll();
-    if (!shaka.Player.isBrowserSupported()) throw new Error('This browser can’t play YouTube streams (no Media Source Extensions)');
+    if (!shaka.Player.isBrowserSupported()) throw new Error(t('This browser can’t play YouTube streams (no Media Source Extensions)'));
     const player = new shaka.Player();
     player.configure({
       manifest: { disableVideo: true, disableText: true, disableThumbnails: true },
@@ -202,7 +203,7 @@ export class YouTubeEngine {
           excludeClient(videoId, resolved.client, `streaming failed: ${describe(error)}`, resolved.signed);
         }
       }
-      throw lastError instanceof Error ? lastError : new Error('No YouTube client could stream this track');
+      throw lastError instanceof Error ? lastError : new Error(t('No YouTube client could stream this track'));
     } catch (error) {
       if (!(error instanceof SupersededError)) {
         trackLog.e(`load failed: ${describe(error)}`, videoId);

@@ -43,15 +43,18 @@ export function Menu({ anchor, placement = 'below-end', onClose, label, children
     }
     const rect = anchor.getBoundingClientRect();
     const gap = 6;
+    // "start" and "end" follow the page's direction: a menu that opens from the start edge hangs from the right in Arabic.
+    const rtl = document.documentElement.dir === 'rtl';
+    const startEdge = rtl
+      ? { right: Math.max(8, window.innerWidth - rect.right), transformOrigin: 'bottom right' }
+      : { left: Math.max(8, rect.left), transformOrigin: 'bottom left' };
+    const endEdge = rtl
+      ? { left: Math.max(8, rect.left), transformOrigin: 'top left' }
+      : { right: Math.max(8, window.innerWidth - rect.right), transformOrigin: 'top right' };
     setPosition(
       placement === 'above-start'
-        ? { left: Math.max(8, rect.left), bottom: window.innerHeight - rect.top + gap, maxHeight: rect.top - 2 * gap, transformOrigin: 'bottom left' }
-        : {
-            right: Math.max(8, window.innerWidth - rect.right),
-            top: rect.bottom + gap,
-            maxHeight: window.innerHeight - rect.bottom - 2 * gap,
-            transformOrigin: 'top right',
-          },
+        ? { ...startEdge, bottom: window.innerHeight - rect.top + gap, maxHeight: rect.top - 2 * gap }
+        : { ...endEdge, top: rect.bottom + gap, maxHeight: window.innerHeight - rect.bottom - 2 * gap },
     );
   }, [anchor, placement]);
 

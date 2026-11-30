@@ -8,6 +8,7 @@ import { SourceList } from './SourceList';
 import { settingsUi } from './settingsStyles';
 import { AddonVerification } from './AddonVerification';
 import { isOfficialAddon } from '@/addons/verification';
+import { t, tp } from '@/i18n';
 
 const message = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
 
@@ -34,75 +35,75 @@ export default function AudioAddonsPage() {
   const add = () => {
     setBusy(true);
     void addSource(url)
-      .then(() => { setUrl(''); setNotice('Source added'); })
-      .catch(e => setNotice(message(e, 'Could not add source')))
+      .then(() => { setUrl(''); setNotice(t('Source added')); })
+      .catch(e => setNotice(message(e, t('Could not add source'))))
       .finally(() => setBusy(false));
   };
 
   return <div className={settingsUi.centered}>
-    <PageHeader title="Audio sources" back={{ to: '/settings', label: 'Settings' }} />
+    <PageHeader title={t('Audio sources')} back={{ to: '/settings', label: 'Settings' }} />
     <div className={settingsUi.body}>
-      <p className="mx-4 mb-5 max-w-[64ch] type-body-reduced text-secondary text-pretty">Your sources, in your order. NepTune looks for the same recording on each and plays the highest measured FLAC quality; equal quality keeps your order. Sources marked “Added by admin” are published by NepTune, and you can turn them off or move them like your own.</p>
+      <p className="mx-4 mb-5 max-w-[64ch] type-body-reduced text-secondary text-pretty">{t('Your sources, in your order. OpenTune Arabic looks for the same recording on each and plays the highest measured FLAC quality; equal quality keeps your order. Sources marked “Added by admin” are published by OpenTune Arabic, and you can turn them off or move them like your own.')}</p>
       {sources.some(source => isOfficialAddon(source.url)) && <AddonVerification />}
       {waiting.length > 0 && <div className="ot-access mb-5" role="status">
-        <p><strong>{waiting.length === 1 ? `${waiting[0]!.name} needs your OK` : `${waiting.length} sources need your OK`}</strong>
-          {waiting.length === 1 ? ' It' : ' They'} don’t let web pages ask {waiting.length === 1 ? 'it' : 'them'} directly, so the web player goes through the extension, which asks you once per host.</p>
-        <button type="button" className="ot-allow" onClick={() => void allowSources(waiting).then(() => setNotice('Press Allow in the extension tab that opened, then come back here.')).catch(e => setNotice(message(e, 'Permission unavailable')))}>{waiting.length === 1 ? 'Allow' : 'Allow all'}</button>
+        <p><strong>{waiting.length === 1 ? t('{name} needs your OK', { name: waiting[0]!.name }) : tp('{n} sources need your OK', waiting.length)}</strong>{' '}
+          {waiting.length === 1 ? t('It doesn’t let web pages ask it directly, so the web player goes through the extension, which asks you once per host.') : t('They don’t let web pages ask them directly, so the web player goes through the extension, which asks you once per host.')}</p>
+        <button type="button" className="ot-allow" onClick={() => void allowSources(waiting).then(() => setNotice(t('Press Allow in the extension tab that opened, then come back here.'))).catch(e => setNotice(message(e, t('Permission unavailable'))))}>{waiting.length === 1 ? t('Allow') : t('Allow all')}</button>
       </div>}
 
-      <h2 className={settingsUi.sectionHeader}>Lossless add-ons</h2>
-      <section className={settingsUi.group} aria-label="Source priority">
+      <h2 className={settingsUi.sectionHeader}>{t('Lossless add-ons')}</h2>
+      <section className={settingsUi.group} aria-label={t('Source priority')}>
         <SourceList />
-        {sources.length === 0 && <p className="border-b-[0.5px] border-divider px-4 py-[13px] type-body-tall text-secondary">No add-ons yet. Add one by its URL below, or wait for the ones NepTune publishes.</p>}
+        {sources.length === 0 && <p className="border-b-[0.5px] border-divider px-4 py-[13px] type-body-tall text-secondary">{t('No add-ons yet. Add one by its URL below, or wait for the ones OpenTune Arabic publishes.')}</p>}
         <div className={settingsUi.integration}>
           <span className={settingsUi.integrationIcon} style={{ backgroundColor: '#fff', color: '#ff0033' }}><SiYoutubemusic size={15} /></span>
           <span className={settingsUi.rowText}>
-            <span>YouTube Music</span>
-            <span className={settingsUi.rowDetail}>Always last: what plays when no source has the song</span>
+            <span>{t('YouTube Music')}</span>
+            <span className={settingsUi.rowDetail}>{t('Always last: what plays when no source has the song')}</span>
           </span>
         </div>
       </section>
-      {sources.length > 1 && <p className={settingsUi.footer}>Drag the handle, or focus it and use the arrow keys, to change the order.</p>}
+      {sources.length > 1 && <p className={settingsUi.footer}>{t('Drag the handle, or focus it and use the arrow keys, to change the order.')}</p>}
 
-      <h2 className={settingsUi.sectionHeader}>JioSaavn</h2>
-      <section className={settingsUi.group} aria-label="JioSaavn">
+      <h2 className={settingsUi.sectionHeader}>{t('JioSaavn')}</h2>
+      <section className={settingsUi.group} aria-label={t('JioSaavn')}>
         <label className={`${settingsUi.integration} cursor-pointer`}>
           <span className="ot-saavn-mark" aria-hidden="true">J</span>
           <span className={settingsUi.rowText}>
-            <span>JioSaavn</span>
-            <span className={settingsUi.rowDetail}>320 kbps AAC, while FLAC is looked for and when there is none</span>
+            <span>{t('JioSaavn')}</span>
+            <span className={settingsUi.rowDetail}>{t('320 kbps AAC, while FLAC is looked for and when there is none')}</span>
           </span>
           <input type="checkbox" role="switch" className={settingsUi.switch} checked={jioSaavn} onChange={e => setJioSaavn(e.target.checked)} />
         </label>
         <div className={`${settingsUi.integrationPlain} !grid-cols-[minmax(0,1fr)_auto]`}>
           <span className={settingsUi.rowText}>
-            <span>Access to JioSaavn</span>
-            <span className={settingsUi.rowDetail}>{saavnAccess === true ? 'The extension can read its catalog.' : <>Its catalog is read through the extension: allow <code className="font-mono">www.jiosaavn.com</code> once.</>}</span>
+            <span>{t('Access to JioSaavn')}</span>
+            <span className={settingsUi.rowDetail}>{saavnAccess === true ? t('The extension can read its catalog.') : <>{t('Its catalog is read through the extension: allow')} <code className="font-mono" dir="ltr">www.jiosaavn.com</code> {t('once.')}</>}</span>
           </span>
-          {saavnAccess === true ? <span className={settingsUi.value}>Allowed</span>
-            : saavnAccess === false ? <button type="button" className={settingsUi.inlineButton} onClick={() => void allowSource(JIOSAAVN_ORIGIN).then(() => setNotice('Approve JioSaavn in the extension tab that opened.')).catch(e => setNotice(message(e, 'Permission unavailable')))}>Allow</button>
-            : <span className={settingsUi.value}>{saavnAccess === null ? 'Needs the extension' : 'Checking…'}</span>}
+          {saavnAccess === true ? <span className={settingsUi.value}>{t('Allowed')}</span>
+            : saavnAccess === false ? <button type="button" className={settingsUi.inlineButton} onClick={() => void allowSource(JIOSAAVN_ORIGIN).then(() => setNotice(t('Approve JioSaavn in the extension tab that opened.'))).catch(e => setNotice(message(e, t('Permission unavailable'))))}>{t('Allow')}</button>
+            : <span className={settingsUi.value}>{saavnAccess === null ? t('Needs the extension') : t('Checking…')}</span>}
         </div>
       </section>
 
-      <h2 className={settingsUi.sectionHeader}>Add a source</h2>
+      <h2 className={settingsUi.sectionHeader}>{t('Add a source')}</h2>
       <form className={`${settingsUi.group} p-4`} onSubmit={e => { e.preventDefault(); add(); }}>
-        <label htmlFor="addon-url" className="sr-only">Source URL</label>
+        <label htmlFor="addon-url" className="sr-only">{t('Source URL')}</label>
         <div className="flex flex-wrap gap-2">
-          <input id="addon-url" type="url" required value={url} onChange={e => setUrl(e.target.value)} placeholder="https://your-addon.example/manifest.json" className="ot-field min-w-0 flex-[1_1_240px]" />
-          <button className="ot-allow !mt-0 flex-none !px-5 !py-2 disabled:opacity-50" disabled={busy || !url}>{busy ? 'Checking…' : 'Add'}</button>
+          <input id="addon-url" type="url" required value={url} onChange={e => setUrl(e.target.value)} placeholder={t('https://your-addon.example/manifest.json')} className="ot-field min-w-0 flex-[1_1_240px]" />
+          <button className="ot-allow !mt-0 flex-none !px-5 !py-2 disabled:opacity-50" disabled={busy || !url}>{busy ? t('Checking…') : t('Add')}</button>
         </div>
         <p className="mt-3 type-callout text-secondary">
-          A server that refuses web pages can still be added:{' '}
-          <button type="button" className="text-key transition-opacity hover:opacity-75" onClick={() => void allowSource(url).then(() => setNotice('Approve access in the extension tab, then add the source again.')).catch(e => setNotice(message(e, 'Permission unavailable')))}>allow it through the extension</button>
-          , then add it again.
+          {t('A server that refuses web pages can still be added:')}{' '}
+          <button type="button" className="text-key transition-opacity hover:opacity-75" onClick={() => void allowSource(url).then(() => setNotice(t('Approve access in the extension tab, then add the source again.'))).catch(e => setNotice(message(e, t('Permission unavailable'))))}>{t('allow it through the extension')}</button>
+          {t(', then add it again.')}
         </p>
         {(notice || status) && <p role="status" className="mt-3 whitespace-pre-line type-body-tall text-primary">{notice || status}</p>}
       </form>
-      <p className={settingsUi.footer}>The web player plays direct FLAC from servers that allow it. Sources that need a verified lossless output are skipped, because a browser can’t confirm that route, and segmented add-on playback is in the Android app only.</p>
+      <p className={settingsUi.footer}>{t('The web player plays direct FLAC from servers that allow it. Sources that need a verified lossless output are skipped, because a browser can’t confirm that route, and segmented add-on playback is in the Android app only.')}</p>
       <p className="mx-4 mt-4">
-        <a href="https://justshivv.github.io/Opentune/addons/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 type-body-emphasized text-key transition-opacity hover:opacity-75">
-          Build a NepTune add-on <ArrowUpRight size={14} />
+        <a href="https://if12is.github.io/Opentune/addons/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 type-body-emphasized text-key transition-opacity hover:opacity-75">
+          {t('Build an OpenTune Arabic add-on')} <ArrowUpRight size={14} className="rtl:-scale-x-100" />
         </a>
       </p>
     </div>

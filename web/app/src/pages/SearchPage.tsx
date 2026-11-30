@@ -13,6 +13,7 @@ import { useCategories, useSearch, useYouTubeReady } from '@/data/music/queries'
 import type { MusicItem, SearchResults, Shelf } from '@/data/music/types';
 import { SkeletonBlock, SkeletonLine } from '@/components/Skeleton';
 import { ShelfSkeleton } from '@/skeletons/ShelfSkeleton';
+import { t } from '@/i18n';
 
 const KIND_LABEL: Record<MusicItem['kind'], string> = {
   song: 'Song',
@@ -31,11 +32,11 @@ function shelvesFor(results: SearchResults): Shelf[] {
   const shelf = (title: string, items: MusicItem[], layout: Shelf['layout']): Shelf | null =>
     items.length ? { title, strapline: null, layout, items, seeAll: null } : null;
   return [
-    shelf('Artists', results.artists, 'circle'),
-    shelf('Albums', results.albums, 'square'),
-    shelf('Songs', results.songs, 'tracks'),
-    shelf('Playlists', results.playlists, 'square'),
-    shelf('Videos', results.videos, 'video'),
+    shelf(t('Artists'), results.artists, 'circle'),
+    shelf(t('Albums'), results.albums, 'square'),
+    shelf(t('Songs'), results.songs, 'tracks'),
+    shelf(t('Playlists'), results.playlists, 'square'),
+    shelf(t('Videos'), results.videos, 'video'),
   ].filter((s): s is Shelf => !!s);
 }
 
@@ -66,7 +67,7 @@ function TopResult({ item }: { item: MusicItem }) {
       <div className={topText}>
         <span className="line-clamp-2 type-title-3">{item.title}</span>
         <span className="truncate type-callout text-secondary">
-          {[KIND_LABEL[item.kind], item.kind === 'artist' ? null : item.artists.map((a) => a.name).join(', ')].filter(Boolean).join(' · ')}
+          {[t(KIND_LABEL[item.kind]), item.kind === 'artist' ? null : item.artists.map((a) => a.name).join(t(', '))].filter(Boolean).join(' · ')}
         </span>
       </div>
     </>
@@ -120,13 +121,13 @@ function Results({ query }: { query: string }) {
   const results = search.data;
   const shelves = shelvesFor(results);
   if (!results.top.length && !shelves.length) {
-    return <EmptyState title="No Results" detail={`Try a new search for something other than “${query}”.`} />;
+    return <EmptyState title={t('No Results')} detail={t('Try a new search for something other than “{query}”.', { query })} />;
   }
   return (
     <>
       {results.top.length > 0 && (
-        <section aria-label="Top Results">
-          <h2 className={sectionTitle}>Top Results</h2>
+        <section aria-label={t('Top Results')}>
+          <h2 className={sectionTitle}>{t('Top Results')}</h2>
           <div className={topGrid}>
             {results.top.map((item) => (
               <TopResult key={item.id} item={item} />
@@ -151,7 +152,7 @@ function Landing() {
       </div>
     );
   }
-  return <CategoryTiles groups={categories.data.map((g) => ({ ...g, title: g.title || 'Browse Categories' }))} />;
+  return <CategoryTiles groups={categories.data.map((g) => ({ ...g, title: g.title || t('Browse Categories') }))} />;
 }
 
 /** Search (report §6): a sticky bar with the field, then categories or grouped results. */
@@ -170,7 +171,7 @@ export default function SearchPage() {
       <div className="sticky top-0 z-[calc(var(--z-default)+5)] flex justify-center px-(--body-gutter) py-3 before:absolute before:inset-0 before:-z-1 before:bg-header-material before:[backdrop-filter:saturate(180%)_blur(20px)]">
         <SearchField initial={query} onSearch={(q) => setParams(q ? { q } : {})} />
       </div>
-      {missing ? <NeedsExtension what="and search YouTube Music" /> : query ? <Results query={query} /> : <Landing />}
+      {missing ? <NeedsExtension what={t('and search YouTube Music')} /> : query ? <Results query={query} /> : <Landing />}
     </>
   );
 }

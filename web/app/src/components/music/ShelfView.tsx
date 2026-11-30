@@ -8,6 +8,7 @@ import { useLiquidGlass } from '@/lib/liquidGlass';
 import { browseHref } from './links';
 import { CircleLockup, SquareLockup, TrackLockup, VideoLockup } from './Lockups';
 import { playList } from './play';
+import { t } from '@/i18n';
 
 // Arrow buttons: round frosted discs at each end, only ≥1000px, rising in on shelf hover (.ot-arrow).
 const arrow =
@@ -39,8 +40,10 @@ export function ShelfScroller({ kind, children }: { kind: ShelfKind; children: R
   const measure = useCallback(() => {
     const el = list.current;
     if (!el) return;
-    const start = el.scrollLeft <= 2;
-    const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+    // scrollLeft counts back from zero in a right-to-left row, so its size is the distance travelled.
+    const travelled = Math.abs(el.scrollLeft);
+    const start = travelled <= 2;
+    const end = travelled + el.clientWidth >= el.scrollWidth - 2;
     // Runs on every scroll event: keep the same object unless an edge changed, so scrolling doesn't re-render the shelf.
     setEdges((was) => (was.start === start && was.end === end ? was : { start, end }));
   }, []);
@@ -59,7 +62,8 @@ export function ShelfScroller({ kind, children }: { kind: ShelfKind; children: R
     const el = list.current;
     if (!el) return;
     const gutter = Number.parseFloat(getComputedStyle(el).paddingInlineStart) || 0;
-    el.scrollBy({ left: direction * (el.clientWidth - gutter * 2), behavior: 'smooth' });
+    const sign = getComputedStyle(el).direction === 'rtl' ? -1 : 1;
+    el.scrollBy({ left: sign * direction * (el.clientWidth - gutter * 2), behavior: 'smooth' });
   };
 
   return (
@@ -67,11 +71,11 @@ export function ShelfScroller({ kind, children }: { kind: ShelfKind; children: R
       <button
         ref={back}
         className={`${arrow} start-3`}
-        aria-label="Previous Page"
+        aria-label={t('Previous Page')}
         disabled={edges.start}
         onClick={() => page(-1)}
       >
-        <ChevronLeft size={22} strokeWidth={2.4} />
+        <ChevronLeft size={22} strokeWidth={2.4} className="rtl:-scale-x-100" />
       </button>
       <ul ref={list} className={`ot-shelf ${shelfList} ${shelfKinds[kind]}`} onScroll={measure}>
         {children}
@@ -79,11 +83,11 @@ export function ShelfScroller({ kind, children }: { kind: ShelfKind; children: R
       <button
         ref={forward}
         className={`${arrow} end-3`}
-        aria-label="Next Page"
+        aria-label={t('Next Page')}
         disabled={edges.end}
         onClick={() => page(1)}
       >
-        <ChevronRight size={22} strokeWidth={2.4} />
+        <ChevronRight size={22} strokeWidth={2.4} className="rtl:-scale-x-100" />
       </button>
     </div>
   );
@@ -97,7 +101,7 @@ function ShelfTitle({ title, to, action }: { title: string; to?: string | null; 
         {to ? (
           <PrefetchLink to={to} className="group/title inline-flex items-center gap-0.5">
             {title}
-            <ChevronRight size={18} strokeWidth={2.6} className="text-secondary transition-[translate,color] duration-200 ease-(--ot-ease-settle) group-hover/title:translate-x-0.5 group-hover/title:text-primary" />
+            <ChevronRight size={18} strokeWidth={2.6} className="text-secondary transition-[translate,color] duration-200 ease-(--ot-ease-settle) group-hover/title:translate-x-0.5 group-hover/title:text-primary rtl:-scale-x-100 rtl:group-hover/title:-translate-x-0.5" />
           </PrefetchLink>
         ) : (
           title

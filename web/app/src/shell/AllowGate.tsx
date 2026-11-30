@@ -8,6 +8,7 @@ import { usePublishedExtension } from '@/extension/useExtensionUpdate';
 import { useHostAccess } from '@/extension/useHostAccess';
 import { isMobileBrowser } from '@/lib/platform';
 import { LYRIC_EXTENSION_ORIGINS } from '@/lyrics/http';
+import { t, tp } from '@/i18n';
 
 const mobile = isMobileBrowser();
 /** Safari has no OpenTune extension: the popup says which browsers do. */
@@ -114,13 +115,13 @@ export function useAllowGate(): { locked: boolean; gate: ReactNode } {
   const allowLyrics = useCallback(() => {
     lyrics.request();
     setAsked('lyrics');
-    setHint('Press Allow in the extension tab that opened, then come back here.');
+    setHint(t('Press Allow in the extension tab that opened, then come back here.'));
   }, [lyrics]);
   const allowAddons = useCallback(() => {
     setAsked('addons');
     void allowSources(addons.waiting)
-      .then(() => setHint('Press Allow in the extension tab that opened, then come back here.'))
-      .catch((e: unknown) => setHint(e instanceof Error ? e.message : 'The extension couldn’t open its permission page.'));
+      .then(() => setHint(t('Press Allow in the extension tab that opened, then come back here.')))
+      .catch((e: unknown) => setHint(e instanceof Error ? e.message : t('The extension couldn’t open its permission page.')));
   }, [addons.waiting]);
 
   const shown = needed || open;
@@ -199,7 +200,7 @@ function Step({
       </span>
       <span className="flex-none self-center type-callout text-secondary">
         {state === 'done' && doneText}
-        {state === 'checking' && 'Checking…'}
+        {state === 'checking' && t('Checking…')}
         {state === 'todo' && action}
       </span>
     </li>
@@ -223,56 +224,56 @@ function GateDialog(props: GateProps) {
         data-allow-gate=""
       >
         <h2 id="allow-gate-title" className="type-title-2-emphasized">
-          {allDone ? 'You’re all set' : 'Set up the web player'}
+          {allDone ? t('You’re all set') : t('Set up the web player')}
         </h2>
         <p className="mt-1.5 type-body text-secondary text-pretty">
           {allDone
-            ? 'The extension is connected and can reach your lyric providers and audio add-ons.'
-            : 'The NepTune extension does the work a web page isn’t allowed to: playback, sign-in, lyrics from most providers and lossless add-ons. Finish these steps to start listening.'}
+            ? t('The extension is connected and can reach your lyric providers and audio add-ons.')
+            : t('The OpenTune Arabic extension does the work a web page isn’t allowed to: playback, sign-in, lyrics from most providers and lossless add-ons. Finish these steps to start listening.')}
         </p>
 
         <ol className="mt-3 divide-y-[0.5px] divide-divider" aria-live="polite">
           <Step
             n={1}
-            title="Install the NepTune extension"
+            title={t('Install the OpenTune Arabic extension')}
             detail={
               safari
-                ? 'Safari can’t run it. Open NepTune in Chrome, Edge, Brave or Firefox.'
+                ? t('Safari can’t run it. Open OpenTune Arabic in Chrome, Edge, Brave or Firefox.')
                 : props.refused
                   ? props.refused.code === 'protocol'
-                    ? 'The installed extension is too old for this page. Download the new one below and install it over the old one.'
-                    : `The installed extension didn’t accept this page: ${props.refused.message}`
-                  : 'This page notices it on its own once it’s loaded.'
+                    ? t('The installed extension is too old for this page. Download the new one below and install it over the old one.')
+                    : t('The installed extension didn’t accept this page: {message}', { message: props.refused.message })
+                  : t('This page notices it on its own once it’s loaded.')
             }
             state={extensionStep}
-            doneText={version ? `Connected · v${version}` : 'Connected'}
-            action={<span>Waiting…</span>}
+            doneText={version ? t('Connected · v{version}', { version }) : t('Connected')}
+            action={<span>{t('Waiting…')}</span>}
           />
           <Step
             n={2}
-            title="Allow lyric providers"
-            detail="Musixmatch, KuGou, Genius, Apple Music and PaxSenix don’t answer web pages directly, so the extension asks for them."
+            title={t('Allow lyric providers')}
+            detail={t('Musixmatch, KuGou, Genius, Apple Music and PaxSenix don’t answer web pages directly, so the extension asks for them.')}
             state={lyricsStep}
-            doneText="Allowed"
+            doneText={t('Allowed')}
             action={
               <button type="button" className={allowButton} onClick={props.onAllowLyrics}>
-                {asked === 'lyrics' ? 'Ask Again' : 'Allow'}
+                {asked === 'lyrics' ? t('Ask Again') : t('Allow')}
               </button>
             }
           />
           <Step
             n={3}
-            title="Allow audio add-ons"
+            title={t('Allow audio add-ons')}
             detail={
               addonsStep === 'todo'
-                ? `${addonCount === 1 ? 'One lossless source needs' : `${addonCount} lossless sources need`} the extension to reach ${addonCount === 1 ? 'its host' : 'their hosts'}.`
-                : 'Lossless sources whose hosts web pages can’t reach directly.'
+                ? tp('{n} lossless sources need the extension to reach their hosts.', addonCount)
+                : t('Lossless sources whose hosts web pages can’t reach directly.')
             }
             state={addonsStep}
-            doneText="Allowed"
+            doneText={t('Allowed')}
             action={
               <button type="button" className={allowButton} onClick={props.onAllowAddons}>
-                {asked === 'addons' ? 'Ask Again' : addonCount > 1 ? 'Allow All' : 'Allow'}
+                {asked === 'addons' ? t('Ask Again') : addonCount > 1 ? t('Allow All') : t('Allow')}
               </button>
             }
           />
@@ -301,7 +302,7 @@ function GateDialog(props: GateProps) {
                 ))}
               </ol>
             ) : (
-              <p className="mt-2 type-callout text-secondary">{here.detail}. Download it, then follow the steps shown.</p>
+              <p className="mt-2 type-callout text-secondary">{t('{browsers}. Download it, then follow the steps shown.', { browsers: here.detail })}</p>
             )}
           </div>
         )}
@@ -319,7 +320,7 @@ function GateDialog(props: GateProps) {
             onClick={props.onFinish}
             autoFocus
           >
-            Start Listening
+            {t('Start Listening')}
           </button>
         )}
       </div>
@@ -346,7 +347,7 @@ const noteClass =
 function ConnectingHint() {
   return createPortal(
     <div className={noteClass} role="status" data-extension-hint="connecting">
-      Connecting to the NepTune extension…
+      {t('Connecting to the OpenTune Arabic extension…')}
     </div>,
     document.body,
   );
@@ -361,17 +362,17 @@ function NotResponding() {
   return createPortal(
     <div className={noteClass} role="alert" data-extension-hint="silent">
       <span className="min-w-0 flex-1 text-pretty">
-        <span className="type-callout-emphasized text-primary">The NepTune extension isn’t responding.</span> Reload it on your
-        browser’s extensions page, then reload this page. If you removed it,{' '}
+        <span className="type-callout-emphasized text-primary">{t('The OpenTune Arabic extension isn’t responding.')}</span>{' '}
+        {t('Reload it on your browser’s extensions page, then reload this page. If you removed it,')}{' '}
         <a className="text-key transition-opacity hover:opacity-75" href={here.href} download>
-          download it again
+          {t('download it again')}
         </a>
-        .
+        {t('.')}
       </span>
       <button type="button" className={allowButton} onClick={recheckExtension}>
-        Try Again
+        {t('Try Again')}
       </button>
-      <button type="button" className="flex-none type-callout text-secondary hover:text-primary" onClick={() => setHidden(true)} aria-label="Dismiss">
+      <button type="button" className="flex-none type-callout text-secondary hover:text-primary" onClick={() => setHidden(true)} aria-label={t('Dismiss')}>
         ✕
       </button>
     </div>,

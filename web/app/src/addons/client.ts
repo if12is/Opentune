@@ -7,6 +7,7 @@ import { getBridge } from '@/extension/bridge';
 import { fetchPublished, isRetiredSource, mergeCatalog } from './catalog';
 import { askHost } from './hostAccess';
 import { needsVerification, verificationHeaders } from './verification';
+import { t } from '@/i18n';
 const KEY = 'opentune:audio-addons';
 const SAAVN_KEY = 'opentune:jiosaavn';
 /** Twenty of the listener's own and twenty published ones at most. */
@@ -65,7 +66,7 @@ const NO_CORS_ORIGINS = new Set([JIOSAAVN_ORIGIN]);
 const isPermission = (error: unknown) => error instanceof BridgeCallError && error.code === 'permission';
 export async function fetchJson(url: string): Promise<unknown> {
   const origin = publicHttps(url).origin;
-  if ((cooldown.get(origin) ?? 0) > Date.now()) throw new Error('is rate limiting requests; it is asked again on the next song');
+  if ((cooldown.get(origin) ?? 0) > Date.now()) throw new Error(t('is rate limiting requests; it is asked again on the next song'));
   const old = cache.get(url); if (old && old.until > Date.now()) return old.value;
   const running = pending.get(url); if (running) return running;
   const job = (async () => {
@@ -76,9 +77,9 @@ export async function fetchJson(url: string): Promise<unknown> {
       const r = await fetch(url, { headers, credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(currentConfig().data.network.timeoutMs) });
       status = r.status;
       retryAfter = r.headers.get('retry-after') ?? '';
-      const reader = r.body?.getReader(); if (!reader) throw new Error('Empty response');
+      const reader = r.body?.getReader(); if (!reader) throw new Error(t('Empty response'));
       const decoder = new TextDecoder(); text = ''; let size = 0;
-      try { while (true) { const item = await reader.read(); if (item.done) break; size += item.value.length; if (size > 2097152) throw new Error('Response too large'); text += decoder.decode(item.value, { stream: true }); } text += decoder.decode(); }
+      try { while (true) { const item = await reader.read(); if (item.done) break; size += item.value.length; if (size > 2097152) throw new Error(t('Response too large')); text += decoder.decode(item.value, { stream: true }); } text += decoder.decode(); }
       finally { await reader.cancel().catch(() => {}); }
       corsOk.add(origin);
     } catch (error) {
@@ -87,9 +88,9 @@ export async function fetchJson(url: string): Promise<unknown> {
       // Only a server that refuses pages (no CORS) is a reason to go through the extension.
       // A timeout is a slow server, and a failure from one that has answered here before is
       // the network or an error page: those are said as they are, not as a missing permission.
-      if (!(error instanceof TypeError)) throw error instanceof DOMException && error.name === 'TimeoutError' ? new Error('timed out (the server is slow or waking up)') : error;
-      if (corsOk.has(origin)) throw new Error("couldn't be reached (network error)");
-      const bridge = getBridge(); if (!bridge) throw new Error("doesn't let browsers ask it directly; the NepTune extension can");
+      if (!(error instanceof TypeError)) throw error instanceof DOMException && error.name === 'TimeoutError' ? new Error(t('timed out (the server is slow or waking up)')) : error;
+      if (corsOk.has(origin)) throw new Error(t('couldn\'t be reached (network error)'));
+      const bridge = getBridge(); if (!bridge) throw new Error(t('doesn\'t let browsers ask it directly; the OpenTune Arabic extension can'));
       corsBlocked.set(origin, Date.now() + CORS_RETRY_MS);
       const r = await bridge.call('addon.fetch', { url }); status = r.status; text = r.body; retryAfter = r.headers['retry-after'] ?? '';
     }
@@ -97,7 +98,7 @@ export async function fetchJson(url: string): Promise<unknown> {
       // As long as the server asks (Retry-After), within reason; 30 s when it doesn't say.
       const wait = Number(retryAfter);
       cooldown.set(origin, Date.now() + (Number.isFinite(wait) && wait > 0 ? Math.min(120, Math.max(5, wait)) * 1000 : 30_000));
-      throw new Error('is rate limiting requests; it is asked again on the next song');
+      throw new Error(t('is rate limiting requests; it is asked again on the next song'));
     }
     if (status < 200 || status >= 300) throw new HttpError(status, reasonIn(text));
     const value: unknown = JSON.parse(text);
@@ -123,15 +124,15 @@ export class HttpError extends Error {
 }
 export async function addSource(raw: string): Promise<void> {
   const url = endpoint(raw, 'manifest.json');
-  if (isRetiredSource(url)) throw new Error('NepTune no longer offers this source');
+  if (isRetiredSource(url)) throw new Error(t('OpenTune Arabic no longer offers this source'));
   const manifest = manifestOf(await fetchJson(url));
   const { sources, update } = useAddons.getState();
-  if (sources.filter(s => !s.admin).length >= 20) throw new Error('Up to 20 sources can be added');
-  if (sources.some(x => x.url === url)) throw new Error('This source is already added');
+  if (sources.filter(s => !s.admin).length >= 20) throw new Error(t('Up to 20 sources can be added'));
+  if (sources.some(x => x.url === url)) throw new Error(t('This source is already added'));
   update([...sources, { id: crypto.randomUUID(), name: manifest.name, url, enabled: true }]);
 }
 export async function allowSource(raw: string): Promise<void> {
-  const bridge = getBridge(); if (!bridge) throw new Error('Install the NepTune extension first');
+  const bridge = getBridge(); if (!bridge) throw new Error(t('Install the OpenTune Arabic extension first'));
   await bridge.call('addon.requestPermission', { url: publicHttps(raw).href });
 }
 /** Whether the extension may reach [origin] for add-ons and JioSaavn, or null without the extension. */
@@ -141,7 +142,7 @@ export const hostAllowed = (origin: string): Promise<boolean | null> => {
 };
 /** Asks for every one of these sources' hosts on one extension page (an older extension asks for the first). */
 export async function allowSources(sources: Addon[]): Promise<void> {
-  const bridge = getBridge(); if (!bridge) throw new Error('Install the NepTune extension first');
+  const bridge = getBridge(); if (!bridge) throw new Error(t('Install the OpenTune Arabic extension first'));
   const [first, ...rest] = sources.map(s => publicHttps(s.url).href);
   if (first) await bridge.call('addon.requestPermission', { url: first, urls: rest });
 }
@@ -214,7 +215,7 @@ async function checkSourceSteps(source: Addon, recording: Recording): Promise<Lo
     if (error instanceof TypeError && flac && bits >= 16 && rate >= 44100) {
       return { url, provider: manifest.name, bits, rate, duration: match.duration, sourceId: source.id, cors: false, stated: true };
     }
-    throw error instanceof TypeError ? new Error("its file server doesn't let browsers read the file") : error;
+    throw error instanceof TypeError ? new Error(t('its file server doesn\'t let browsers read the file')) : error;
   }
   if (!r.ok || !r.body) throw new Error(`its file server returned HTTP ${r.status}`);
   const reader = r.body.getReader(); let bytes = new Uint8Array(0);

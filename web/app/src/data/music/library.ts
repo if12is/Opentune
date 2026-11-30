@@ -29,5 +29,5 @@ export const LIKED_MUSIC_PLAYLIST = 'LM';
  * this exact name; a phone app built after the rename makes "NepTune Connect", which counts too.
  */
 export const CONNECT_PLAYLIST_TITLE = 'OpenTune Connect';
-export const CONNECT_PLAYLIST_TITLES: readonly string[] = [CONNECT_PLAYLIST_TITLE, 'NepTune Connect'];
+export const CONNECT_PLAYLIST_TITLES: readonly string[] = [CONNECT_PLAYLIST_TITLE, 'NepTune Connect', 'OpenTune Arabic Connect'];
 export const isConnectPlaylistTitle = (title: string) => CONNECT_PLAYLIST_TITLES.includes(title);

@@ -28,6 +28,7 @@ import type {
   Suggestions,
   Track,
 } from './types';
+import { t } from '@/i18n';
 
 // The browse pages' requests, through YouTube.js's music namespace (prompt
 // §5.1). Each returns a view model; continuations are passed back as opaque
@@ -302,7 +303,7 @@ export async function createPlaylist(title: string, videoIds: string[], descript
     client: 'YTMUSIC',
   });
   const id = (response.data as { playlistId?: string } | undefined)?.playlistId;
-  if (!id) throw new Error('YouTube Music did not make the playlist');
+  if (!id) throw new Error(t('YouTube Music did not make the playlist'));
   return id;
 }
 

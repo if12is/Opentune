@@ -9,6 +9,7 @@ import { queryClient } from '@/lib/queryClient';
 import { usePlayer } from '@/state/player';
 import { hrefFor } from './links';
 import { playList, queueList, shuffleList, type ListContext } from './play';
+import { t } from '@/i18n';
 
 /** An album or YouTube Music playlist, as a card or a sidebar row shows it. */
 export type Collection = Pick<MusicItem, 'kind' | 'id' | 'title'>;
@@ -80,26 +81,18 @@ export function useCollectionContextMenu(item: Collection | null) {
     if (!collection) return;
     close();
     load(collection).then(
-      ({ tracks, context }) => (tracks.length ? action(tracks, context) : toast(`${collection.title} has no songs to play`)),
-      () => toast(`Couldn’t load ${collection.title}`),
+      ({ tracks, context }) => (tracks.length ? action(tracks, context) : toast(t('{title} has no songs to play', { title: collection.title }))),
+      () => toast(t('Couldn’t load {title}', { title: collection.title })),
     );
   };
   const href = collection ? hrefFor(collection) : null;
   const menu =
     point && collection ? (
       <Menu anchor={point} onClose={close} label={collection.title}>
-        <MenuItem icon={<Play size={15} />} onSelect={() => run((tracks, context) => playList(tracks, 0, context))}>
-          Play
-        </MenuItem>
-        <MenuItem icon={<Shuffle size={15} />} onSelect={() => run(shuffleList)}>
-          Shuffle
-        </MenuItem>
-        <MenuItem icon={<ListStart size={15} />} onSelect={() => run((tracks, context) => queueList(tracks, context, true))}>
-          Play Next
-        </MenuItem>
-        <MenuItem icon={<ListEnd size={15} />} onSelect={() => run((tracks, context) => queueList(tracks, context, false))}>
-          Add to Queue
-        </MenuItem>
+        <MenuItem icon={<Play size={15} />} onSelect={() => run((tracks, context) => playList(tracks, 0, context))}>{t('Play')}</MenuItem>
+        <MenuItem icon={<Shuffle size={15} />} onSelect={() => run(shuffleList)}>{t('Shuffle')}</MenuItem>
+        <MenuItem icon={<ListStart size={15} />} onSelect={() => run((tracks, context) => queueList(tracks, context, true))}>{t('Play Next')}</MenuItem>
+        <MenuItem icon={<ListEnd size={15} />} onSelect={() => run((tracks, context) => queueList(tracks, context, false))}>{t('Add to Queue')}</MenuItem>
         {signedIn && library !== null && (
           <>
             <MenuSeparator />
@@ -113,31 +106,29 @@ export function useCollectionContextMenu(item: Collection | null) {
                 setSaved.mutate(
                   { playlistId: library.playlistId, saved },
                   {
-                    onSuccess: () => toast(saved ? `Added to your library: ${collection.title}` : `Removed from your library: ${collection.title}`),
-                    onError: () => toast(saved ? 'Couldn’t add it to your library' : 'Couldn’t remove it from your library'),
+                    onSuccess: () => toast(saved ? t('Added to your library: {title}', { title: collection.title }) : t('Removed from your library: {title}', { title: collection.title })),
+                    onError: () => toast(saved ? t('Couldn’t add it to your library') : t('Couldn’t remove it from your library')),
                   },
                 );
               }}
             >
-              {library?.saved ? 'Remove from Library' : 'Add to Library'}
+              {library?.saved ? t('Remove from Library') : t('Add to Library')}
             </MenuItem>
           </>
         )}
         <MenuSeparator />
         {href && (
           <MenuItem icon={<ExternalLink size={15} />} onSelect={() => { close(); void navigate(href); }}>
-            {collection.kind === 'album' ? 'Go to Album' : 'Go to Playlist'}
+            {collection.kind === 'album' ? t('Go to Album') : t('Go to Playlist')}
           </MenuItem>
         )}
         <MenuItem
           icon={<Link2 size={15} />}
           onSelect={() => {
             close();
-            navigator.clipboard.writeText(shareUrl(collection)).then(() => toast('Link copied'), () => toast('Couldn’t copy the link'));
+            navigator.clipboard.writeText(shareUrl(collection)).then(() => toast(t('Link copied')), () => toast(t('Couldn’t copy the link')));
           }}
-        >
-          Copy Link
-        </MenuItem>
+        >{t('Copy Link')}</MenuItem>
       </Menu>
     ) : null;
   return { onContextMenu, menu };
@@ -181,20 +172,16 @@ export function useArtistContextMenu(item: Pick<MusicItem, 'kind' | 'id' | 'titl
     close();
     loadArtist(artist.id).then(
       ({ topSongs, name }) =>
-        topSongs.length ? action(topSongs, { source: { title: `${name}: Top Songs`, type: 'artist', id: artist.id } }) : toast(`No songs found for ${name}`),
-      () => toast(`Couldn’t load ${artist.title}`),
+        topSongs.length ? action(topSongs, { source: { title: t('{name}: Top Songs', { name }), type: 'artist', id: artist.id } }) : toast(t('No songs found for {name}', { name })),
+      () => toast(t('Couldn’t load {title}', { title: artist.title })),
     );
   };
   const subscription = page?.subscription ?? null;
   const menu =
     point && artist ? (
       <Menu anchor={point} onClose={close} label={artist.title}>
-        <MenuItem icon={<Play size={15} />} onSelect={() => songs((tracks, context) => playList(tracks, 0, context))}>
-          Play
-        </MenuItem>
-        <MenuItem icon={<Shuffle size={15} />} onSelect={() => songs(shuffleList)}>
-          Shuffle
-        </MenuItem>
+        <MenuItem icon={<Play size={15} />} onSelect={() => songs((tracks, context) => playList(tracks, 0, context))}>{t('Play')}</MenuItem>
+        <MenuItem icon={<Shuffle size={15} />} onSelect={() => songs(shuffleList)}>{t('Shuffle')}</MenuItem>
         <MenuItem
           icon={<Radio size={15} />}
           onSelect={() =>
@@ -202,12 +189,10 @@ export function useArtistContextMenu(item: Pick<MusicItem, 'kind' | 'id' | 'titl
               // The top song, then AutoPlay keeps the artist's sound going, as the artist page's Radio does.
               const player = usePlayer.getState();
               if (!player.autoplay) player.setAutoplay(true);
-              player.playTrack(tracks[0]!, { title: `${artist.title} Radio`, type: 'radio', id: artist.id });
+              player.playTrack(tracks[0]!, { title: t('{title} Radio', { title: artist.title }), type: 'radio', id: artist.id });
             })
           }
-        >
-          Start Radio
-        </MenuItem>
+        >{t('Start Radio')}</MenuItem>
         {signedIn && page !== null && (page === undefined || subscription) && (
           <>
             <MenuSeparator />
@@ -221,31 +206,27 @@ export function useArtistContextMenu(item: Pick<MusicItem, 'kind' | 'id' | 'titl
                 subscribe.mutate(
                   { channelId: subscription.channelId, subscribed },
                   {
-                    onSuccess: () => toast(subscribed ? `Subscribed to ${artist.title}` : `Unsubscribed from ${artist.title}`),
-                    onError: () => toast(subscribed ? 'Couldn’t subscribe. Try again.' : 'Couldn’t unsubscribe. Try again.'),
+                    onSuccess: () => toast(subscribed ? t('Subscribed to {title}', { title: artist.title }) : t('Unsubscribed from {title}', { title: artist.title })),
+                    onError: () => toast(subscribed ? t('Couldn’t subscribe. Try again.') : t('Couldn’t unsubscribe. Try again.')),
                   },
                 );
               }}
             >
-              {subscription?.subscribed ? 'Unsubscribe' : 'Subscribe'}
+              {subscription?.subscribed ? t('Unsubscribe') : t('Subscribe')}
             </MenuItem>
           </>
         )}
         <MenuSeparator />
-        <MenuItem icon={<ExternalLink size={15} />} onSelect={() => { close(); void navigate(hrefFor(artist) ?? '/'); }}>
-          Go to Artist
-        </MenuItem>
+        <MenuItem icon={<ExternalLink size={15} />} onSelect={() => { close(); void navigate(hrefFor(artist) ?? '/'); }}>{t('Go to Artist')}</MenuItem>
         <MenuItem
           icon={<Link2 size={15} />}
           onSelect={() => {
             close();
             navigator.clipboard
               .writeText(`https://music.youtube.com/channel/${encodeURIComponent(artist.id)}`)
-              .then(() => toast('Link copied'), () => toast('Couldn’t copy the link'));
+              .then(() => toast(t('Link copied')), () => toast(t('Couldn’t copy the link')));
           }}
-        >
-          Copy Link
-        </MenuItem>
+        >{t('Copy Link')}</MenuItem>
       </Menu>
     ) : null;
   return { onContextMenu, menu };

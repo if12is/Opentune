@@ -4,7 +4,7 @@
 Pages and their assets were linked by fixed names (assets/site.css), so a browser
 holding last week's stylesheet kept using it with this week's page: the new markup
 drawn with the old styles. Run at deploy time, this rewrites every local .css and .js
-link in site/*.html (not the web player or the dashboard, which version their own
+link in site/*.html (not the web player, which versions its own
 files) to name?v=<first 10 hex digits of its SHA-256>. A changed file gets a new
 URL and is fetched again; an unchanged one stays cached.
 """
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / 'site'
-SKIP = {'player', 'usage'}
+SKIP = {'player'}
 LINK = re.compile(r'(?P<attr>href|src)="(?P<url>(?!https?:|//|data:)[^"?#]+\.(?:css|js))"')
 
 

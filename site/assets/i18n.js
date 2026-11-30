@@ -31,12 +31,12 @@
       "foot.help": "المساعدة",
       "foot.source": "الشيفرة المصدرية",
       "foot.addons": "إضافات الصوت",
-      "foot.license": "رخصة GPL-3.0",
+      "foot.license": "رخصة <bdi dir=\"ltr\">GPL-3.0</bdi>",
       "foot.privacy": "الخصوصية",
       "foot.issue": "الإبلاغ عن مشكلة",
       "foot.releases": "كل الإصدارات",
       "foot.attrib": "التطبيق في الأصل من تطوير <bdi dir=\"ltr\">justshivv</bdi> باسم <bdi dir=\"ltr\">OpenTune</bdi>، والنسخة العربية ودعم الاتجاه من اليمين لليسار من تطوير <bdi dir=\"ltr\">if12is</bdi>.",
-      "foot.legal": "التطبيق غير تابع لـ YouTube أو Google أو Spotify أو أي خدمة موسيقى، ولا تزكّيه هذه الجهات. أغلفة الألبومات تُعرض للتوضيح وهي ملك لأصحابها.",
+      "foot.legal": "التطبيق غير تابع لـ <bdi dir=\"ltr\">YouTube</bdi> أو <bdi dir=\"ltr\">Google</bdi> أو <bdi dir=\"ltr\">Spotify</bdi> أو أي خدمة موسيقى، ولا تزكّيه هذه الجهات. أغلفة الألبومات تُعرض للتوضيح وهي ملك لأصحابها.",
     },
     en: {
       "skip": "Skip to content",
@@ -124,6 +124,13 @@
   }
   const toggle = document.getElementById("lang-toggle");
   if (toggle) toggle.addEventListener("click", () => OT.setLang(OT.lang === "ar" ? "en" : "ar"));
+
+  const nav = document.getElementById("nav");
+  if (nav) {
+    const f = () => nav.classList.toggle("scrolled", scrollY > 8);
+    addEventListener("scroll", f, { passive: true });
+    f();
+  }
 
   // The HTML is written in Arabic; this makes it match the chosen language before it is first seen.
   OT.apply();

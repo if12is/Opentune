@@ -1,64 +1,73 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl" data-font="plex">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OpenTune Privacy Policy — App and Website</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="meta.title">الخصوصية · OpenTune العربية</title>
+<meta name="description" content="كيف يتعامل OpenTune العربية مع بياناتك: موسيقاك محليًا، موقع بلا تتبع، وخدمات اختيارية تتحكم بها." data-i18n-attr="content:meta.desc">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#050a08">
+<link rel="canonical" href="https://if12is.github.io/Opentune/privacy/">
 <link rel="icon" href="/Opentune/favicon.ico?v=20261015" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="96x96" href="/Opentune/favicon-96x96.png?v=20261015">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/Opentune/favicon.svg?v=20261015">
 <link rel="apple-touch-icon" sizes="180x180" href="/Opentune/apple-touch-icon.png?v=20261015">
 <link rel="manifest" href="/Opentune/site.webmanifest">
-<meta name="apple-mobile-web-app-title" content="OpenTune">
-<meta name="description" content="How OpenTune handles local music data, optional usage counting, website download counts and connected services.">
-<meta name="robots" content="index,follow">
-<link rel="canonical" href="https://justshivv.github.io/Opentune/privacy/">
-<meta name="theme-color" content="#07070a">
-<link rel="preload" as="font" href="../assets/outfit.woff2" type="font/woff2" crossorigin>
+<meta name="apple-mobile-web-app-title" content="OpenTune Arabic">
+<script src="../assets/boot.js"></script>
+<link rel="preload" as="font" href="../assets/fonts/IBMPlexSansArabic-700-arabic.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main" data-i18n="skip">انتقل إلى المحتوى</a>
 <header class="nav" id="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="../" aria-label="OpenTune home"><img src="../img/opentune-logo.svg" alt="" width="32" height="32">OpenTune</a>
-    <nav aria-label="Main">
-      <ul class="nav-links">
-        <li class="opt"><a href="../#features">Features</a></li>
-        <li><a href="../#download">Download</a></li>
-        <li class="opt"><a href="../#faq">FAQ</a></li>
-      </ul>
-    </nav>
-    <a class="btn btn-primary" href="https://github.com/justshivv/Opentune/releases/latest">Get the app</a>
+    <a class="brand" href="../" data-i18n-attr="aria-label:brand.aria" aria-label="OpenTune العربية، الصفحة الرئيسية"><img src="../img/opentune-logo.svg" alt="" width="34" height="34"><b>OpenTune</b><span data-i18n="brand.suffix">العربية</span></a>
+    <nav data-i18n-attr="aria-label:nav.main" aria-label="التنقل الرئيسي"><ul class="nav-links"><li class="opt"><a href="../#features" data-i18n="nav.features">المزايا</a></li><li class="opt"><a href="../#download" data-i18n="nav.download">التنزيل</a></li><li class="opt"><a href="../player/" data-i18n="nav.player">مشغّل الويب</a></li><li class="opt"><a href="../#faq" data-i18n="nav.faq">الأسئلة الشائعة</a></li></ul></nav>
+    <div class="ctrls">
+      <button class="ctrl" type="button" id="lang-toggle" lang="en" data-i18n="lang.toggle" data-i18n-attr="aria-label:lang.aria" aria-label="Switch the page to English"><bdi dir="ltr">English</bdi></button>
+      <label class="fontsel" id="font-wrap"><select id="font-sel" data-i18n-attr="aria-label:font.label" aria-label="الخط العربي"></select></label>
+    </div>
+    <a class="btn btn-primary" href="https://github.com/if12is/Opentune/releases/latest"><span data-i18n="nav.get">حمّل التطبيق</span></a>
   </div>
 </header>
 <main id="main" class="wrap">
-  <div class="page-head"><h1>Privacy, in plain language.</h1><p class="lede">This policy describes OpenTune for Android and the project website. OpenTune is open-source and does not display in-app advertising.</p></div>
-  <div class="prose"><h2>Your music and settings</h2>
-<p>Listening history, local playlists, preferences and downloaded files are stored on your device. Optional account connections may also read or change data on the service you connect. Clearing app data or uninstalling removes the app’s local data; Android backups and exports you create are separate copies.</p>
-<h2>Optional app usage counting</h2>
-<p>Usage counting is enabled by default. It sends a random installation identifier, current app version, activity dates and daily play totals to the project’s analytics service hosted on Cloudflare. The identifier distinguishes installations and version updates; it is not a hardware or advertising identifier. These usage requests do not include song titles, artist names, your Google email or your name.</p>
-<p>Turn off <strong>Settings → About → Count this phone in usage numbers</strong> to stop future usage reports. Disabling reporting does not delete previously submitted totals. The owner’s analytics dashboard requires authentication.</p>
-<h2>Website downloads</h2>
-<p>When you click an APK download link, the website uses a random browser identifier in local storage to count unique download browsers and the selected release. Clearing site storage removes that browser identifier. GitHub serves the APK itself, and the main website loads typefaces from Google Fonts. GitHub Pages, Cloudflare and other network providers necessarily receive connection information such as IP addresses when handling requests.</p>
-<h2>Services you use</h2>
-<p>Music, artwork, lyrics, radio, podcasts, recommendations and song recognition require requests to their providers. Optional sign-in, music-server connections, scrobbling, listening rooms and voice features send the information needed to perform the action you choose. Those providers have their own privacy practices. Room participants receive information shared within the room, and public relays carry room messages.</p>
-<h2>Permissions and controls</h2>
-<p>Microphone access is used when you choose recognition or room voice features. Media access is used for device music. Notifications support playback and downloads. The app’s update installer asks Android for permission before installing an APK. You can change granted permissions in Android settings and disconnect optional services in OpenTune.</p>
-<h2>Questions and source code</h2>
-<p>You can review the implementation or contact the maintainer through <a href="https://github.com/justshivv/Opentune">the GitHub repository</a>. Do not post passwords, account tokens or private identifiers in public issues. Provider retention practices are governed by their own policies.</p>
-<section><h2>Spotify connection and custom audio servers</h2><p>Optional Spotify sign-in reads your playlists and saved tracks to import into OpenTune. Tokens are encrypted on your phone and sent only to Spotify. OpenTune does not write to your Spotify account. You can disconnect in the app or revoke access in Spotify. If you configure a ClashFLAC server, track titles and artists are sent to that server to find matching audio. These services receive your IP address when contacted.</p></section>
+  <div class="page-head"><h1 data-i18n="p.h">الخصوصية بوضوح.</h1><p class="lede" data-i18n="p.lede">تصف هذه السياسة تطبيق <bdi dir="ltr">OpenTune</bdi> العربية لأندرويد وموقع المشروع. التطبيق مفتوح المصدر ولا يعرض إعلانات.</p></div>
+  <div class="prose">
+    <h2 data-i18n="p.1.h">موسيقاك وإعداداتك</h2>
+    <p data-i18n="p.1.p">يُحفظ سجل الاستماع وقوائم التشغيل المحلية والتفضيلات والملفات المنزّلة على جهازك. وقد تقرأ حساباتك الاختيارية المرتبطة بيانات من الخدمة التي ربطتها أو تغيّرها. حذف بيانات التطبيق أو إزالته يمحو بياناته المحلية، أما النسخ الاحتياطية في أندرويد وما تصدّره بنفسك فنسخ مستقلة.</p>
+    <h2 data-i18n="p.2.h">هذا الموقع</h2>
+    <p data-i18n="p.2.p1">لا يستخدم الموقع ملفات تعريف الارتباط ولا أدوات تحليل أو تتبع، ولا يحمّل خطوطًا أو سكربتات من خوادم خارجية؛ خطوطه العربية مستضافة معه.</p>
+    <p data-i18n="p.2.p2">يحفظ متصفحك اختيارك للغة والخط (<code>ot-lang</code> و<code>ot-font</code>) في التخزين المحلي فقط، ولا يُرسل إلى أي جهة. يمكنك مسحه من إعدادات الموقع في المتصفح.</p>
+    <p data-i18n="p.2.p3">يُستضاف الموقع على <bdi dir="ltr">GitHub Pages</bdi>، وتُقدَّم ملفات التطبيق من <bdi dir="ltr">GitHub Releases</bdi>، وتستقبل <bdi dir="ltr">GitHub</bdi> وشبكات النقل بيانات الاتصال اللازمة لتلبية الطلب مثل عنوان <bdi dir="ltr">IP</bdi>، وفق سياسة <bdi dir="ltr">GitHub</bdi>.</p>
+    <h2 data-i18n="p.3.h">إحصاءات الاستخدام</h2>
+    <p data-i18n="p.3.p">لا يرسل <bdi dir="ltr">OpenTune</bdi> العربية إحصاءات استخدام أو أعداد تنزيل إلى المشروع، ولا يعدّ المشروع الأجهزة المثبَّتة.</p>
+    <h2 data-i18n="p.4.h">الخدمات التي تستخدمها</h2>
+    <p data-i18n="p.4.p">الموسيقى والأغلفة والكلمات والراديو والبودكاست والتوصيات والتعرّف على الأغاني تتطلب طلبات إلى مزوّديها. وتسجيل الدخول الاختياري وخوادم الموسيقى والتسجيل في <bdi dir="ltr">Last.fm</bdi> وغرف الاستماع الجماعي وميزات الصوت ترسل المعلومات اللازمة لتنفيذ ما تختاره فقط. لهؤلاء المزوّدين سياسات خصوصية خاصة بهم. يستقبل المشاركون في الغرفة ما يُشارَك داخلها، وتنقل المرحّلات العامة رسائل الغرف.</p>
+    <h2 data-i18n="p.5.h">الأذونات والتحكم</h2>
+    <p data-i18n="p.5.p">يُستخدم الميكروفون عند اختيارك التعرّف على الأغاني أو ميزات الصوت في الغرف، ويُستخدم الوصول إلى الوسائط لموسيقى الجهاز، وتدعم الإشعارات التشغيل والتنزيل. ويطلب مثبّت التحديثات إذنًا من أندرويد قبل تثبيت أي ملف <bdi dir="ltr">APK</bdi>. يمكنك تغيير الأذونات من إعدادات أندرويد وفصل الخدمات الاختيارية من التطبيق.</p>
+    <h2 data-i18n="p.6.h">اتصال <bdi dir="ltr">Spotify</bdi> والخوادم الصوتية المخصصة</h2>
+    <p data-i18n="p.6.p">يقرأ تسجيل الدخول الاختياري إلى <bdi dir="ltr">Spotify</bdi> قوائمك ومقاطعك المحفوظة لاستيرادها. تُشفَّر الرموز على هاتفك وتُرسل إلى <bdi dir="ltr">Spotify</bdi> فقط، ولا يكتب التطبيق شيئًا في حسابك. يمكنك الفصل من التطبيق أو سحب الإذن من <bdi dir="ltr">Spotify</bdi>. وإن ضبطت خادم <bdi dir="ltr">ClashFLAC</bdi> فإن عناوين المقاطع وأسماء الفنانين تُرسل إليه للعثور على الصوت المطابق. تستقبل هذه الخدمات عنوان <bdi dir="ltr">IP</bdi> الخاص بك عند الاتصال بها.</p>
+    <h2 data-i18n="p.7.h">أسئلة والشيفرة المصدرية</h2>
+    <p data-i18n="p.7.p">يمكنك مراجعة التنفيذ أو التواصل مع المشرف عبر <a href="https://github.com/if12is/Opentune">مستودع <bdi dir="ltr">GitHub</bdi></a>. لا تنشر كلمات المرور أو رموز الحسابات أو المعرّفات الخاصة في البلاغات العامة.</p>
   </div>
 </main>
 <footer class="footer">
   <div class="wrap">
     <div class="footer-grid">
-      <div><a class="brand" href="../"><img src="../img/opentune-logo.svg" alt="" width="32" height="32">OpenTune</a><p style="margin-top:12px;max-width:34ch">A free, open-source music player for Android, TV, desktop and the web.</p></div>
-      <div><h3>App</h3><ul><li><a href="../#features">Features</a></li><li><a href="../#download">Download</a></li><li><a href="../player/">Web player</a></li></ul></div>
-      <div><h3>Project</h3><ul><li><a href="https://github.com/justshivv/Opentune">Source code</a></li><li><a href="../addons/">Audio add-ons</a></li><li><a href="./">Privacy</a></li></ul></div>
-      <div><h3>Help</h3><ul><li><a href="../#faq">FAQ</a></li><li><a href="https://discord.gg/6udrCVh5n">Discord</a></li><li><a href="https://github.com/justshivv/Opentune/issues/new">Report a problem</a></li></ul></div>
+      <div>
+        <a class="brand" href="../"><img src="../img/opentune-logo.svg" alt="" width="34" height="34"><b>OpenTune</b><span data-i18n="brand.suffix">العربية</span></a>
+        <p style="max-width:34ch" data-i18n="foot.tagline">مشغّل موسيقى حر ومفتوح المصدر لأندرويد والتلفاز وسطح المكتب والويب.</p>
+      </div>
+      <div><h3 data-i18n="foot.app">التطبيق</h3><ul><li><a href="../#features" data-i18n="nav.features">المزايا</a></li><li><a href="../#download" data-i18n="nav.download">التنزيل</a></li><li><a href="../player/" data-i18n="nav.player">مشغّل الويب</a></li><li><a href="../#releases" data-i18n="nav.releases">الإصدارات</a></li></ul></div>
+      <div><h3 data-i18n="foot.project">المشروع</h3><ul><li><a href="https://github.com/if12is/Opentune" data-i18n="foot.source">الشيفرة المصدرية</a></li><li><a href="../addons/" data-i18n="foot.addons">إضافات الصوت</a></li><li><a href="https://github.com/if12is/Opentune/blob/main/LICENSE" data-i18n="foot.license">رخصة <bdi dir="ltr">GPL-3.0</bdi></a></li><li><a href="../privacy/" data-i18n="foot.privacy">الخصوصية</a></li></ul></div>
+      <div><h3 data-i18n="foot.help">المساعدة</h3><ul><li><a href="../#faq" data-i18n="nav.faq">الأسئلة الشائعة</a></li><li><a href="https://github.com/if12is/Opentune/issues/new" data-i18n="foot.issue">الإبلاغ عن مشكلة</a></li><li><a href="https://github.com/if12is/Opentune/releases" data-i18n="foot.releases">كل الإصدارات</a></li></ul></div>
     </div>
+    <p class="attrib" data-i18n="foot.attrib">التطبيق في الأصل من تطوير <bdi dir="ltr">justshivv</bdi> باسم <bdi dir="ltr">OpenTune</bdi>، والنسخة العربية ودعم الاتجاه من اليمين لليسار من تطوير <bdi dir="ltr">if12is</bdi>.</p>
+    <p class="legal" data-i18n="foot.legal">التطبيق غير تابع لـ <bdi dir="ltr">YouTube</bdi> أو <bdi dir="ltr">Google</bdi> أو <bdi dir="ltr">Spotify</bdi> أو أي خدمة موسيقى، ولا تزكّيه هذه الجهات. أغلفة الألبومات تُعرض للتوضيح وهي ملك لأصحابها.</p>
   </div>
 </footer>
-<script>(()=>{const n=document.getElementById('nav');const f=()=>n.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',f,{passive:true});f();})();</script>
-</body></html>
+<script src="../assets/privacy-strings.js"></script>
+<script src="../assets/i18n.js"></script>
+</body>
+</html>

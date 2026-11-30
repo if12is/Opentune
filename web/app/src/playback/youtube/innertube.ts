@@ -3,6 +3,7 @@ import type { YtFetchParams } from '@opentune/shared/bridge';
 import { getBridge } from '@/extension/bridge';
 import { ensureYtAuth, identityOf, noteMusicIdentity } from '@/extension/useYtAuth';
 import { trackLog } from '../trackLog';
+import { t } from '@/i18n';
 
 /**
  * The page's YouTube.js instance, created on first use (YouTube.js is large,
@@ -128,7 +129,7 @@ async function signedFetch(input: RequestInfo | URL, init?: RequestInit): Promis
   if (!isInnertubeCall(url)) return simpleRequestFetch(input, init);
 
   const bridge = getBridge();
-  if (!bridge) throw new Error('Signed-in requests need the NepTune extension');
+  if (!bridge) throw new Error(t('Signed-in requests need the OpenTune Arabic extension'));
   // The extension may first have to read the account (up to 20 s, lib/ytAuth.ts), then make the request (25 s).
   const response = await bridge.call('yt.fetch', await signedBridgeParams(input, init), {
     timeoutMs: SIGNED_CALL_TIMEOUT_MS,

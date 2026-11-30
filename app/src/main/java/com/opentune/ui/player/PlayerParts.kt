@@ -1071,6 +1071,11 @@ fun SeekBar(
     var focused by remember { mutableStateOf(false) }
     val focusRing = MaterialTheme.colorScheme.primary
 
+    // A seek bar fills from the left and keeps its time labels in place, whatever the language's direction.
+    val outerDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+    ) {
     Column(modifier) {
         Box {
             if (lyricAt != null) ScrubLyric(dragFraction, durationMs, lyricAt)
@@ -1216,7 +1221,7 @@ fun SeekBar(
                 Text(if (loading) "--:--" else formatTime(elapsedSeconds * 1000), modifier = Modifier.width(timeWidth),
                     style = timeStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 // Keep this button below the seek target, including its minimum touch bounds.
-                quality?.let { Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { it() } }
+                quality?.let { Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides outerDirection) { it() } } }
                 Text(
                     when {
                         durationMs <= 0 -> "--:--"
@@ -1231,7 +1236,8 @@ fun SeekBar(
                 )
             }
         }
-        if (look.seekbarTime == com.opentune.data.settings.SeekbarTime.HIDDEN) quality?.let { Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) { it() } }
+        if (look.seekbarTime == com.opentune.data.settings.SeekbarTime.HIDDEN) quality?.let { Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) { androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides outerDirection) { it() } } }
+    }
     }
 }
 
@@ -1666,6 +1672,7 @@ internal fun OutputVolumeBar(receiver: com.opentune.cast.Receiver?, modifier: Mo
     var focused by remember { mutableStateOf(false) }
     val focusInk = MaterialTheme.colorScheme.primary
     val step = if (receiver != null) 0.05f else 1f / max
+    com.opentune.ui.theme.KeepLtr {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.AutoMirrored.Rounded.VolumeDown, "Volume down", tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp).clickable { adjust(-step) })
@@ -1718,6 +1725,7 @@ internal fun OutputVolumeBar(receiver: com.opentune.cast.Receiver?, modifier: Mo
         }
         Icon(Icons.AutoMirrored.Rounded.VolumeUp, "Volume up", tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp).clickable { adjust(step) })
+    }
     }
 }
 

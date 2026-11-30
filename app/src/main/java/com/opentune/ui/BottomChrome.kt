@@ -323,7 +323,7 @@ private fun Modifier.placed(
         val ph = h(t).roundToPx().coerceAtLeast(0)
         val placeable = measurable.measure(Constraints.fixed(pw, ph))
         layout(constraints.maxWidth, constraints.maxHeight) {
-            placeable.place(x(t).roundToPx(), constraints.maxHeight - bottom(t).roundToPx() - ph)
+            placeable.placeRelative(x(t).roundToPx(), constraints.maxHeight - bottom(t).roundToPx() - ph)
         }
     }
 

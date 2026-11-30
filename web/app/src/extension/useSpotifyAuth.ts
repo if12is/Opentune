@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import type { DetectedExtension, SpotifyAuthState } from '@opentune/shared/bridge';
 import { queryClient } from '@/lib/queryClient';
 import { extensionQueryKey, useExtension } from './useExtension';
+import { t } from '@/i18n';
 
 /**
  * The browser's Spotify session as the extension reports it (prompt §7.1):
@@ -74,7 +75,7 @@ export function useSetSpotifyConnected() {
   return useMutation({
     mutationFn: async (connected: boolean) => {
       const extension = detected();
-      if (!extension) throw new Error('The extension is not installed');
+      if (!extension) throw new Error(t('The extension is not installed'));
       return extension.bridge.call('spotify.setConnected', { connected });
     },
     onSuccess: adopt,

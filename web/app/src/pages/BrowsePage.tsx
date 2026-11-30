@@ -7,6 +7,7 @@ import { TrackList } from '@/components/music/TrackList';
 import { useBrowse, useYouTubeReady } from '@/data/music/queries';
 import { PlainSkeleton } from '@/skeletons/PageSkeletons';
 import { seeAllGrid, seeAllTracks } from './pageStyles';
+import { t } from '@/i18n';
 
 /** See All, moods and genres: a grid, a song list, or shelves, whichever the page is. */
 export default function BrowsePage() {
@@ -20,12 +21,12 @@ export default function BrowsePage() {
   if (!browse.data) return <PlainSkeleton />;
 
   const page = browse.data;
-  const title = page.title || 'Browse';
+  const title = page.title || t('Browse');
   const empty = !page.grid.length && !page.tracks.length && !page.shelves.length;
   return (
     <>
       <PageHeader title={title} />
-      {empty && <EmptyState title="Nothing here yet" />}
+      {empty && <EmptyState title={t('Nothing here yet')} />}
       {page.grid.length > 0 && (
         <ul className={seeAllGrid} data-wide={page.grid.every((i) => i.wide) || undefined}>
           {page.grid.map((item, i) => (

@@ -22,7 +22,7 @@ export const settingsUi = {
   rowText: 'flex flex-col gap-0.5',
   rowDetail: 'type-callout text-secondary',
   // A long value gives way before the row's name does: it truncates within 45% of the page.
-  value: 'inline-flex min-w-0 max-w-[45cqw] items-center justify-self-end gap-1.5 text-right type-body-reduced text-secondary [&>span]:truncate [&>button]:flex-none',
+  value: 'inline-flex min-w-0 max-w-[45cqw] items-center justify-self-end gap-1.5 text-end type-body-reduced text-secondary [&>span]:truncate [&>button]:flex-none',
   dot: 'size-2 rounded-full bg-green',
 
   /** Download rows: browser logo, title and detail, chevron. */
@@ -44,15 +44,15 @@ export const settingsUi = {
   /** Settings: an integration row that opens a page of its own. */
   linkRow: 'w-full cursor-pointer text-start hover:bg-quaternary',
   /** A row's own action, after its status (Connect, Disconnect). */
-  inlineButton: 'ml-2 rounded-[12px] bg-quaternary px-2.5 py-[3px] type-callout-emphasized text-primary disabled:opacity-50',
+  inlineButton: 'ms-2 rounded-[12px] bg-quaternary px-2.5 py-[3px] type-callout-emphasized text-primary disabled:opacity-50',
   inlineLink: 'text-key',
 
   switch: [
     // The app's switch: the accent colour when on, the knob growing a touch as it does.
     'relative h-[26px] w-[44px] flex-none cursor-pointer appearance-none rounded-[13px] bg-quaternary transition-[background-color] duration-200 checked:bg-key-bg',
-    'after:absolute after:top-[3px] after:left-[3px] after:size-5 after:rounded-full after:bg-white after:shadow-[0_1px_3px_rgb(0_0_0/0.3)] after:transition-[translate,scale] after:duration-250 after:ease-(--ot-ease-settle) checked:after:translate-x-[18px] active:after:scale-x-110',
+    'after:absolute after:top-[3px] after:start-[3px] after:size-5 after:rounded-full after:bg-white after:shadow-[0_1px_3px_rgb(0_0_0/0.3)] after:transition-[translate,scale] after:duration-250 after:ease-(--ot-ease-settle) checked:after:translate-x-[calc(18px*var(--ot-dir,1))] active:after:scale-x-110',
   ].join(' '),
   /** A native select with the chevron drawn by .ot-select, the same in every browser. */
-  select: `${fieldBase} ot-select min-w-[132px] cursor-pointer appearance-none pe-8`,
+  select: `${fieldBase} ot-select min-w-[132px] cursor-pointer appearance-none pe-8 rtl:pe-3 rtl:ps-8`,
   input: field,
 };

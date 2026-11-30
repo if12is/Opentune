@@ -7,6 +7,7 @@ import { qualityLabel } from '@/shell/quality';
 import { ConnectGroup } from './group';
 import type { CTrack } from './messages';
 import { ConnectSession, controllingOf, meant, type ConnectPlayer, type ConnectView, type Device, type Snapshot } from './session';
+import { t } from '@/i18n';
 
 /**
  * Connect on the web: this browser is one of the person's devices, sees what
@@ -16,7 +17,7 @@ import { ConnectSession, controllingOf, meant, type ConnectPlayer, type ConnectV
 
 const STORE_KEY = 'opentune:connect';
 const MAX_FORMER = 3;
-const SOURCE = { title: 'From your devices', type: 'queue' as const };
+const SOURCE = { get title() { return t('From your devices'); }, type: 'queue' as const };
 
 interface Saved {
   secret: string | null;
@@ -228,7 +229,7 @@ function hearAudio(): void {
 }
 let starting: Promise<void> = Promise.resolve();
 
-const notice = (template: string, name: string) => useConnect.setState({ notice: { text: template.replace('{0}', name), at: Date.now() } });
+const notice = (template: string, name: string) => useConnect.setState({ notice: { text: t(template).replace('{0}', name), at: Date.now() } });
 
 /**
  * When this browser last took the music, kept across sessions: Connect
@@ -412,7 +413,7 @@ export function playQueuedRemote(at: number, track: CTrack): void {
 }
 export function removeQueuedRemote(at: number, track: CTrack): void {
   const target = controllingOf(useConnect.getState().view);
-  if (target) session?.removeOn(target.id, at, track, () => toast(`Couldn’t remove it on ${target.name || 'the other device'}`));
+  if (target) session?.removeOn(target.id, at, track, () => toast(t('Couldn’t remove it on {name}', { name: target.name || t('the other device') })));
 }
 /**
  * Moves entry [from] ([track]) of the Up Next on the device playing elsewhere
@@ -423,7 +424,7 @@ export function moveQueuedRemote(from: number, to: number, track: CTrack): void 
   const target = controllingOf(useConnect.getState().view);
   if (!target) return;
   session?.moveOn(target.id, from, to, track, () =>
-    toast(`${target.name || 'The other device'} couldn’t reorder its Up Next. Updating NepTune there adds it.`),
+    toast(t('{name} couldn’t reorder its Up Next. Updating OpenTune Arabic there adds it.', { name: target.name || t('The other device') })),
   );
 }
 /** Seeks the device playing elsewhere to [ms]. */

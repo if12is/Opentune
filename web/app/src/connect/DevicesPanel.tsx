@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { useUi } from '@/state/ui';
 import { DeviceIcon, doing } from './parts';
 import { transferTo, useConnect } from './connect';
+import { t } from '@/i18n';
 
 // Up Next's rows: 55px, [icon] 40px [name] 1fr [mark] 24px, radius 6px.
 const row = 'grid h-[55px] w-full grid-cols-[40px_minmax(0,1fr)_24px] items-center gap-x-3 rounded-row px-2.5 text-start hover:bg-quinary';
@@ -21,11 +22,11 @@ export function DevicesPanel() {
   return (
     <>
       <div className="flex items-center gap-1.5 px-5 pt-[23px] pb-3">
-        <h3 className="flex-1 type-title-2-emphasized">Devices</h3>
+        <h3 className="flex-1 type-title-2-emphasized">{t('Devices')}</h3>
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5 pb-4">
         {!view ? (
-          <p className="px-2.5 py-2 type-callout text-secondary">Play on your phone from here, and the other way round.</p>
+          <p className="px-2.5 py-2 type-callout text-secondary">{t('Play on your phone from here, and the other way round.')}</p>
         ) : (
           <>
             <button className={row} onClick={() => transferTo(view.myId)}>
@@ -40,20 +41,20 @@ export function DevicesPanel() {
               <button key={d.id} className={row} onClick={() => transferTo(d.id)}>
                 <span className={icon}><DeviceIcon form={d.form} /></span>
                 <span className="min-w-0">
-                  <span className={`block truncate type-body-emphasized ${view.activeId === d.id ? 'text-key' : 'text-primary'}`}>{d.name || 'Another device'}</span>
-                  {line(doing(d) ?? 'Ready to play', view.activeId === d.id)}
+                  <span className={`block truncate type-body-emphasized ${view.activeId === d.id ? 'text-key' : 'text-primary'}`}><bdi>{d.name || t('Another device')}</bdi></span>
+                  {line(doing(d) ?? t('Ready to play'), view.activeId === d.id)}
                 </span>
                 {view.activeId === d.id && <AudioLines size={18} className="text-key" />}
               </button>
             ))}
             {!view.devices.length && (
-              <p className="px-2.5 py-2 type-callout text-secondary">{view.relays ? 'Open NepTune on your phone to see it here.' : 'Connecting…'}</p>
+              <p className="px-2.5 py-2 type-callout text-secondary">{view.relays ? t('Open OpenTune Arabic on your phone to see it here.') : t('Connecting…')}</p>
             )}
           </>
         )}
         <button className={`${row} mt-1`} onClick={settings}>
           <span className={icon}><Plus size={18} /></span>
-          <span className="truncate type-body text-primary">{view ? 'Add a device' : 'Add your phone'}</span>
+          <span className="truncate type-body text-primary">{view ? t('Add a device') : t('Add your phone')}</span>
           <span />
         </button>
       </div>

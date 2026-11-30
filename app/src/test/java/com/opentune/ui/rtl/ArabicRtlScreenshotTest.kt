@@ -11,6 +11,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.core.app.ApplicationProvider
@@ -19,6 +21,34 @@ import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ArabicFont
 import com.opentune.data.settings.ThemeMode
 import com.opentune.i18n.Tr
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.Podcasts
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Podcasts
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.opentune.data.model.Song
+import com.opentune.ui.BottomChrome
+import com.opentune.ui.components.SongListItem
+import com.opentune.ui.player.MiniPlayer
+import com.opentune.ui.player.PlayerControls
+import com.opentune.ui.player.SeekBar
+import com.opentune.ui.player.VolumeBar
+import com.opentune.ui.search.SearchSource
+import com.opentune.ui.search.SourceBar
+import com.opentune.ui.theme.Text
 import com.opentune.ui.settings.SettingsScreen
 import com.opentune.ui.theme.FontSettingsSheet
 import com.opentune.ui.theme.OpenTuneTheme
@@ -65,10 +95,10 @@ class ArabicRtlScreenshotTest {
         compose.waitForIdle()
     }
 
-    private fun save(name: String) {
-        compose.mainClock.advanceTimeBy(800)
+    private fun save(name: String, dialog: Boolean = false) {
+        compose.mainClock.advanceTimeBy(1_500)
         compose.waitForIdle()
-        val view = compose.activity.window.decorView
+        val view = if (dialog) org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView else compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         view.draw(android.graphics.Canvas(bitmap))
         File("build/screenshots/rtl/$name.png").apply { parentFile!!.mkdirs() }.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -98,12 +128,93 @@ class ArabicRtlScreenshotTest {
         ArabicFont.entries.forEach { font ->
             compose.activityRule.scenario.recreate()
             show(arabic = true, font = font) { FontSettingsSheet(onDismiss = {}) }
-            save("font-sheet-ar-${font.name.lowercase()}")
+            save("font-sheet-ar-${font.name.lowercase()}", dialog = true)
         }
     }
 
     @Test fun fontSheetEnglishControl() {
         show(arabic = false) { FontSettingsSheet(onDismiss = {}) }
-        save("font-sheet-en-ltr")
+        save("font-sheet-en-ltr", dialog = true)
     }
+
+    private val tabs = listOf(
+        com.opentune.ui.ChromeTab("Home", Icons.Outlined.Home, Icons.Rounded.Home),
+        com.opentune.ui.ChromeTab("Explore", Icons.Outlined.Explore, Icons.Rounded.Explore),
+        com.opentune.ui.ChromeTab("Podcasts", Icons.Outlined.Podcasts, Icons.Rounded.Podcasts),
+        com.opentune.ui.ChromeTab("Library", Icons.Outlined.LibraryMusic, Icons.Rounded.LibraryMusic),
+    )
+
+    /** Dock, mini player, transport, seek and volume bars, song rows and the search source bar. */
+    private fun components(arabic: Boolean, font: ArabicFont = ArabicFont.IBM_PLEX_SANS_ARABIC, name: String) {
+        val song = Song("a", "أغنية الصباح", "فيروز", null, "3:42")
+        val english = Song("b", "Morning Song", "Fairuz", null, "3:42")
+        show(arabic, font) {
+            Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Home", style = MaterialTheme.typography.headlineMedium)
+                SongListItem(if (arabic) song else english, onClick = {}, onPlayNext = {}, onAddToQueue = {})
+                SongListItem(english, onClick = {}, onPlayNext = {}, onAddToQueue = {})
+                SourceBar(SearchSource.entries.first(), onSelect = {})
+                MiniPlayer(if (arabic) song else english, isPlaying = true, isBuffering = false, hasNext = true, progress = { 0.35f },
+                    onTogglePlay = {}, onNext = {}, onPrevious = {}, onClick = {}, modifier = Modifier.fillMaxWidth().height(64.dp))
+                PlayerControls(isPlaying = true, isBuffering = false, hasNext = true, onTogglePlay = {}, onNext = {}, onPrevious = {})
+                SeekBar({ 83_000L }, { 120_000L }, 222_000L, onSeek = {})
+                VolumeBar()
+                Spacer(Modifier.weight(1f))
+                BottomChrome(inline = false, tabs = tabs, selected = 1, onSelect = {}, onExpand = {}, searchSelected = false, onSearch = {}, mini = null)
+            }
+        }
+        save(name)
+    }
+
+    @Test fun componentsEnglishControl() = components(arabic = false, name = "components-en-ltr")
+
+    @Test fun componentsArabic() = components(arabic = true, name = "components-ar-rtl")
+
+    @Test fun componentsArabicReadex() = components(arabic = true, font = ArabicFont.READEX_PRO, name = "components-ar-readex")
+
+    private fun withDialog(name: String) {
+        compose.mainClock.advanceTimeBy(1_500)
+        compose.waitForIdle()
+        val back = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(back.width, back.height, Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        back.draw(canvas)
+        org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView.draw(canvas)
+        File("build/screenshots/rtl/$name.png").apply { parentFile!!.mkdirs() }.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun songMenu(arabic: Boolean, name: String) {
+        val song = Song("a", if (arabic) "أغنية الصباح" else "Morning Song", if (arabic) "فيروز" else "Fairuz", null, "3:42")
+        show(arabic) {
+            Column(Modifier.fillMaxSize().padding(16.dp)) {
+                Spacer(Modifier.height(200.dp))
+                SongListItem(song, onClick = {}, onPlayNext = {}, onAddToQueue = {})
+            }
+        }
+        compose.onNodeWithText(song.title).performTouchInput { longClick() }
+        withDialog(name)
+    }
+
+    @Test fun songMenuEnglishControl() = songMenu(false, "song-menu-en-ltr")
+
+    @Test fun songMenuArabic() = songMenu(true, "song-menu-ar-rtl")
+
+    private fun dialogs(arabic: Boolean, name: String) {
+        show(arabic) {
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxSize())
+            com.opentune.ui.components.ChoiceSheet(
+                title = "Quality on Wi-Fi",
+                options = com.opentune.data.settings.AudioQuality.entries,
+                selected = com.opentune.data.settings.AudioQuality.entries.first(),
+                label = { "${it.label} · ${it.summary}" },
+                onSelect = {},
+                onDismiss = {},
+            )
+        }
+        withDialog(name)
+    }
+
+    @Test fun choiceSheetEnglishControl() = dialogs(false, "choice-en-ltr")
+
+    @Test fun choiceSheetArabic() = dialogs(true, "choice-ar-rtl")
 }

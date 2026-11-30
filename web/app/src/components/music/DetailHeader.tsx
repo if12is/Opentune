@@ -13,6 +13,7 @@ import { ExplicitBadge } from './ExplicitBadge';
 import { MotionArtwork } from './MotionArtwork';
 import { artistHref } from './links';
 import { sizedArtwork } from '@/lib/artwork';
+import { t } from '@/i18n';
 
 interface DetailHeaderProps {
   info: HeaderInfo;
@@ -49,12 +50,8 @@ function ListMenu({ title, onQueue, shareUrl, disabled }: { title: string; onQue
         <Menu anchor={anchor} onClose={close} label={title}>
           {onQueue && (
             <>
-              <MenuItem icon={<ListStart size={15} />} onSelect={() => { close(); onQueue(true); }}>
-                Play Next
-              </MenuItem>
-              <MenuItem icon={<ListEnd size={15} />} onSelect={() => { close(); onQueue(false); }}>
-                Add to Queue
-              </MenuItem>
+              <MenuItem icon={<ListStart size={15} />} onSelect={() => { close(); onQueue(true); }}>{t('Play Next')}</MenuItem>
+              <MenuItem icon={<ListEnd size={15} />} onSelect={() => { close(); onQueue(false); }}>{t('Add to Queue')}</MenuItem>
             </>
           )}
           {onQueue && shareUrl && <MenuSeparator />}
@@ -65,9 +62,7 @@ function ListMenu({ title, onQueue, shareUrl, disabled }: { title: string; onQue
                 close();
                 navigator.clipboard.writeText(shareUrl).then(() => toast('Link copied'), () => toast('Couldn’t copy the link'));
               }}
-            >
-              Copy Link
-            </MenuItem>
+            >{t('Copy Link')}</MenuItem>
           )}
         </Menu>
       )}
@@ -151,26 +146,24 @@ export function DetailHeader({ info, onPlay, onShuffle, canPlay, extra, motion, 
               {info.description}
             </p>
             {!expanded && info.description.length > 180 && (
-              <button className="shrink-0 ps-[5px] type-subhead-emphasized text-primary" onClick={() => setExpanded(true)}>
-                MORE
-              </button>
+              <button className="shrink-0 ps-[5px] type-subhead-emphasized text-primary" onClick={() => setExpanded(true)}>{t('MORE')}</button>
             )}
           </div>
         )}
         <div className="ot-detail-actions mt-3.5 flex items-center gap-3.5 self-end [grid-area:actions]">
-          <button className={detailButton.circle} aria-label="Shuffle" onClick={onShuffle} disabled={!canPlay}>
+          <button className={detailButton.circle} aria-label={t('Shuffle')} onClick={onShuffle} disabled={!canPlay}>
             <Shuffle size={18} strokeWidth={2.2} />
           </button>
           <button className={detailButton.pill} onClick={onPlay} disabled={!canPlay}>
             <PlayIcon size={18} />
-            <span>Play</span>
+            <span>{t('Play')}</span>
           </button>
           {library && (
             <button
               className={detailButton.circle}
-              aria-label={library.saved ? 'Remove from Library' : 'Add to Library'}
+              aria-label={library.saved ? t('Remove from Library') : t('Add to Library')}
               aria-pressed={library.saved}
-              title={library.saved ? 'In your library' : 'Add to Library'}
+              title={library.saved ? t('In your library') : t('Add to Library')}
               disabled={setSaved.isPending}
               onClick={() => setSaved.mutate({ playlistId: library.playlistId, saved: !library.saved })}
             >

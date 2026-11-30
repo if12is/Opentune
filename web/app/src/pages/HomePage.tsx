@@ -12,6 +12,7 @@ import { useHome, useLibrary, useYouTubeReady } from '@/data/music/queries';
 import type { Track } from '@/data/music/types';
 import { HomeSkeleton } from '@/skeletons/PageSkeletons';
 import { ShelfSkeleton } from '@/skeletons/ShelfSkeleton';
+import { t } from '@/i18n';
 
 const RECENT_TITLE = 'Recently Played';
 const RECENT_LIMIT = 20;
@@ -57,9 +58,9 @@ export default function HomePage() {
   }, [home.hasNextPage, home.isFetchingNextPage, home.isFetchNextPageError, home.fetchNextPage, runtime.sections]);
 
   const hour = new Date().getHours();
-  const greeting = hour < 5 ? 'Late night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-  const heading = <header className="ot-home-heading"><div><p>{greeting}</p><h1>What's playing?</h1></div><div>
-    <button className="ot-circle-button" aria-label="Refresh recommendations" disabled={home.isFetching || missing} onClick={() => {
+  const greeting = hour < 5 ? t('Late night') : hour < 12 ? t('Good morning') : hour < 17 ? t('Good afternoon') : t('Good evening');
+  const heading = <header className="ot-home-heading"><div><p>{greeting}</p><h1>{t('What’s playing?')}</h1></div><div>
+    <button className="ot-circle-button" aria-label={t('Refresh recommendations')} disabled={home.isFetching || missing} onClick={() => {
       void syncPublished(true);
       void queryClient.resetQueries({ queryKey: ['music', 'home'] });
       void queryClient.invalidateQueries({ queryKey: ['music', 'library'] });
@@ -68,8 +69,8 @@ export default function HomePage() {
   // From the control dashboard, each closable here (and kept closed in this browser), as on the phone.
   const banners = openBanners(runtime.banners, closedBanners).map(b => (
     <section className="ot-banner" key={b.id} aria-label={b.title}>
-      <button className="ot-banner-close" aria-label={`Dismiss ${b.title}`} onClick={() => dismissBanner(b.id)}><X size={16} strokeWidth={2.4} /></button>
-      <h2>{b.title}</h2><p>{b.body}</p><div><a href={b.url} target="_blank" rel="noreferrer">{b.action} ↗</a></div>
+      <button className="ot-banner-close" aria-label={t('Dismiss {title}', { title: b.title })} onClick={() => dismissBanner(b.id)}><X size={16} strokeWidth={2.4} /></button>
+      <h2>{b.title}</h2><p>{b.body}</p><div><a href={b.url} target="_blank" rel="noreferrer">{b.action} <span className="inline-block rtl:-scale-x-100">↗</span></a></div>
     </section>
   ));
   const featuredIds = runtime.playlists.map(p => p.id);
@@ -106,15 +107,15 @@ export default function HomePage() {
         const title = (fallback: string) => section.title || fallback;
         switch (section.id) {
           case 'quick-picks': return <Fragment key={section.id}>
-            <div className="ot-quick-title"><h2>{title('Quick picks')}</h2><PrefetchLink className="ot-circle-button" to="/library/recent" aria-label="Listening history"><Clock size={20} /></PrefetchLink></div>
-            {arranged.quick ? <Shelves shelves={[{ ...arranged.quick, title: title('Quick picks') }]} /> : recent.length > 0 && <TrackShelf title={title('Quick picks')} to="/library/recent" tracks={recent} source={RECENT_SOURCE} />}
+            <div className="ot-quick-title"><h2>{title(t('Quick picks'))}</h2><PrefetchLink className="ot-circle-button" to="/library/recent" aria-label={t('Listening history')}><Clock size={20} /></PrefetchLink></div>
+            {arranged.quick ? <Shelves shelves={[{ ...arranged.quick, title: title(t('Quick picks')) }]} /> : recent.length > 0 && <TrackShelf title={title(t('Quick picks'))} to="/library/recent" tracks={recent} source={RECENT_SOURCE} />}
           </Fragment>;
-          case 'mixes': return <div className="ot-home-links" key={section.id}><PrefetchLink to="/library/made-for-you"><Sparkles size={18} />{title('Made for you')}</PrefetchLink><PrefetchLink to="/library/playlists"><ListMusic size={18} />Your playlists</PrefetchLink></div>;
+          case 'mixes': return <div className="ot-home-links" key={section.id}><PrefetchLink to="/library/made-for-you"><Sparkles size={18} />{title(t('Made for you'))}</PrefetchLink><PrefetchLink to="/library/playlists"><ListMusic size={18} />{t('Your playlists')}</PrefetchLink></div>;
           // Closed until a playlist is added that wasn't there when it was closed.
           case 'featured-playlists': return showsPlaylists(featuredIds, closedPlaylists) && <ShelfView key={section.id} shelf={{
-            title: title('From the community'), strapline: null, layout: 'square', seeAll: null,
-            items: runtime.playlists.map(p => ({ kind: 'playlist', id: p.browseId, title: p.title, subtitle: 'NepTune picks', artists: [], album: null, thumbnail: p.artwork || null, wide: false, durationSec: null, explicit: false })),
-          }} action={<button className="ot-circle-button ot-shelf-close" aria-label="Dismiss featured playlists" onClick={() => dismissPlaylists(featuredIds)}><X size={16} strokeWidth={2.4} /></button>} />;
+            title: title(t('From the community')), strapline: null, layout: 'square', seeAll: null,
+            items: runtime.playlists.map(p => ({ kind: 'playlist', id: p.browseId, title: p.title, subtitle: t('OpenTune Arabic picks'), artists: [], album: null, thumbnail: p.artwork || null, wide: false, durationSec: null, explicit: false })),
+          }} action={<button className="ot-circle-button ot-shelf-close" aria-label={t('Dismiss featured playlists')} onClick={() => dismissPlaylists(featuredIds)}><X size={16} strokeWidth={2.4} /></button>} />;
           case 'recommendations': return <Fragment key={section.id}>{section.title && <h2 className="mx-5 type-title-2-emphasized">{section.title}</h2>}<Shelves shelves={arranged.shelves} /></Fragment>;
           // These shelves are native-only until their web counterparts are implemented.
           case 'speed-dial': case 'spotify-mixes': return null;

@@ -188,8 +188,9 @@ private fun <T> ChoiceScreen(
             }
             if (closing) dismiss()
         }
+        val slideSign = com.opentune.ui.theme.layoutSign()
         Box(Modifier.fillMaxSize().testTag("choice-screen").graphicsLayer {
-            translationX = (1f - progress.value) * size.width * 0.125f
+            translationX = (1f - progress.value) * size.width * 0.125f * slideSign
             alpha = progress.value
         }) {
             ChoicePage(title, options, selected, label, still, onSelect, onBack = ::close, onChosen = ::close, enabled = enabled, keepOpen = keepOpen, footer = footer)

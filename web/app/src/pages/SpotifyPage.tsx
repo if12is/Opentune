@@ -7,6 +7,7 @@ import { useExtension } from '@/extension/useExtension';
 import { openSpotifySignIn, useRefreshSpotifyAuth, useSetSpotifyConnected, useSpotifyAuth } from '@/extension/useSpotifyAuth';
 import { PlainSkeleton } from '@/skeletons/PageSkeletons';
 import { seeAllGrid } from './pageStyles';
+import { t } from '@/i18n';
 
 /**
  * The signed-in Spotify account's playlists (SpotifyLibraryScreen): this page
@@ -25,21 +26,21 @@ export default function SpotifyPage() {
   if (auth.state === 'unavailable') {
     return (
       <>
-        <PageHeader title="Spotify" />
-        <EmptyState title="Update the extension" detail="This version of the NepTune extension doesn’t include Spotify yet." />
+        <PageHeader title={t('Spotify')} />
+        <EmptyState title={t('Update the extension')} detail={t('This version of the OpenTune Arabic extension doesn’t include Spotify yet.')} />
       </>
     );
   }
   const state = auth.auth;
   if (!state.signedIn) {
     const [title, detail, action] = !state.browserSignedIn
-      ? ['Sign in to Spotify', 'NepTune uses the Spotify account this browser is signed in to, through the extension.', 'Sign In']
+      ? [t('Sign in to Spotify'), t('OpenTune Arabic uses the Spotify account this browser is signed in to, through the extension.'), t('Sign In')]
       : !state.connected
-        ? ['Spotify is disconnected', 'You’re signed in to Spotify in this browser. Connect to see your playlists here.', 'Connect']
-        : ['Couldn’t read your Spotify account', state.problem ?? 'Spotify didn’t answer.', 'Try Again'];
+        ? [t('Spotify is disconnected'), t('You’re signed in to Spotify in this browser. Connect to see your playlists here.'), t('Connect')]
+        : [t('Couldn’t read your Spotify account'), state.problem ?? t('Spotify didn’t answer.'), t('Try Again')];
     return (
       <>
-        <PageHeader title="Spotify" />
+        <PageHeader title={t('Spotify')} />
         <div className={stateStyles.state}>
           <p className={stateStyles.title}>{title}</p>
           <p className={stateStyles.detail}>{detail}</p>
@@ -73,8 +74,8 @@ export default function SpotifyPage() {
   }));
   return (
     <>
-      <PageHeader title="Spotify" />
-      {!items.length && <EmptyState title="No playlists yet" />}
+      <PageHeader title={t('Spotify')} />
+      {!items.length && <EmptyState title={t('No playlists yet')} />}
       <ul className={seeAllGrid}>
         {items.map((item) => (
           <li key={item.id}>

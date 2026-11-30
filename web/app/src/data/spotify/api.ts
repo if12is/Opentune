@@ -3,6 +3,7 @@ import { best, type MatchCandidate } from '@/data/match/trackMatcher';
 import { searchSongs } from '@/data/music/api';
 import type { Track } from '@/data/music/types';
 import { getBridge } from '@/extension/bridge';
+import { t } from '@/i18n';
 
 /**
  * Spotify through the extension (prompt §7.1): the library, a playlist's
@@ -14,7 +15,7 @@ export const LIKED_ID = 'liked';
 
 function bridge() {
   const b = getBridge();
-  if (!b) throw new Error('The NepTune extension is not installed');
+  if (!b) throw new Error(t('The OpenTune Arabic extension is not installed'));
   return b;
 }
 

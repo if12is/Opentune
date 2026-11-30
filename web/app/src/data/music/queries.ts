@@ -36,6 +36,7 @@ import {
 } from './api';
 import { isLibrarySection, LIKED_MUSIC_PLAYLIST, type LibrarySection } from './library';
 import type { AlbumPage, ArtistPage, BrowseLink, BrowsePage, HeaderInfo, PlaylistPage, Shelf, Track } from './types';
+import { t } from '@/i18n';
 
 // TanStack Query for every browse request (prompt §1: caching, dedupe,
 // retries). YouTube requests need the extension, so every query waits for it;
@@ -223,7 +224,7 @@ export function useLikeStatus(videoId: string | null) {
   const signedIn = useSignedIn();
   return useQuery({
     queryKey: likeKey(videoId ?? ''),
-    queryFn: () => withTimeout(fetchLikeStatus(videoId!), MENU_TIMEOUT_MS, 'YouTube Music didn’t answer'),
+    queryFn: () => withTimeout(fetchLikeStatus(videoId!), MENU_TIMEOUT_MS, t('YouTube Music didn’t answer')),
     enabled: signedIn && !!videoId,
     staleTime: 5 * 60_000,
     retry: false,
@@ -244,7 +245,7 @@ export function useSetLiked() {
     onError: (_error, { videoId, liked }, context) => {
       // Back to what was shown: the known status, or the opposite of what was asked when none was known yet.
       queryClient.setQueryData<LikeStatus>(likeKey(videoId), context?.previous ?? (liked ? 'INDIFFERENT' : 'LIKE'));
-      toast(liked ? 'Couldn’t add it to Favorites. Try again.' : 'Couldn’t remove it from Favorites. Try again.');
+      toast(liked ? t('Couldn’t add it to Favorites. Try again.') : t('Couldn’t remove it from Favorites. Try again.'));
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ['music', 'library', 'songs'] });
@@ -304,7 +305,7 @@ export function usePlaylistOptions(videoId: string, enabled: boolean) {
   const signedIn = useSignedIn();
   return useQuery({
     queryKey: playlistOptionsKey,
-    queryFn: () => withTimeout(fetchPlaylistOptions(videoId), MENU_TIMEOUT_MS, 'YouTube Music didn’t answer in time'),
+    queryFn: () => withTimeout(fetchPlaylistOptions(videoId), MENU_TIMEOUT_MS, t('YouTube Music didn’t answer in time')),
     enabled: signedIn && enabled,
     staleTime: 60_000,
     retry: false,

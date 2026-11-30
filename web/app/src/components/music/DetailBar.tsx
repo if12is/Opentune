@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { PlayIcon } from '@/components/icons/Transport';
 import { Artwork } from './Artwork';
+import { t } from '@/i18n';
 
 interface DetailBarProps {
   /** What the page is: the album, playlist or artist's name. */
@@ -52,8 +53,8 @@ export function DetailBar({ title, thumbnail, watch, onPlay, canPlay, round, ove
   const back = () => ((window.history.state as { idx?: number } | null)?.idx ? navigate(-1) : navigate('/home'));
   return (
     <div ref={bar} className="ot-detail-bar" data-stuck={stuck || undefined} data-over-photo={overPhoto || undefined}>
-      <button className="ot-detail-back" aria-label="Back" title="Back" onClick={back}>
-        <ChevronLeft size={22} strokeWidth={2.4} />
+      <button className="ot-detail-back" aria-label={t('Back')} title={t('Back')} onClick={back}>
+        <ChevronLeft size={22} strokeWidth={2.4} className="rtl:-scale-x-100" />
       </button>
       <div className="ot-detail-bar-title" aria-hidden={!stuck}>
         {thumbnail && (
@@ -63,7 +64,7 @@ export function DetailBar({ title, thumbnail, watch, onPlay, canPlay, round, ove
         )}
         <span className="min-w-0 truncate type-title-3-emphasized">{title}</span>
       </div>
-      <button className="ot-detail-bar-play" aria-label={`Play ${title}`} tabIndex={stuck ? 0 : -1} aria-hidden={!stuck} onClick={onPlay} disabled={!canPlay}>
+      <button className="ot-detail-bar-play" aria-label={t('Play {title}', { title })} tabIndex={stuck ? 0 : -1} aria-hidden={!stuck} onClick={onPlay} disabled={!canPlay}>
         <PlayIcon size={15} />
       </button>
     </div>

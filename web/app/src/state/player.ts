@@ -22,6 +22,7 @@ import {
 } from '@/playback/queue/timeline';
 import { trackLog } from '@/playback/trackLog';
 import type { LoadedTrack, YouTubeEngine } from '@/playback/youtube/engine';
+import { t } from '@/i18n';
 
 export interface NowPlaying {
   videoId: string;
@@ -602,9 +603,9 @@ async function startAt(at: number, { startSec = 0, auto = false, autoplay = true
     loading = null;
     usePlayer.setState({
       index: at,
-      nowPlaying: { ...hintOf(entry.track), title: entry.track.title || 'Can’t play this here yet' },
+      nowPlaying: { ...hintOf(entry.track), title: entry.track.title || t('Can’t play this here yet') },
       status: 'error',
-      error: 'YouTube playback needs the NepTune extension.',
+      error: t('YouTube playback needs the OpenTune Arabic extension.'),
     });
     return;
   }
@@ -984,7 +985,7 @@ function updatePositionState() {
 
 // ---- The party's door (party/partySync.ts): moves the player, reports nothing ----------
 
-const PARTY_SOURCE: QueueSource = { title: 'Listen Together', type: 'queue' };
+const PARTY_SOURCE: QueueSource = { get title() { return t('Listen Together'); }, type: 'queue' };
 
 export const partyPlayer = {
   /** Puts the party's running order on the player at [index], at [startSec]; starts it only when [play]. */

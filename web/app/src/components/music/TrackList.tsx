@@ -9,6 +9,7 @@ import { ExplicitBadge } from './ExplicitBadge';
 import { albumHref, artistHref, formatDuration } from './links';
 import { playList, playTrack, type ListContext } from './play';
 import { TrackMenu, useTrackContextMenu } from './TrackMenu';
+import { t } from '@/i18n';
 
 type Variant = 'album' | 'playlist';
 
@@ -112,7 +113,7 @@ function Row({ track, variant, position, fallbackArtwork, onPlayRow }: RowProps)
       data-variant={variant}
       data-current={current || undefined}
       data-unavailable={unavailable}
-      title={unavailable === 'matching' ? 'Looking for this on YouTube Music…' : unavailable === 'missing' ? 'Not found on YouTube Music' : undefined}
+      title={unavailable === 'matching' ? t('Looking for this on YouTube Music…') : unavailable === 'missing' ? t('Not found on YouTube Music') : undefined}
       onDoubleClick={onPlay}
     >
       <div className={`${cell} gap-3`}>
@@ -124,7 +125,7 @@ function Row({ track, variant, position, fallbackArtwork, onPlayRow }: RowProps)
                 // The playing row's marker: a still play glyph over the artwork (or where the number was).
                 <span
                   className="absolute inset-0 grid place-items-center rounded-artwork-sm bg-[rgb(0_0_0/0.45)] text-white group-hover/row:invisible"
-                  aria-label="Now playing"
+                  aria-label={t('Now playing')}
                 >
                   <PlayIcon size={18} />
                 </span>
@@ -133,7 +134,7 @@ function Row({ track, variant, position, fallbackArtwork, onPlayRow }: RowProps)
           ) : (
             <span className="type-body text-secondary group-hover/row:invisible">
               {current ? (
-                <span className="grid place-items-center text-primary group-hover/row:invisible" aria-label="Now playing">
+                <span className="grid place-items-center text-primary group-hover/row:invisible" aria-label={t('Now playing')}>
                   <PlayIcon size={14} />
                 </span>
               ) : (
@@ -190,7 +191,7 @@ function Row({ track, variant, position, fallbackArtwork, onPlayRow }: RowProps)
       <div className={`${cell} ${time[variant]} ${dimmed}`}>
         {/* The ⋯ button (TrackMenu) takes the time's place on hover, as Apple's rows do. */}
         <span className={unavailable ? undefined : 'group-focus-within/row:invisible group-hover/row:invisible group-has-[[data-open]]/row:invisible [@media(hover:none)]:invisible'}>
-          {unavailable === 'missing' ? 'Not found' : formatDuration(track.durationSec)}
+          {unavailable === 'missing' ? t('Not found') : formatDuration(track.durationSec)}
         </span>
         {!unavailable && (
           <TrackMenu
@@ -208,10 +209,10 @@ function Row({ track, variant, position, fallbackArtwork, onPlayRow }: RowProps)
 function Header() {
   return (
     <div className={`grid h-8 items-center ${playlistColumns} type-callout-emphasized text-secondary max-md:hidden`} aria-hidden="true">
-      <div className={`${cell} gap-3 ps-[7px]`}>Song</div>
-      <div className={secondary}>Artist</div>
-      <div className={tertiary}>Album</div>
-      <div className={`${cell} ${time.playlist}`}>Time</div>
+      <div className={`${cell} gap-3 ps-[7px]`}>{t('Song')}</div>
+      <div className={secondary}>{t('Artist')}</div>
+      <div className={tertiary}>{t('Album')}</div>
+      <div className={`${cell} ${time.playlist}`}>{t('Time')}</div>
     </div>
   );
 }
@@ -252,7 +253,7 @@ export function TrackList({ tracks, variant, fallbackArtwork, fallbackArtists, o
   }, [last?.index, tracks.length, virtual, onNearEnd]);
 
   return (
-    <div className="mx-(--body-gutter) type-callout text-secondary" data-variant={variant} role="table" aria-label="Songs">
+    <div className="mx-(--body-gutter) type-callout text-secondary" data-variant={variant} role="table" aria-label={t('Songs')}>
       {variant === 'playlist' && <Header />}
       <div ref={container}>
         {virtual ? (

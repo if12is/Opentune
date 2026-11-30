@@ -10,6 +10,7 @@ import { useYtAuth, type YtAuthStatus } from '@/extension/useYtAuth';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { DiscordIntegration, SpotifyIntegration } from './IntegrationSettings';
 import { settingsUi } from './settingsStyles';
+import { t } from '@/i18n';
 
 interface Integration {
   name: string;
@@ -30,17 +31,17 @@ const INTEGRATIONS: Integration[] = [
 function youtubeStatus(auth: YtAuthStatus): string | null {
   if (auth.state !== 'ready') return null;
   const { browserSignedIn, connected, active } = auth.auth;
-  if (!browserSignedIn) return 'Playback ready · not signed in';
-  if (!connected) return 'Disconnected';
-  return active ? `Signed in as ${active.name}` : 'Signed in · no account could be read';
+  if (!browserSignedIn) return t('Playback ready · not signed in');
+  if (!connected) return t('Disconnected');
+  return active ? t('Signed in as {name}', { name: active.name }) : t('Signed in · no account could be read');
 }
 
 /** One integration's state, honest about what this extension version can do. */
 function integrationStatus(status: ExtensionStatus, integration: Integration, auth: YtAuthStatus): string {
-  if (status.state === 'checking') return 'Checking…';
-  if (status.state === 'missing') return 'Needs the extension';
-  if (!status.extension.info.capabilities.includes(integration.capability)) return 'Not available in this version yet';
-  return (integration.capability === 'yt' && youtubeStatus(auth)) || integration.ready;
+  if (status.state === 'checking') return t('Checking…');
+  if (status.state === 'missing') return t('Needs the extension');
+  if (!status.extension.info.capabilities.includes(integration.capability)) return t('Not available in this version yet');
+  return (integration.capability === 'yt' && youtubeStatus(auth)) || t(integration.ready);
 }
 
 export default function ExtensionPage() {
@@ -58,36 +59,36 @@ export default function ExtensionPage() {
 
   return (
     <div className={settingsUi.centered}>
-      <PageHeader title="NepTune Extension" back={{ to: '/settings', label: 'Settings' }} />
+      <PageHeader title={t('OpenTune Arabic Extension')} back={{ to: '/settings', label: 'Settings' }} />
       <div className={settingsUi.body}>
         <section className={settingsUi.group} aria-live="polite">
           <div className={settingsUi.row}>
-            <span>Status</span>
+            <span>{t('Status')}</span>
             <span className={settingsUi.value}>
-              {status.state === 'checking' && 'Checking…'}
-              {status.state === 'missing' && 'Not installed'}
+              {status.state === 'checking' && t('Checking…')}
+              {status.state === 'missing' && t('Not installed')}
               {status.state === 'present' && (
                 <>
                   <span className={settingsUi.dot} aria-hidden="true" />
-                  Installed · v{status.extension.info.version}
+                  {t('Installed')} · <bdi dir="ltr">v{status.extension.info.version}</bdi>
                 </>
               )}
             </span>
           </div>
           {update.state !== 'unknown' && (
             <div className={settingsUi.row}>
-              <span>Latest</span>
+              <span>{t('Latest')}</span>
               <span className={settingsUi.value}>
-                v{update.latest.version}
-                {update.state === 'current' && ' · Up to date'}
+                <bdi dir="ltr">v{update.latest.version}</bdi>
+                {update.state === 'current' && ` · ${t('Up to date')}`}
               </span>
             </div>
           )}
           {status.state === 'present' && (
             <div className={settingsUi.row}>
-              <span>Connection</span>
+              <span>{t('Connection')}</span>
               <span className={settingsUi.value}>
-                {status.extension.bridge.transport === 'external' ? 'Direct' : 'Page relay'} ·{' '}
+                {status.extension.bridge.transport === 'external' ? t('Direct') : t('Page relay')} ·{' '}
                 {status.extension.info.browser === 'firefox' ? 'Firefox' : 'Chromium'}
               </span>
             </div>
@@ -103,13 +104,12 @@ export default function ExtensionPage() {
             >
               <span className={settingsUi.updateDot} aria-hidden="true" />
               <span className={settingsUi.downloadText}>
-                <span className={settingsUi.downloadTitle}>Update to v{update.latest.version}</span>
+                <span className={settingsUi.downloadTitle}>{t('Update to v{version}', { version: update.latest.version })}</span>
                 <span className={settingsUi.downloadDetail}>
-                  You have v{update.installed}. Download the new {forUpdate.browser === 'firefox' ? 'Firefox' : 'Chrome'}{' '}
-                  build, then reload the extension.
+                  {t(forUpdate.browser === 'firefox' ? 'You have v{installed}. Download the new Firefox build, then reload the extension.' : 'You have v{installed}. Download the new Chrome build, then reload the extension.', { installed: update.installed })}
                 </span>
               </span>
-              <ChevronRight size={16} strokeWidth={2.4} className={settingsUi.chevron} />
+              <ChevronRight size={16} strokeWidth={2.4} className={`${settingsUi.chevron} rtl:-scale-x-100`} />
             </a>
             {updating && (
               <ol className={settingsUi.steps}>
@@ -121,11 +121,10 @@ export default function ExtensionPage() {
           </>
         )}
         <p className={settingsUi.footer}>
-          The extension does the networking and sign-in work a web page isn’t allowed to do. Addons and most lyric
-          providers work without it.
+          {t('The extension does the networking and sign-in work a web page isn’t allowed to do. Addons and most lyric providers work without it.')}
         </p>
 
-        <h2 className={settingsUi.sectionHeader}>Get the extension</h2>
+        <h2 className={settingsUi.sectionHeader}>{t('Get the extension')}</h2>
         <section className={settingsUi.group}>
           {downloads.map(({ browser, title, detail, href, Icon }) => (
             <a
@@ -140,10 +139,10 @@ export default function ExtensionPage() {
                 <span className={settingsUi.downloadTitle}>{title}</span>
                 <span className={settingsUi.downloadDetail}>
                   {detail}
-                  {browser === currentBrowser && ' · This browser'}
+                  {browser === currentBrowser && ` · ${t('This browser')}`}
                 </span>
               </span>
-              <ChevronRight size={16} strokeWidth={2.4} className={settingsUi.chevron} />
+              <ChevronRight size={16} strokeWidth={2.4} className={`${settingsUi.chevron} rtl:-scale-x-100`} />
             </a>
           ))}
         </section>
@@ -154,17 +153,17 @@ export default function ExtensionPage() {
             ))}
           </ol>
         ) : (
-          <p className={settingsUi.footer}>Pick your browser to download the extension and see how to install it.</p>
+          <p className={settingsUi.footer}>{t('Pick your browser to download the extension and see how to install it.')}</p>
         )}
 
-        <h2 className={settingsUi.sectionHeader}>Integrations</h2>
+        <h2 className={settingsUi.sectionHeader}>{t('Integrations')}</h2>
         <section className={settingsUi.group}>
           {INTEGRATIONS.map((integration) => (
             <div key={integration.name} className={settingsUi.integration}>
               <span className={settingsUi.integrationIcon} style={{ backgroundColor: integration.color }}>
                 <integration.Icon size={15} />
               </span>
-              <span className={settingsUi.integrationName}>{integration.name}</span>
+              <span className={settingsUi.integrationName}>{t(integration.name)}</span>
               {status.state === 'present' && integration.capability === 'spotify' ? (
                 <SpotifyIntegration />
               ) : status.state === 'present' && integration.capability === 'discord' ? (
@@ -176,17 +175,13 @@ export default function ExtensionPage() {
           ))}
         </section>
         {auth.state === 'ready' && auth.auth.problem && (
-          <p className={settingsUi.footer}>YouTube Music: {auth.auth.problem}.</p>
+          <p className={settingsUi.footer}>{t('YouTube Music')}: {auth.auth.problem}.</p>
         )}
+        <p className={settingsUi.footer}>{t('Sign-ins stay inside the extension: this page only ever sees results, never your cookies or tokens.')}</p>
         <p className={settingsUi.footer}>
-          Sign-ins stay inside the extension: this page only ever sees results, never your cookies or tokens.
-        </p>
-        <p className={settingsUi.footer}>
-          Spotify Canvas, Discord presence and Listen Together are in{' '}
-          <PrefetchLink to="/settings" className={settingsUi.inlineLink}>
-            Settings
-          </PrefetchLink>
-          .
+          {t('Spotify Canvas, Discord presence and Listen Together are in')}{' '}
+          <PrefetchLink to="/settings" className={settingsUi.inlineLink}>{t('Settings')}</PrefetchLink>
+          {t('.')}
         </p>
       </div>
     </div>

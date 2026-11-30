@@ -10,6 +10,7 @@ import { useArtworkColor } from '@/lib/artworkColor';
 import { usePageTint } from '@/lib/usePageTint';
 import { PlaylistSkeleton } from '@/skeletons/PageSkeletons';
 import { detailFooter } from './pageStyles';
+import { t } from '@/i18n';
 
 /** A playlist (report §14): header, then the artwork track list, loading on as you scroll. */
 export default function PlaylistPage() {
@@ -55,12 +56,12 @@ export default function PlaylistPage() {
           <p className="min-w-0 truncate type-callout text-secondary" aria-live="polite">
             {searching &&
               (shown.length
-                ? `${shown.length} of ${tracks.length} songs${moreComing ? ', searching the rest…' : ''}`
+                ? t(moreComing ? '{shown} of {total} songs, searching the rest…' : '{shown} of {total} songs', { shown: shown.length, total: tracks.length })
                 : moreComing
-                  ? 'Searching the rest of the playlist…'
-                  : `No songs match “${query.trim()}”`)}
+                  ? t('Searching the rest of the playlist…')
+                  : t('No songs match “{query}”', { query: query.trim() }))}
           </p>
-          <FindInList query={query} onQuery={setQuery} label="Find in playlist" />
+          <FindInList query={query} onQuery={setQuery} label={t('Find in playlist')} />
         </div>
       )}
       <TrackList
@@ -70,7 +71,7 @@ export default function PlaylistPage() {
         onNearEnd={searching ? undefined : onNearEnd}
         source={context.source}
       />
-      {isFetchingNextPage && <div className="flex justify-center py-5 type-callout text-secondary">Loading more songs…</div>}
+      {isFetchingNextPage && <div className="flex justify-center py-5 type-callout text-secondary">{t('Loading more songs…')}</div>}
       {playlist.isFetchNextPageError && <LoadMoreError onRetry={() => void fetchNextPage()} />}
       <footer className={detailFooter}>
         <p>{header.meta}</p>

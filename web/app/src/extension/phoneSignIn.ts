@@ -3,6 +3,7 @@ import { SHARE_KIND, shareLink, sharePacketOf, shareTag } from '@opentune/shared
 import { newPrivateKey } from '@/together/crypto';
 import { RelayPool, signedEvent, type NostrEvent } from '@/together/nostr';
 import { RELAYS, type TransportFactory } from '@/together/session';
+import { t } from '@/i18n';
 
 /**
  * "Sign in with your phone" for Discord: the phone's sign-in comes to the extension sealed
@@ -101,7 +102,7 @@ export function startPhoneSignIn(
             show(
               result.took.includes('discord')
                 ? { step: 'done', name: result.state.user?.name ?? null }
-                : { step: 'failed', message: 'Discord didn’t accept that sign-in. Sign in to Discord on the phone again, or connect it here instead.' },
+                : { step: 'failed', message: t('Discord didn’t accept that sign-in. Sign in to Discord on the phone again, or connect it here instead.') },
             );
             // Only what was kept ("discord", or nothing), sealed for the phone: no token, nothing a relay can read.
             const reply = await signedEvent(newPrivateKey(), SHARE_KIND, [['t', tag]], JSON.stringify({ a: result.answer }));
@@ -123,7 +124,7 @@ export function startPhoneSignIn(
       stop();
     });
   })().catch((error: unknown) => {
-    show({ step: 'failed', message: error instanceof Error ? error.message : 'The extension couldn’t make a code.' });
+    show({ step: 'failed', message: error instanceof Error ? error.message : t('The extension couldn’t make a code.') });
     stop();
   });
 

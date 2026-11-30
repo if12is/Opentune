@@ -24,7 +24,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.PlaylistAdd
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material3.FilterChip
 import com.opentune.ui.theme.Icon
 import androidx.compose.material3.IconButton
@@ -227,7 +227,7 @@ fun SmartPlaylistScreen(id: String, contentPadding: PaddingValues, actions: Song
                     com.opentune.data.Pills.done("Saved as a playlist", context)
                     onOpenPlaylist(copy)
                 }) {
-                    Icon(Icons.Rounded.PlaylistAdd, null, Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, null, Modifier.size(18.dp))
                     Text("Save as playlist", Modifier.padding(start = 6.dp))
                 }
             }

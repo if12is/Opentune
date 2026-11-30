@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { config } from '@/config';
 import { queryClient } from '@/lib/queryClient';
 import { findExtension, KNOWN_BUDGET_MS, NEW_VISITOR_BUDGET_MS, pingOver, readSeen, rememberSeen, type Probe } from './detect';
+import { t } from '@/i18n';
 
 export type ExtensionStatus =
   /** Looking. [seenBefore]: it answered on this browser before, so no setup popup while it wakes. */
@@ -61,7 +62,7 @@ function usable(probe: Probe): Probe {
   return {
     kind: 'refused',
     code: 'protocol',
-    message: `The NepTune extension (v${probe.extension.info.version}) speaks bridge protocol ${probe.extension.info.protocol}; this page speaks ${BRIDGE_PROTOCOL}.`,
+    message: t('The OpenTune Arabic extension (v{version}) speaks bridge protocol {protocol}; this page speaks {page}.', { version: probe.extension.info.version, protocol: probe.extension.info.protocol, page: BRIDGE_PROTOCOL }),
   };
 }
 

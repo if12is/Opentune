@@ -1,22 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl" data-font="plex">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="s.title">العودة إلى OpenTune العربية</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; manifest-src 'self'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Return to OpenTune</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#050a08">
+<link rel="canonical" href="https://if12is.github.io/Opentune/spotify/callback/">
 <link rel="icon" href="/Opentune/favicon.ico?v=20261015" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="96x96" href="/Opentune/favicon-96x96.png?v=20261015">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/Opentune/favicon.svg?v=20261015">
 <link rel="apple-touch-icon" sizes="180x180" href="/Opentune/apple-touch-icon.png?v=20261015">
 <link rel="manifest" href="/Opentune/site.webmanifest">
-<meta name="apple-mobile-web-app-title" content="OpenTune">
-<style>
-:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#131111;color:#f6f0ed}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;box-sizing:border-box}main{max-width:420px;padding:28px;border:1px solid #2f2a27;border-radius:28px;background:#1a1716}h1{font-size:28px}p{line-height:1.6;color:#cfc6c2}a{display:block;background:#ff806e;color:#1a0b08;text-align:center;padding:16px;border-radius:18px;text-decoration:none;font-weight:700}[hidden]{display:none}
-</style>
-<script src="callback.js" defer></script>
+<meta name="apple-mobile-web-app-title" content="OpenTune Arabic">
+<script src="../../assets/boot.js"></script>
+<link rel="stylesheet" href="../../assets/site.css">
 </head>
-<body><main><h1>Return to OpenTune</h1><p id="message">Finish connecting Spotify in the app. Your password stays with Spotify.</p><a id="open" hidden>Open OpenTune</a><p>This sign-in link works once. If it expires, start again from Import a playlist → Connect Spotify.</p></main></body>
+<body class="card-page">
+<div class="card-top ctrls">
+  <button class="ctrl" type="button" id="lang-toggle" lang="en" data-i18n="lang.toggle" data-i18n-attr="aria-label:lang.aria" aria-label="Switch the page to English"><bdi dir="ltr">English</bdi></button>
+  <label class="fontsel" id="font-wrap"><select id="font-sel" data-i18n-attr="aria-label:font.label" aria-label="الخط العربي"></select></label>
+</div>
+<main class="glass"><img class="logo" src="../../img/opentune-logo.svg" alt="" width="64" height="64"><h1 data-i18n="s.h">العودة إلى <bdi dir="ltr">OpenTune</bdi></h1><p id="message" data-i18n="s.msg">أكمل ربط <bdi dir="ltr">Spotify</bdi> في التطبيق. كلمة مرورك تبقى لدى <bdi dir="ltr">Spotify</bdi>.</p><a id="open" class="btn btn-primary" hidden data-i18n="s.open">افتح <bdi dir="ltr">OpenTune</bdi></a><p data-i18n="s.note">يعمل رابط تسجيل الدخول هذا مرة واحدة فقط. إن انتهت صلاحيته فابدأ من جديد من «استيراد قائمة» ← «ربط <bdi dir="ltr">Spotify</bdi>».</p></main>
+<script src="callback.js"></script>
+<script src="../../assets/card-strings.js"></script>
+<script src="../../assets/i18n.js"></script>
+</body>
 </html>

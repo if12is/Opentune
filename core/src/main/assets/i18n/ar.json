@@ -3067,5 +3067,9 @@
 "{0}: verified FLAC, found earlier and available for playback": "{0}: FLAC تم التحقق منه، عُثر عليه سابقًا ومتاح للتشغيل",
 "{0}: {1} at {2} kHz, bit for bit": "{0}: ‏{1} بتردد {2} kHz، بتًا ببت",
 "{0}{1} episodes": "{0}{1} حلقة",
-"…and {0} more": "…و{0} أخرى"
+"…and {0} more": "…و{0} أخرى",
+"if12is": "if12is",
+"github.com/if12is/Opentune · GPL v3": "github.com/if12is/Opentune · GPL v3",
+"A separate app made for the remote. Get OpenTune-Arabic-TV from the latest release.": "تطبيق منفصل مخصص للتحكم عن بُعد. حمّل OpenTune-Arabic-TV من أحدث إصدار.",
+".ttf or .otf": "ttf أو otf"
 }

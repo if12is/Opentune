@@ -1,6 +1,7 @@
 import { Search, X } from 'lucide-react';
 import { useRef } from 'react';
 import type { Track } from '@/data/music/types';
+import { t } from '@/i18n';
 
 /** Lower case, accents dropped: "Beyoncé" is found by "beyonce". */
 const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -47,7 +48,7 @@ export function FindInList({ query, onQuery, label }: { query: string; onQuery: 
       {query && (
         <button
           className="absolute end-2 grid size-4 place-items-center rounded-full bg-tertiary text-page"
-          aria-label="Clear search"
+          aria-label={t('Clear search')}
           onClick={() => {
             onQuery('');
             input.current?.focus();

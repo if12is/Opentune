@@ -3,6 +3,7 @@ import type { Track } from '@/data/music/types';
 import { getAudio, partyPlayer, setPartyHooks, usePlayer } from '@/state/player';
 import { RoomCode } from './crypto';
 import { RoomSession, type RoomPlayer, type RoomTrack, type RoomView } from './session';
+import { t } from '@/i18n';
 
 /*
  * Listen Together in the web player: Together.kt's front door. One room at a
@@ -109,7 +110,7 @@ setPartyHooks({
     if (!session || !following()) return false;
     const shared = tracks.map(toRoomTrack).filter((t): t is RoomTrack => !!t);
     if (!shared.length) {
-      notice("That song can't be shared to the room");
+      notice(t('That song can’t be shared to the room'));
       return true;
     }
     if (now) session.suggest(shared[0]!, true);

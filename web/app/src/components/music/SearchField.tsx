@@ -7,6 +7,7 @@ import { useRecentSearches } from '@/lib/recentSearches';
 import { Artwork } from './Artwork';
 import { hrefFor } from './links';
 import { playTrack } from './play';
+import { t } from '@/i18n';
 
 type Option =
   | { kind: 'query'; text: string; typed: string; rest: string }
@@ -73,8 +74,8 @@ export function SearchField({ initial, onSearch }: { initial: string; onSearch: 
           className="h-[38px] w-full rounded-pill border border-search-border bg-page pt-1.5 pe-[30px] pb-[5px] ps-7 type-body text-primary placeholder:text-tertiary [&::-webkit-search-cancel-button]:hidden"
           type="search"
           value={value}
-          placeholder="Artists, Songs, Lyrics, and More"
-          aria-label="Search"
+          placeholder={t('Artists, Songs, Lyrics, and More')}
+          aria-label={t('Search')}
           role="combobox"
           aria-expanded={showList}
           aria-controls={listId}
@@ -104,7 +105,7 @@ export function SearchField({ initial, onSearch }: { initial: string; onSearch: 
           <button
             type="button"
             className="absolute end-[9px] grid size-4 place-items-center rounded-full bg-tertiary text-page"
-            aria-label="Clear"
+            aria-label={t('Clear')}
             onClick={() => {
               setValue('');
               input.current?.focus();
@@ -123,15 +124,13 @@ export function SearchField({ initial, onSearch }: { initial: string; onSearch: 
         >
           {empty && (
             <li className="mx-1.5 flex items-center justify-between px-1 pt-0.5 pb-1 type-subhead-emphasized text-secondary" role="presentation">
-              <span>Recent</span>
+              <span>{t('Recent')}</span>
               <button
                 type="button"
                 className="type-subhead text-key transition-opacity hover:opacity-75"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={clearRecent}
-              >
-                Clear
-              </button>
+              >{t('Clear')}</button>
             </li>
           )}
           {options.map((option, i) => (
@@ -153,7 +152,7 @@ export function SearchField({ initial, onSearch }: { initial: string; onSearch: 
                   <button
                     type="button"
                     className="grid size-5 place-items-center rounded-full text-tertiary hover:bg-quaternary group-data-active/option:text-white"
-                    aria-label={`Remove ${option.text} from recent searches`}
+                    aria-label={t('Remove {text} from recent searches', { text: option.text })}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -201,5 +200,5 @@ const recentRow = `${optionRow} grid grid-cols-[16px_minmax(0,1fr)_20px] items-c
 const lockup = `${optionRow} mt-1.5 grid grid-cols-[46px_minmax(0,1fr)] items-center gap-x-2.5 p-1.5`;
 
 function kindLabel(kind: MusicItem['kind']): string {
-  return { song: 'Song', video: 'Video', album: 'Album', playlist: 'Playlist', 'spotify-playlist': 'Spotify Playlist', artist: 'Artist', episode: 'Episode', podcast: 'Podcast', unknown: '' }[kind];
+  return { song: t('Song'), video: t('Video'), album: t('Album'), playlist: t('Playlist'), 'spotify-playlist': t('Spotify Playlist'), artist: t('Artist'), episode: t('Episode'), podcast: t('Podcast'), unknown: '' }[kind];
 }

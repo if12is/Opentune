@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StarFilledIcon, StarIcon } from '@/components/icons/Transport';
 import { useLikeStatus, useSetLiked, useSignedIn } from '@/data/music/queries';
+import { t } from '@/i18n';
 
 interface FavoriteButtonProps {
   videoId: string | null;
@@ -28,7 +29,7 @@ export function FavoriteButton({ videoId, className, size = 18, likedColor }: Fa
   return (
     <button
       className={`ot-fav ${className ?? ''}`}
-      aria-label={liked ? 'Unfavorite' : 'Favorite'}
+      aria-label={liked ? t('Unfavorite') : t('Favorite')}
       aria-pressed={liked}
       data-burst={bursts > 0 || undefined}
       style={liked && likedColor ? { color: likedColor } : undefined}

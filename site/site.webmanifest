@@ -1,24 +1,16 @@
 {
-  "name": "OpenTune",
+  "name": "OpenTune Arabic",
   "short_name": "OpenTune",
-  "description": "A free, open-source music player for Android.",
+  "description": "مشغّل موسيقى حر ومفتوح المصدر بواجهة عربية كاملة. A free, open-source music player with a full Arabic interface.",
+  "lang": "ar",
+  "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "browser",
-  "theme_color": "#000000",
-  "background_color": "#000000",
+  "theme_color": "#050a08",
+  "background_color": "#050a08",
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

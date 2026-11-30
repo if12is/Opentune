@@ -1,7 +1,11 @@
 import { create } from 'zustand';
 import { defaults, verifyConfig } from './protocol';
 
-const ORIGIN = 'https://addon-opentune.rethinknow.in';
+/**
+ * The signed-configuration service this build reads banners, featured playlists and published sources from.
+ * Unset (the default), nothing is requested and the built-in defaults stand. Set VITE_REMOTE_CONFIG_ORIGIN to use one.
+ */
+const ORIGIN: string = import.meta.env.VITE_REMOTE_CONFIG_ORIGIN || '';
 const KEY = 'opentune:remote-config';
 export const useRemoteConfig = create(() => ({ config: defaults() }));
 export const currentConfig = () => { const c = useRemoteConfig.getState().config; return c.expiresAt > Date.now() ? c : defaults(); };
@@ -27,6 +31,7 @@ async function get(path: string) {
 }
 export async function refreshConfig(force = false): Promise<void> {
   await initialize();
+  if (!ORIGIN) return;
   if (useRemoteConfig.getState().config.expiresAt <= Date.now()) useRemoteConfig.setState({ config: defaults() });
   if (running) return running;
   if (!force && lastAttempt && Date.now() - lastAttempt < 300000) return;

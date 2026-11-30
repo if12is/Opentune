@@ -13,6 +13,7 @@ import { useLibrary, useSignedIn, useYouTubeReady } from '@/data/music/queries';
 import { useYtAuth } from '@/extension/useYtAuth';
 import { PlainSkeleton } from '@/skeletons/PageSkeletons';
 import { seeAllGrid, seeAllTracks } from './pageStyles';
+import { t } from '@/i18n';
 
 /** Asks for the next page when [target] scrolls into view. */
 function useLoadMore(onVisible: (() => void) | null) {
@@ -44,15 +45,15 @@ export default function LibraryPage() {
   );
 
   if (!isLibrarySection(section)) return <Navigate to="/home" replace />;
-  const title = LIBRARY_SECTIONS[section].title;
-  if (missing) return <NeedsExtension what="your library" />;
+  const title = t(LIBRARY_SECTIONS[section].title);
+  if (missing) return <NeedsExtension what={t('your library')} />;
   if (auth.state === 'ready' && !signedIn) {
     return (
       <>
         <PageHeader title={title} />
         <EmptyState
-          title="Sign in to see your library"
-          detail="NepTune uses the YouTube Music account this browser is signed in to. Sign in on music.youtube.com, then come back."
+          title={t('Sign in to see your library')}
+          detail={t('OpenTune Arabic uses the YouTube Music account this browser is signed in to. Sign in on music.youtube.com, then come back.')}
         />
       </>
     );
@@ -75,12 +76,12 @@ export default function LibraryPage() {
         <div className="mx-(--body-gutter) mt-4 flex flex-wrap items-center gap-3.5">
           {allTracks.length > 0 && (
             <>
-              <button className={detailButton.circle} aria-label="Shuffle" onClick={() => shuffleList(tracks, { source })} disabled={!tracks.length}>
+              <button className={detailButton.circle} aria-label={t('Shuffle')} onClick={() => shuffleList(tracks, { source })} disabled={!tracks.length}>
                 <Shuffle size={18} strokeWidth={2.2} />
               </button>
               <button className={detailButton.pill} onClick={() => playList(tracks, 0, { source })} disabled={!tracks.length}>
                 <PlayIcon size={18} />
-                <span>Play</span>
+                <span>{t('Play')}</span>
               </button>
             </>
           )}
@@ -94,9 +95,9 @@ export default function LibraryPage() {
           />
         </div>
       )}
-      {!allGrid.length && !allTracks.length && <EmptyState title="Nothing here yet" />}
+      {!allGrid.length && !allTracks.length && <EmptyState title={t('Nothing here yet')} />}
       {needle && !grid.length && !tracks.length && (
-        <EmptyState title="No Matches" detail={`Nothing loaded so far matches “${filter.trim()}”.`} />
+        <EmptyState title={t('No Matches')} detail={t('Nothing loaded so far matches “{filter}”.', { filter: filter.trim() })} />
       )}
       {grid.length > 0 && (
         <ul className={seeAllGrid} data-wide={grid.every((i) => i.wide) || undefined}>

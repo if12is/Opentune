@@ -7,6 +7,7 @@ import { artistHref, hrefFor } from './links';
 import { playTrack } from './play';
 import { TrackMenu, useTrackContextMenu } from './TrackMenu';
 import { useArtistContextMenu, useCollectionContextMenu } from './CollectionMenu';
+import { t } from '@/i18n';
 
 const isPlayable = (item: MusicItem) => item.kind === 'song' || item.kind === 'video';
 
@@ -46,7 +47,7 @@ function PlayPlatter({ item }: { item: MusicItem }) {
   return (
     <button
       className="ot-platter pointer-events-auto absolute end-2.5 bottom-2.5 grid size-10 place-items-center rounded-full bg-key-bg text-white shadow-[0_6px_18px_rgb(0_0_0/0.35)]"
-      aria-label={`Play ${item.title}`}
+      aria-label={t('Play {title}', { title: item.title })}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -71,7 +72,7 @@ function LockupArtwork({ item, width, aspect }: { item: MusicItem; width: number
       {href ? (
         <PrefetchLink to={href} className={overlayLink} aria-label={item.title} />
       ) : (
-        <button className={overlayLink} aria-label={`Play ${item.title}`} onClick={() => playTrack(item)} />
+        <button className={overlayLink} aria-label={t('Play {title}', { title: item.title })} onClick={() => playTrack(item)} />
       )}
       <div className="ot-lockup-shade pointer-events-none absolute inset-0 z-2 rounded-[inherit]">{isPlayable(item) && <PlayPlatter item={item} />}</div>
     </div>
@@ -161,7 +162,7 @@ export function TrackLockup({ item, onPlay }: { item: MusicItem; onPlay?: () => 
       className="ot-track-lockup group/track grid h-[55px] grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 py-[7.5px] pe-2 ps-0"
       onContextMenu={context.onContextMenu}
     >
-      <button className="group/art relative w-10 rounded-artwork-sm" aria-label={`Play ${item.title}`} onClick={play}>
+      <button className="group/art relative w-10 rounded-artwork-sm" aria-label={t('Play {title}', { title: item.title })} onClick={play}>
         <Artwork src={item.thumbnail} displayWidth={40} radius="var(--radius-artwork-small)" />
         <span
           className="absolute inset-0 grid place-items-center rounded-[inherit] bg-lockup-hover text-white opacity-0 transition-opacity duration-200 ease-out group-hover/track:opacity-100 group-focus-visible/art:opacity-100"

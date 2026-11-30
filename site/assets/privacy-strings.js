@@ -1,0 +1,47 @@
+// Page strings, Arabic and English. The Arabic is also written into the page itself.
+window.OT_STRINGS = {
+  ar: {
+    "meta.title": "الخصوصية · OpenTune العربية",
+    "p.h": "الخصوصية بوضوح.",
+    "p.lede": "تصف هذه السياسة تطبيق <bdi dir=\"ltr\">OpenTune</bdi> العربية لأندرويد وموقع المشروع. التطبيق مفتوح المصدر ولا يعرض إعلانات.",
+    "p.1.h": "موسيقاك وإعداداتك",
+    "p.1.p": "يُحفظ سجل الاستماع وقوائم التشغيل المحلية والتفضيلات والملفات المنزّلة على جهازك. وقد تقرأ حساباتك الاختيارية المرتبطة بيانات من الخدمة التي ربطتها أو تغيّرها. حذف بيانات التطبيق أو إزالته يمحو بياناته المحلية، أما النسخ الاحتياطية في أندرويد وما تصدّره بنفسك فنسخ مستقلة.",
+    "p.2.h": "هذا الموقع",
+    "p.2.p1": "لا يستخدم الموقع ملفات تعريف الارتباط ولا أدوات تحليل أو تتبع، ولا يحمّل خطوطًا أو سكربتات من خوادم خارجية؛ خطوطه العربية مستضافة معه.",
+    "p.2.p2": "يحفظ متصفحك اختيارك للغة والخط (<code>ot-lang</code> و<code>ot-font</code>) في التخزين المحلي فقط، ولا يُرسل إلى أي جهة. يمكنك مسحه من إعدادات الموقع في المتصفح.",
+    "p.2.p3": "يُستضاف الموقع على <bdi dir=\"ltr\">GitHub Pages</bdi>، وتُقدَّم ملفات التطبيق من <bdi dir=\"ltr\">GitHub Releases</bdi>، وتستقبل <bdi dir=\"ltr\">GitHub</bdi> وشبكات النقل بيانات الاتصال اللازمة لتلبية الطلب مثل عنوان <bdi dir=\"ltr\">IP</bdi>، وفق سياسة <bdi dir=\"ltr\">GitHub</bdi>.",
+    "p.3.h": "إحصاءات الاستخدام",
+    "p.3.p": "لا يرسل <bdi dir=\"ltr\">OpenTune</bdi> العربية إحصاءات استخدام أو أعداد تنزيل إلى المشروع، ولا يعدّ المشروع الأجهزة المثبَّتة.",
+    "p.4.h": "الخدمات التي تستخدمها",
+    "p.4.p": "الموسيقى والأغلفة والكلمات والراديو والبودكاست والتوصيات والتعرّف على الأغاني تتطلب طلبات إلى مزوّديها. وتسجيل الدخول الاختياري وخوادم الموسيقى والتسجيل في <bdi dir=\"ltr\">Last.fm</bdi> وغرف الاستماع الجماعي وميزات الصوت ترسل المعلومات اللازمة لتنفيذ ما تختاره فقط. لهؤلاء المزوّدين سياسات خصوصية خاصة بهم. يستقبل المشاركون في الغرفة ما يُشارَك داخلها، وتنقل المرحّلات العامة رسائل الغرف.",
+    "p.5.h": "الأذونات والتحكم",
+    "p.5.p": "يُستخدم الميكروفون عند اختيارك التعرّف على الأغاني أو ميزات الصوت في الغرف، ويُستخدم الوصول إلى الوسائط لموسيقى الجهاز، وتدعم الإشعارات التشغيل والتنزيل. ويطلب مثبّت التحديثات إذنًا من أندرويد قبل تثبيت أي ملف <bdi dir=\"ltr\">APK</bdi>. يمكنك تغيير الأذونات من إعدادات أندرويد وفصل الخدمات الاختيارية من التطبيق.",
+    "p.6.h": "اتصال <bdi dir=\"ltr\">Spotify</bdi> والخوادم الصوتية المخصصة",
+    "p.6.p": "يقرأ تسجيل الدخول الاختياري إلى <bdi dir=\"ltr\">Spotify</bdi> قوائمك ومقاطعك المحفوظة لاستيرادها. تُشفَّر الرموز على هاتفك وتُرسل إلى <bdi dir=\"ltr\">Spotify</bdi> فقط، ولا يكتب التطبيق شيئًا في حسابك. يمكنك الفصل من التطبيق أو سحب الإذن من <bdi dir=\"ltr\">Spotify</bdi>. وإن ضبطت خادم <bdi dir=\"ltr\">ClashFLAC</bdi> فإن عناوين المقاطع وأسماء الفنانين تُرسل إليه للعثور على الصوت المطابق. تستقبل هذه الخدمات عنوان <bdi dir=\"ltr\">IP</bdi> الخاص بك عند الاتصال بها.",
+    "p.7.h": "أسئلة والشيفرة المصدرية",
+    "p.7.p": "يمكنك مراجعة التنفيذ أو التواصل مع المشرف عبر <a href=\"https://github.com/if12is/Opentune\">مستودع <bdi dir=\"ltr\">GitHub</bdi></a>. لا تنشر كلمات المرور أو رموز الحسابات أو المعرّفات الخاصة في البلاغات العامة.",
+    "meta.desc": "كيف يتعامل OpenTune العربية مع بياناتك: موسيقاك محليًا، موقع بلا تتبع، وخدمات اختيارية تتحكم بها."
+  },
+  en: {
+    "meta.title": "Privacy · OpenTune Arabic",
+    "meta.desc": "How OpenTune Arabic handles your data: your music stays local, the website has no tracking, and optional services are under your control.",
+    "p.h": "Privacy, in plain language.",
+    "p.lede": "This policy describes OpenTune Arabic for Android and the project website. The app is open source and does not display advertising.",
+    "p.1.h": "Your music and settings",
+    "p.1.p": "Listening history, local playlists, preferences and downloaded files are stored on your device. Optional account connections may also read or change data on the service you connect. Clearing app data or uninstalling removes the app's local data; Android backups and exports you create are separate copies.",
+    "p.2.h": "This website",
+    "p.2.p1": "The site uses no cookies, analytics or trackers, and loads no fonts or scripts from other servers; its Arabic fonts are hosted with it.",
+    "p.2.p2": "Your browser stores your language and font choice (<code>ot-lang</code> and <code>ot-font</code>) in local storage only, and it is never sent anywhere. You can clear it in your browser's site settings.",
+    "p.2.p3": "The site is hosted on GitHub Pages and the app files are served from GitHub Releases. GitHub and network providers necessarily receive connection information such as IP addresses when handling requests, under GitHub's own policy.",
+    "p.3.h": "Usage statistics",
+    "p.3.p": "OpenTune Arabic sends no usage statistics or download counts to the project, and the project does not count installed devices.",
+    "p.4.h": "Services you use",
+    "p.4.p": "Music, artwork, lyrics, radio, podcasts, recommendations and song recognition require requests to their providers. Optional sign-in, music-server connections, Last.fm scrobbling, listening rooms and voice features send only the information needed to perform the action you choose. Those providers have their own privacy practices. Room participants receive information shared within the room, and public relays carry room messages.",
+    "p.5.h": "Permissions and controls",
+    "p.5.p": "Microphone access is used when you choose recognition or room voice features. Media access is used for device music. Notifications support playback and downloads. The app's update installer asks Android for permission before installing an APK. You can change granted permissions in Android settings and disconnect optional services in the app.",
+    "p.6.h": "Spotify connection and custom audio servers",
+    "p.6.p": "Optional Spotify sign-in reads your playlists and saved tracks to import them. Tokens are encrypted on your phone and sent only to Spotify. The app does not write to your Spotify account. You can disconnect in the app or revoke access in Spotify. If you configure a ClashFLAC server, track titles and artists are sent to that server to find matching audio. These services receive your IP address when contacted.",
+    "p.7.h": "Questions and source code",
+    "p.7.p": "You can review the implementation or contact the maintainer through <a href=\"https://github.com/if12is/Opentune\">the GitHub repository</a>. Do not post passwords, account tokens or private identifiers in public issues."
+  }
+};

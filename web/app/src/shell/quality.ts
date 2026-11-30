@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+
 /**
 import { t } from '@/i18n';
  * The quality label, as Android's: a search result isn't proof of playback, so only the

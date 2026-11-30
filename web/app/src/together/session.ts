@@ -1,3 +1,4 @@
+import { t as tr } from '@/i18n';
 import { newPrivateKey, publicKeyOf, RoomCode, RoomKey } from './crypto';
 import { RelayPool, signedEvent, type NostrEvent } from './nostr';
 
@@ -279,7 +280,7 @@ export class RoomSession {
 
   private startHost() {
     this.update({ hostName: this.myName, members: this.memberList(), askToJoin: this.askToJoin });
-    this.system('Room open. Share the code so friends can join.');
+    this.system(tr('Room open. Share the code so friends can join.'));
     this.timers.push(setInterval(() => {
       const now = Date.now();
       const sent = this.lastSent;
@@ -293,7 +294,7 @@ export class RoomSession {
         for (const [id, m] of gone) {
           this.members.delete(id);
           this.dropped.set(id, m.name);
-          this.system(`${m.name} left`);
+          this.system(tr('{name} left', { name: m.name }));
         }
         while (this.dropped.size > 50) this.dropped.delete(this.dropped.keys().next().value!);
         this.update({ members: this.memberList() });
@@ -324,7 +325,7 @@ export class RoomSession {
     this.requests.delete(id);
     this.members.set(id, { name, lastSeen: now });
     await this.admit(id);
-    this.system(`${name} joined`);
+    this.system(tr('{name} joined', { name }));
     this.update({ members: this.memberList(), requests: this.requestList() });
     this.sendState();
   }
@@ -334,7 +335,7 @@ export class RoomSession {
     this.requests.delete(id);
     this.members.set(id, { name, lastSeen: now });
     await this.admit(id);
-    this.system(`${name} is back`);
+    this.system(tr('{name} is back', { name }));
     this.update({ members: this.memberList(), requests: this.requestList() });
     this.sendState();
   }
@@ -359,7 +360,7 @@ export class RoomSession {
     this.epoch++;
     this.send({ t: 'deny', to: id, removed: true, host: this.myName });
     for (const other of this.members.keys()) await this.admit(other);
-    this.system(`${m.name} was removed`);
+    this.system(tr('{name} was removed', { name: m.name }));
     this.update({ members: this.memberList() });
     this.sendState();
   }
@@ -415,7 +416,7 @@ export class RoomSession {
           if (!known) {
             this.requests.set(from, { name, lastSeen: now });
             this.update({ requests: this.requestList() });
-            this.notice(`${name} wants to join`);
+            this.notice(tr('{name} wants to join', { name }));
           } else known.lastSeen = now;
           this.send({ t: 'pending', to: from, host: this.myName });
         }
@@ -425,7 +426,7 @@ export class RoomSession {
         if (this.requests.delete(from)) this.update({ requests: this.requestList() });
         else if (member) {
           this.members.delete(from);
-          this.system(`${member.name} left`);
+          this.system(tr('{name} left', { name: member.name }));
           this.update({ members: this.memberList() });
           this.sendState();
         }
@@ -439,13 +440,13 @@ export class RoomSession {
         if (msg.action === 'add' || (msg.action === 'now' && !this.open)) {
           if (!t) return;
           p.addToQueue(t);
-          this.system(`${who} added ${t.title}`);
+          this.system(tr('{who} added {title}', { who, title: t.title }));
           return;
         }
         if (msg.action === 'now') {
           if (!t) return;
           p.playNow(t);
-          this.system(`${who} played ${t.title}`);
+          this.system(tr('{who} played {title}', { who, title: t.title }));
           return;
         }
         if (!this.open) return;
@@ -457,8 +458,8 @@ export class RoomSession {
         this.playerChanged();
         // What a guest did to the room's music shows in its activity, as a song they add does. Seeks
         // come many to a drag, so they aren't listed.
-        const did = ({ play: 'resumed the music', pause: 'paused the music', next: 'skipped to the next song', prev: 'went back a song' } as Record<string, string>)[msg.action];
-        if (did) this.system(`${who} ${did}`);
+        const did = ({ play: tr('{who} resumed the music', { who }), pause: tr('{who} paused the music', { who }), next: tr('{who} skipped to the next song', { who }), prev: tr('{who} went back a song', { who }) } as Record<string, string>)[msg.action];
+        if (did) this.system(did);
         break;
       }
       case 'chat':
@@ -499,7 +500,7 @@ export class RoomSession {
     this.timers.push(setInterval(() => {
       if (this.view.phase === 'live' && Date.now() - this.lastAt > HOST_TIMEOUT_MS) {
         this.update({ phase: 'lost' });
-        this.notice('Lost touch with the host');
+        this.notice(tr('Lost touch with the host'));
         this.setRate(1);
       }
       if (this.view.phase === 'live' && this.last) this.follow(this.last, false);
@@ -528,7 +529,7 @@ export class RoomSession {
       case 'deny':
         if (msg.to === this.me && (!this.hostKey || from === this.hostKey)) {
           const host = msg.host || this.view.hostName || 'The host';
-          this.update({ phase: 'ended', endedReason: msg.removed ? `${host} removed you from the room` : `${host} didn't let you in` });
+          this.update({ phase: 'ended', endedReason: msg.removed ? tr('{name} removed you from the room', { name: host }) : tr('{name} didn’t let you in', { name: host }) });
           this.stop(false);
         }
         break;
@@ -543,18 +544,18 @@ export class RoomSession {
         const withMe = members.some((m) => m.id === this.me) ? members : [...members, { id: this.me, name: this.myName }];
         const previous = this.view.members;
         this.update({ phase: 'live', hostName: msg.host, members: withMe, open: !!msg.open, track: msg.track ?? null, hostPrivate: !!msg.private });
-        if (first) this.system(`You joined ${msg.host}'s room`);
+        if (first) this.system(tr('You joined {name}’s room', { name: msg.host }));
         else {
-          for (const m of members) if (!before.has(m.id) && m.id !== this.me) this.system(`${m.name} joined`);
+          for (const m of members) if (!before.has(m.id) && m.id !== this.me) this.system(tr('{name} joined', { name: m.name }));
           const ids = new Set(members.map((m) => m.id));
-          for (const m of previous) if (before.has(m.id) && !ids.has(m.id) && m.id !== this.me) this.system(`${m.name} left`);
+          for (const m of previous) if (before.has(m.id) && !ids.has(m.id) && m.id !== this.me) this.system(tr('{name} left', { name: m.name }));
         }
         this.follow(msg, true);
         break;
       }
       case 'end':
         if (from === this.hostKey) {
-          this.update({ phase: 'ended', endedReason: `${this.view.hostName ?? 'The host'} ended the room` });
+          this.update({ phase: 'ended', endedReason: tr('{name} ended the room', { name: this.view.hostName ?? tr('The host') }) });
           this.stop(false);
         }
         break;
@@ -652,12 +653,12 @@ export class RoomSession {
       this.update({ holding: this.holding });
       if (this.holding) {
         p.pause();
-        this.notice('Paused for you. The room keeps playing.');
+        this.notice(tr('Paused for you. The room keeps playing.'));
       } else {
         this.settleUntil = 0;
         if (this.last) this.follow(this.last, true);
       }
-    } else this.notice(`Only ${this.view.hostName ?? 'the host'} can change the song`);
+    } else this.notice(tr('Only {name} can change the song', { name: this.view.hostName ?? tr('the host') }));
     return true;
   }
 
@@ -667,10 +668,10 @@ export class RoomSession {
     if (this.view.phase !== 'live') return false;
     if (now && this.view.open) {
       this.send({ t: 'ask', action: 'now', track });
-      this.notice(`Playing "${track.title}" for everyone`);
+      this.notice(tr('Playing “{title}” for everyone', { title: track.title }));
     } else {
       this.send({ t: 'ask', action: 'add', track });
-      this.notice(`Sent "${track.title}" to the room`);
+      this.notice(tr('Sent “{title}” to the room', { title: track.title }));
     }
     return true;
   }
@@ -678,7 +679,7 @@ export class RoomSession {
   say(text: string) {
     const t = text.trim().slice(0, 300);
     if (!t) return;
-    if (!this.roomKey) return this.notice("You can chat once you're let in");
+    if (!this.roomKey) return this.notice(tr('You can chat once you’re let in'));
     this.send({ t: 'chat', text: t });
     this.addChat({ name: this.myName, text: t, mine: true });
   }

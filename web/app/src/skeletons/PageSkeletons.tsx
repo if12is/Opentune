@@ -2,6 +2,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { SkeletonBlock, SkeletonLine } from '@/components/Skeleton';
 import { DetailSkeleton } from './DetailSkeleton';
 import { ShelfSkeleton } from './ShelfSkeleton';
+import { t } from '@/i18n';
 
 // Route fallbacks. They live in the main bundle, so a route's skeleton shows
 // before its own chunk has loaded. The title is real text: it's known up front.
@@ -20,7 +21,7 @@ export function HomeSkeleton({ heading = true }: { heading?: boolean }) {
         <header className="ot-home-heading">
           <div>
             <p>&nbsp;</p>
-            <h1>What's playing?</h1>
+            <h1>{t('What’s playing?')}</h1>
           </div>
         </header>
       )}
@@ -35,7 +36,7 @@ export function HomeSkeleton({ heading = true }: { heading?: boolean }) {
 export function NewSkeleton() {
   return (
     <div aria-busy="true">
-      <PageHeader title="New" />
+      <PageHeader title={t('New')} />
       <ShelfSkeleton kind="editorial" title={false} />
       <ShelfSkeleton kind="tracks" />
       <ShelfSkeleton kind="square" />

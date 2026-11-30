@@ -1,6 +1,7 @@
 import type { ApiResponse, Innertube, YT } from 'youtubei.js/web';
 import { trackLog } from '../trackLog';
 import { botguard } from './botguard';
+import { t } from '@/i18n';
 
 /**
  * Which identity asks YouTube for a track, in order (prompt §5.2 step 5,
@@ -189,14 +190,14 @@ function permanentReason(status: string | undefined, reason: string | undefined,
   const text = (reason ?? '').toLowerCase();
   if (AGE_GATE.test(text)) {
     return signedIn
-      ? 'YouTube won’t serve this age-restricted track to this account. Check the account’s age is verified on YouTube.'
-      : 'This track is age-restricted. Sign in to YouTube Music in this browser to play it.';
+      ? t('YouTube won’t serve this age-restricted track to this account. Check the account’s age is verified on YouTube.')
+      : t('This track is age-restricted. Sign in to YouTube Music in this browser to play it.');
   }
-  if (/country|region/.test(text)) return 'This track isn’t available in your country';
-  if (/private/.test(text)) return 'This track is private';
-  if (/terminated/.test(text)) return 'The channel behind this track was terminated';
-  if (/premium/.test(text)) return 'This track needs YouTube Music Premium';
-  if (status === 'ERROR' && /removed|no longer available|does not exist/.test(text)) return 'This track was removed from YouTube';
+  if (/country|region/.test(text)) return t('This track isn’t available in your country');
+  if (/private/.test(text)) return t('This track is private');
+  if (/terminated/.test(text)) return t('The channel behind this track was terminated');
+  if (/premium/.test(text)) return t('This track needs YouTube Music Premium');
+  if (status === 'ERROR' && /removed|no longer available|does not exist/.test(text)) return t('This track was removed from YouTube');
   return null;
 }
 
@@ -219,7 +220,7 @@ export async function resolvePlayer(
 
   const { Utils, YT } = await import('youtubei.js/web');
   const candidates = clientsFor(videoId, signed).filter((c) => !skip.has(c)).slice(0, CLIENT_ATTEMPTS);
-  let lastReason = 'No YouTube client would play this track';
+  let lastReason = t('No YouTube client would play this track');
   let permanent: string | null = null;
   let ageGated = false;
 

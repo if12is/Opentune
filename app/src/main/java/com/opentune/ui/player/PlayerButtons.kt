@@ -100,6 +100,7 @@ fun PlayerControls(
         haptics.pattern(if (isPlaying) com.opentune.ui.components.Haptics.Pattern.PAUSE else com.opentune.ui.components.Haptics.Pattern.PLAY)
         onTogglePlay()
     }
+    com.opentune.ui.theme.KeepLtr {
     Row(
         modifier.fillMaxWidth().height(86.dp),
         // Capsule is a tight cluster; the bare designs spread across the row.
@@ -137,7 +138,9 @@ fun PlayerControls(
                 MorphSkip(forward = true, nextRolls, hasNext, animate, ahead)
             }
         }
+   
     }
+ }
 }
 
 /** How far a press has gone, 0 to 1, springing in under the finger and easing back out. */

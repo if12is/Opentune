@@ -38,6 +38,7 @@ import { QualityLabel, RemoteQualityLabel } from './QualityLabel';
 import { useScrubber } from './useScrubber';
 import { MorphPlayButton } from './MorphPlayButton';
 import { morphPlayer } from './playerMorph';
+import { t } from '@/i18n';
 
 function useBrowserFullScreen(): boolean {
   return useSyncExternalStore(
@@ -59,7 +60,7 @@ function Scrubber() {
   const remote = useControlling();
   const playing = usePlayer((s) => s.status === 'playing') || !!remote?.state?.playing;
   return (
-    <div className="group/scrub mt-3.5" data-dragging={dragging || undefined} data-no-swipe data-morph-fade>
+    <div className="group/scrub mt-3.5" dir="ltr" data-dragging={dragging || undefined} data-no-swipe data-morph-fade>
       {/* A taller hit area than the line it carries. */}
       <div className="flex h-4 cursor-pointer touch-none items-center" {...handlers}>
         <div ref={bar} className="ot-wave [--progress:0]" data-wavy={(playing && !dragging) || undefined} data-dragging={dragging || undefined} aria-hidden="true">
@@ -99,20 +100,20 @@ function Transport() {
   const { togglePlay, next, previous, toggleShuffle, cycleRepeat } = usePlayer.getState();
 
   return (
-    <div className="mx-auto mt-[clamp(8px,1.6vh,16px)] mb-0 flex h-17 w-[min(100%,315px)] items-center justify-between" data-morph-fade>
-      <button className={toggle} aria-label="Shuffle" aria-pressed={shuffle} onClick={toggleShuffle}>
+    <div className="mx-auto mt-[clamp(8px,1.6vh,16px)] mb-0 flex h-17 w-[min(100%,315px)] items-center justify-between" dir="ltr" data-morph-fade>
+      <button className={toggle} aria-label={t('Shuffle')} aria-pressed={shuffle} onClick={toggleShuffle}>
         <ShuffleIcon size={30} />
       </button>
-      <button className={skip} disabled={!hasTrack} aria-label="Previous" onClick={previous}>
+      <button className={skip} disabled={!hasTrack} aria-label={t('Previous')} onClick={previous}>
         <BackwardIcon size={40} />
       </button>
       <MorphPlayButton playing={playing} buffering={buffering} disabled={!hasTrack} onClick={togglePlay} />
-      <button className={skip} disabled={!hasTrack || !hasNext} aria-label="Next" onClick={next}>
+      <button className={skip} disabled={!hasTrack || !hasNext} aria-label={t('Next')} onClick={next}>
         <ForwardIcon size={40} />
       </button>
       <button
         className={toggle}
-        aria-label={repeat === 'one' ? 'Repeat one' : repeat === 'all' ? 'Repeat all' : 'Repeat'}
+        aria-label={repeat === 'one' ? t('Repeat one') : repeat === 'all' ? t('Repeat all') : t('Repeat')}
         aria-pressed={repeat !== 'off'}
         onClick={cycleRepeat}
       >
@@ -197,7 +198,7 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
   }, [closing]);
 
   const isPanel = (target: EventTarget) =>
-    !!(target as HTMLElement).closest('button, a, input, [data-no-swipe], [aria-label="Lyrics"], [aria-label="Up Next"], [aria-label="Devices"]');
+    !!(target as HTMLElement).closest('button, a, input, [data-no-swipe], [data-panel]');
   const dragStart = (e: React.PointerEvent<HTMLDivElement>) => {
     wake();
     if (e.pointerType !== 'touch' || closing || isPanel(e.target)) return;
@@ -305,7 +306,7 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
       className={`fixed inset-0 z-[calc(var(--z-contextual-menus)-2)] isolate overflow-hidden text-primary [--art:min(32vw,calc(100dvh-330px),720px)] max-md:[--art:min(84vw,calc(100dvh-330px),420px)] ${closing ? 'pointer-events-none' : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-label="Now Playing"
+      aria-label={t('Now Playing')}
       data-full-screen
       data-player-style={appearance.playerStyle}
       data-paused={!playing || undefined}
@@ -320,7 +321,7 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
         ? <MeshBackdrop artworkUrl={nowPlaying.artworkUrl} playing={playing && appearance.motion} />
         : <div className={`ot-player-backdrop ot-${appearance.playerBackground}`} style={{ '--cover-color': coverColor?.background ?? '#463231' } as React.CSSProperties} aria-hidden="true" />}
       <div className="ot-playing-from" data-morph-fade>
-        {remote ? <>Playing on<br /><strong>{remote.name || 'another device'}</strong></> : <>Playing from<br /><strong>NepTune</strong></>}
+        {remote ? <>{t('Playing on')}<br /><strong>{remote.name || t('another device')}</strong></> : <>{t('Playing from')}<br /><strong>OpenTune Arabic</strong></>}
       </div>
       {theater && (
         <div className="absolute inset-0 animate-fade-in bg-black">
@@ -328,14 +329,14 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
         </div>
       )}
 
-      <button ref={close} data-morph-fade className={`${corner} top-4 start-5`} aria-label="Close" onClick={() => setFullScreen(false)}>
+      <button ref={close} data-morph-fade className={`${corner} top-4 start-5`} aria-label={t('Close')} onClick={() => setFullScreen(false)}>
         <X size={20} />
       </button>
       {document.fullscreenEnabled && (
         <button
           data-morph-fade
           className={`${corner} top-4 end-5`}
-          aria-label={browserFullScreen ? 'Exit full screen' : 'Enter full screen'}
+          aria-label={browserFullScreen ? t('Exit full screen') : t('Enter full screen')}
           onClick={toggleBrowserFullScreen}
         >
           {browserFullScreen ? <Minimize size={18} /> : <Maximize size={18} />}
@@ -359,7 +360,7 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
           className={
             theater ? 'flex w-[min(720px,100%)] min-w-0 flex-col' : `flex w-(--art) min-w-0 flex-col${column ? ' max-md:order-2 max-md:w-full' : ''}`
           }
-          aria-label="Player"
+          aria-label={t('Player')}
         >
           {/* Shrinks a touch while paused, as Apple's does. Beside a column, a music video plays here at 16:9. */}
           <div
@@ -408,6 +409,7 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="flex min-w-0 items-center">
                 <PageLink
+                  dir="auto"
                   className={`min-w-0 max-w-full self-start truncate type-[600_17px/22px] ${pageLink}`}
                   href={albumHref(album?.id ?? null)}
                   resolve={() => albumPageFor(videoId, album, [title, artist].filter(Boolean).join(' '))}
@@ -416,7 +418,7 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
                 </PageLink>
                 {track?.explicit && <ExplicitBadge size={14} />}
               </div>
-              <span className="truncate type-title-3 text-secondary">
+              <span className="truncate type-title-3 text-secondary" dir="auto">
                 {artist && <Credits videoId={videoId} line={artist} artists={track?.artists ?? []} className={pageLink} />}
                 {artist && album?.name && ' — '}
                 {album?.name && (
@@ -443,7 +445,7 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
         </section>
 
         {showLyrics && (
-          <section className="flex min-h-0 animate-fade-in self-stretch" aria-label="Lyrics" data-morph-fade>
+          <section className="flex min-h-0 animate-fade-in self-stretch" aria-label={t('Lyrics')} data-panel data-morph-fade>
             <LyricsPanel variant="full" />
           </section>
         )}
@@ -451,14 +453,15 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
           // Up Next in the right-hand column: the side panel's list, laid out as a column.
           <section
             className="flex min-h-0 animate-fade-in flex-col self-stretch [mask-image:linear-gradient(180deg,#000_calc(100%-80px),transparent)]"
-            aria-label="Up Next"
+            aria-label={t('Up Next')}
+            data-panel
             data-morph-fade
           >
             {remote ? <RemoteUpNext device={remote} /> : <UpNext />}
           </section>
         )}
         {showDevices && (
-          <section className="flex min-h-0 animate-fade-in flex-col self-stretch" aria-label="Devices" data-morph-fade>
+          <section className="flex min-h-0 animate-fade-in flex-col self-stretch" aria-label={t('Devices')} data-panel data-morph-fade>
             <DevicesPanel />
           </section>
         )}
@@ -468,7 +471,7 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
         <button
           data-morph-fade
           className={`${corner} ot-toggle bottom-5 start-5 aria-pressed:text-primary`}
-          aria-label="Lyrics"
+          aria-label={t('Lyrics')}
           aria-pressed={showLyrics}
           onClick={() => togglePanel('lyrics')}
         >
@@ -478,7 +481,7 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
       <button
         data-morph-fade
         className={`${corner} ot-toggle end-5 bottom-5 aria-pressed:text-primary`}
-        aria-label="Up Next"
+        aria-label={t('Up Next')}
         aria-pressed={showQueue}
         onClick={() => togglePanel('queue')}
       >
@@ -487,7 +490,7 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
       <button
         data-morph-fade
         className={`${corner} ot-toggle end-15 bottom-5 aria-pressed:text-primary ${remote ? 'text-key' : ''}`}
-        aria-label="Devices"
+        aria-label={t('Devices')}
         aria-pressed={showDevices}
         onClick={() => togglePanel('devices')}
       >

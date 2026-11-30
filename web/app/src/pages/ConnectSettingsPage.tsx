@@ -7,6 +7,7 @@ import { disconnectAll, ensureGroup, joinGroup, setAccountSync, setDeviceName, s
 import { DeviceIcon, doing } from '@/connect/parts';
 import { Toggle } from './IntegrationSettings';
 import { settingsUi } from './settingsStyles';
+import { t } from '@/i18n';
 
 const primary = 'flex-none rounded-pill bg-key-bg px-5 py-2 type-body-emphasized text-white disabled:opacity-45';
 const secondary = 'flex-none rounded-pill bg-quaternary px-4 py-2 type-body-emphasized text-primary disabled:opacity-45';
@@ -49,7 +50,7 @@ export default function ConnectSettingsPage() {
   const qr = useMemo(() => (link ? renderSVG(link.app, { ecc: 'M', border: 0, pixelSize: 4, blackColor: '#000', whiteColor: '#fff' }) : null), [link]);
 
   const add = () => {
-    if (!joinGroup(paste)) return setError('That isn’t a devices link. Copy it from NepTune on your phone: Settings › Link a device › Your devices.');
+    if (!joinGroup(paste)) return setError(t('That isn’t a devices link. Copy it from OpenTune Arabic on your phone: Settings › Link a device › Your devices.'));
     setError('');
     setPaste('');
   };
@@ -63,19 +64,17 @@ export default function ConnectSettingsPage() {
 
   return (
     <div className={settingsUi.centered}>
-      <PageHeader title="Your devices" back={{ to: '/settings', label: 'Settings' }} />
+      <PageHeader title={t('Your devices')} back={{ to: '/settings', label: 'Settings' }} />
       <div className={settingsUi.body}>
-        <p className="mx-4 mb-5 type-body-tall text-secondary">
-          See what plays on your phone from here and control it, or move the music from one to the other. Only your own devices can read what they say to each other.
-        </p>
+        <p className="mx-4 mb-5 type-body-tall text-secondary">{t('See what plays on your phone from here and control it, or move the music from one to the other. Only your own devices can read what they say to each other.')}</p>
 
         <section className={settingsUi.group}>
-          <Toggle label="Connect to your devices" checked={saved.enabled} onChange={setEnabled} />
+          <Toggle label={t('Connect to your devices')} checked={saved.enabled} onChange={setEnabled} />
           <div className={`${settingsUi.controlRow} gap-3`}>
-            <span className={settingsUi.rowText}>This browser’s name</span>
+            <span className={settingsUi.rowText}>{t('This browser’s name')}</span>
             <input
               className={`${field} max-w-60`}
-              aria-label="This browser’s name"
+              aria-label={t('This browser’s name')}
               value={name}
               maxLength={40}
               onChange={(e) => setName(e.currentTarget.value)}
@@ -85,50 +84,48 @@ export default function ConnectSettingsPage() {
           </div>
         </section>
 
-        <h3 className={settingsUi.sectionHeader}>Add your phone</h3>
+        <h3 className={settingsUi.sectionHeader}>{t('Add your phone')}</h3>
         <section className={`${settingsUi.group} flex flex-wrap items-center gap-5 p-4`}>
-          {qr && <div className="size-36 flex-none rounded-[16px] bg-white p-3" role="img" aria-label="QR code that adds a phone" dangerouslySetInnerHTML={{ __html: qr }} />}
+          {qr && <div className="size-36 flex-none rounded-[16px] bg-white p-3" role="img" aria-label={t('QR code that adds a phone')} dangerouslySetInnerHTML={{ __html: qr }} />}
           <div className="min-w-56 flex-1">
-            <p className="type-body-emphasized text-primary">Scan this with your phone</p>
-            <p className="mt-1 type-callout text-secondary">
-              With the phone’s camera, or in NepTune: Settings › Link a device › In your browser › Your devices › Scan a code.
-            </p>
+            <p className="type-body-emphasized text-primary">{t('Scan this with your phone')}</p>
+            <p className="mt-1 type-callout text-secondary">{t('With the phone’s camera, or in OpenTune Arabic: Settings › Link a device › In your browser › Your devices › Scan a code.')}</p>
             <button className={`${secondary} mt-3 inline-flex items-center gap-2`} onClick={copy} disabled={!link}>
               {copied ? <Check size={16} /> : <Copy size={16} />}
-              {copied ? 'Copied' : 'Copy link'}
+              {copied ? t('Copied') : t('Copy link')}
             </button>
           </div>
         </section>
 
-        <h3 className={settingsUi.sectionHeader}>Or paste a link from your phone</h3>
+        <h3 className={settingsUi.sectionHeader}>{t('Or paste a link from your phone')}</h3>
         <section className={`${settingsUi.group} p-4`}>
           <div className="flex gap-2">
-            <input className={field} aria-label="Link from your phone" value={paste} placeholder="https://justshivv.github.io/Opentune/player/#/settings/devices?join=…" onChange={(e) => setPaste(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter') add(); }} />
-            <button className={primary} onClick={add} disabled={!paste.trim()}>Add</button>
+            <input className={field} aria-label={t('Link from your phone')} value={paste} placeholder="https://if12is.github.io/Opentune/player/#/settings/devices?join=…" dir="ltr" onChange={(e) => setPaste(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter') add(); }} />
+            <button className={primary} onClick={add} disabled={!paste.trim()}>{t('Add')}</button>
           </div>
           {error && <p className="mt-2 type-callout text-[var(--systemRed)]">{error}</p>}
         </section>
 
         <section className={`${settingsUi.group} mt-5`}>
           <Toggle
-            label="Sync through my YouTube account"
-            detail="Devices signed in to the same account join by themselves. Keeps a private, empty playlist named OpenTune Connect in your library."
+            label={t('Sync through my YouTube account')}
+            detail={t('Devices signed in to the same account join by themselves. Keeps a private, empty playlist named OpenTune Connect in your library.')}
             checked={saved.accountSync === true}
             onChange={setAccountSync}
           />
         </section>
 
-        <h3 className={settingsUi.sectionHeader}>Here now</h3>
+        <h3 className={settingsUi.sectionHeader}>{t('Here now')}</h3>
         {view ? (
           <section className={settingsUi.group}>
-            {[{ id: view.myId, name: `${saved.name || 'This browser'} (this browser)`, form: 'web' as const, line: null }, ...view.devices.map((d) => ({ id: d.id, name: d.name || 'Another device', form: d.form, line: doing(d) }))].map((d) => {
+            {[{ id: view.myId, name: t('{name} (this browser)', { name: saved.name || t('This browser') }), form: 'web' as const, line: null }, ...view.devices.map((d) => ({ id: d.id, name: d.name || t('Another device'), form: d.form, line: doing(d) }))].map((d) => {
               const active = view.activeId === d.id;
               return (
-                <button key={d.id} className={deviceRow} onClick={() => transferTo(d.id)} title={active ? 'Playing here' : 'Play here'}>
+                <button key={d.id} className={deviceRow} onClick={() => transferTo(d.id)} title={active ? t('Playing here') : t('Play here')}>
                   <span className={deviceTile}><DeviceIcon form={d.form} /></span>
                   <span className="min-w-0">
-                    <span className={`block truncate type-body-emphasized ${active ? 'text-key' : 'text-primary'}`}>{d.name}</span>
-                    <span className={`block truncate type-callout ${active ? 'text-key' : 'text-secondary'}`}>{d.line ?? (active ? 'Playing here' : 'Ready to play')}</span>
+                    <span className={`block truncate type-body-emphasized ${active ? 'text-key' : 'text-primary'}`} dir="auto">{d.name}</span>
+                    <span className={`block truncate type-callout ${active ? 'text-key' : 'text-secondary'}`}>{d.line ?? (active ? t('Playing here') : t('Ready to play'))}</span>
                   </span>
                   {active ? <AudioLines size={18} className="text-key" /> : <span />}
                 </button>
@@ -137,21 +134,21 @@ export default function ConnectSettingsPage() {
           </section>
         ) : null}
         {view && !view.devices.length && (
-          <p className={settingsUi.footer}>{view.relays ? 'Open NepTune on your phone and it shows up here.' : 'Connecting…'}</p>
+          <p className={settingsUi.footer}>{view.relays ? t('Open OpenTune Arabic on your phone and it shows up here.') : t('Connecting…')}</p>
         )}
 
         <section className={`${settingsUi.group} mt-5 p-4`}>
           {confirmReset ? (
             <>
-              <p className="type-body-emphasized text-primary">Disconnect all devices?</p>
-              <p className="mt-1 type-callout text-secondary">Every other device stops seeing this one until you add it again.</p>
+              <p className="type-body-emphasized text-primary">{t('Disconnect all devices?')}</p>
+              <p className="mt-1 type-callout text-secondary">{t('Every other device stops seeing this one until you add it again.')}</p>
               <div className="mt-3 flex gap-2">
-                <button className={primary} onClick={() => { void disconnectAll(); setConfirmReset(false); }}>Disconnect</button>
-                <button className={secondary} onClick={() => setConfirmReset(false)}>Cancel</button>
+                <button className={primary} onClick={() => { void disconnectAll(); setConfirmReset(false); }}>{t('Disconnect')}</button>
+                <button className={secondary} onClick={() => setConfirmReset(false)}>{t('Cancel')}</button>
               </div>
             </>
           ) : (
-            <button className={secondary} onClick={() => setConfirmReset(true)}>Disconnect all devices</button>
+            <button className={secondary} onClick={() => setConfirmReset(true)}>{t('Disconnect all devices')}</button>
           )}
         </section>
       </div>

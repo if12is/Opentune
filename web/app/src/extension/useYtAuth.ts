@@ -4,6 +4,7 @@ import type { DetectedExtension, YtAuthState } from '@opentune/shared/bridge';
 import { queryClient } from '@/lib/queryClient';
 import { createAuthLoader, noteLastKnown, readLastKnown, type LastKnownAccount } from './authLoader';
 import { extensionQueryKey, useExtension } from './useExtension';
+import { t } from '@/i18n';
 
 /**
  * Who YouTube requests act as (prompt §5.3). The extension owns the session;
@@ -103,7 +104,7 @@ export async function ensureYtAuth(): Promise<YtAuthState> {
   load.catch(() => undefined);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error('The account is taking a while; browsing without it for now')), ENSURE_WAIT_MS);
+    timer = setTimeout(() => reject(new Error(t('The account is taking a while; browsing without it for now'))), ENSURE_WAIT_MS);
   });
   try {
     return await Promise.race([load, late]);
@@ -149,7 +150,7 @@ export function useYtAuth(): YtAuthStatus {
     const error = query.error;
     return {
       state: 'error',
-      message: error instanceof Error ? error.message : 'The extension didn’t answer',
+      message: error instanceof Error ? error.message : t('The extension didn’t answer'),
       lastKnown: readLastKnown(),
     };
   }
@@ -161,7 +162,7 @@ export function useSelectChannel() {
   return useMutation({
     mutationFn: async (channelId: string) => {
       const extension = detected();
-      if (!extension) throw new Error('The extension is not installed');
+      if (!extension) throw new Error(t('The extension is not installed'));
       return extension.bridge.call('yt.selectChannel', { channelId });
     },
     onSuccess: adopt,
@@ -178,7 +179,7 @@ export function useSetConnected() {
   return useMutation({
     mutationFn: async (connected: boolean) => {
       const extension = detected();
-      if (!extension) throw new Error('The extension is not installed');
+      if (!extension) throw new Error(t('The extension is not installed'));
       return extension.bridge.call('yt.setConnected', { connected });
     },
     onSuccess: adopt,

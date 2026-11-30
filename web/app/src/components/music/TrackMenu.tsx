@@ -25,16 +25,17 @@ import { useYtAuth, type YtAuthStatus } from '@/extension/useYtAuth';
 import { usePlayer } from '@/state/player';
 import { albumHref, artistHref } from './links';
 import { toTrack } from './play';
+import { t } from '@/i18n';
 
 const SIGN_IN_URL = 'https://accounts.google.com/ServiceLogin?service=youtube&continue=https://music.youtube.com/';
 
 /** Why the account's actions can't run right now, or null when they can. */
-function accountBlocker(auth: YtAuthStatus, what: string): string | null {
+function accountBlocker(auth: YtAuthStatus, what: 'playlist' | 'like'): string | null {
   if (auth.state === 'ready' && auth.auth.signedIn) return null;
-  if (auth.state === 'checking') return 'Connecting to your account…';
-  if (auth.state === 'unavailable') return 'Needs the NepTune extension';
-  if (auth.state === 'error' || (auth.auth.browserSignedIn && auth.auth.connected)) return 'Your account didn’t load. Retry from the sidebar.';
-  return `Sign in to ${what}`;
+  if (auth.state === 'checking') return t('Connecting to your account…');
+  if (auth.state === 'unavailable') return t('Needs the OpenTune Arabic extension');
+  if (auth.state === 'error' || (auth.auth.browserSignedIn && auth.auth.connected)) return t('Your account didn’t load. Retry from the sidebar.');
+  return what === 'like' ? t('Sign in to like songs') : t('Sign in to add to your YouTube Music playlists');
 }
 
 /** A name for a new playlist, typed in the menu itself. */
@@ -45,7 +46,7 @@ function NewPlaylist({ videoId, onDone }: { videoId: string; onDone: () => void 
   if (!naming) {
     return (
       <MenuItem icon={<Plus size={15} />} onSelect={() => setNaming(true)}>
-        New Playlist…
+        {t('New Playlist…')}
       </MenuItem>
     );
   }
@@ -59,8 +60,8 @@ function NewPlaylist({ videoId, onDone }: { videoId: string; onDone: () => void 
         create.mutate(
           { title: name, videoId },
           {
-            onSuccess: () => toast(`Added to ${name}`),
-            onError: () => toast('Couldn’t make the playlist'),
+            onSuccess: () => toast(t('Added to {name}', { name })),
+            onError: () => toast(t('Couldn’t make the playlist')),
           },
         );
         onDone();
@@ -68,15 +69,15 @@ function NewPlaylist({ videoId, onDone }: { videoId: string; onDone: () => void 
     >
       <input
         className="min-w-0 flex-1 rounded-[5px] bg-quinary px-2 py-1 type-body text-primary outline-none placeholder:text-tertiary focus-visible:ring-1 focus-visible:ring-key"
-        placeholder="Playlist name"
-        aria-label="New playlist name"
+        placeholder={t('Playlist name')}
+        aria-label={t('New playlist name')}
         maxLength={150}
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         autoFocus
       />
       <button type="submit" className="rounded-[5px] px-2 py-1 type-body-emphasized text-key disabled:text-tertiary" disabled={!title.trim()}>
-        Create
+        {t('Create')}
       </button>
     </form>
   );
@@ -84,16 +85,16 @@ function NewPlaylist({ videoId, onDone }: { videoId: string; onDone: () => void 
 
 function PlaylistChoices({ videoId, onDone, onBack }: { videoId: string; onDone: () => void; onBack: () => void }) {
   const auth = useYtAuth();
-  const blocked = accountBlocker(auth, 'add to your YouTube Music playlists');
+  const blocked = accountBlocker(auth, 'playlist');
   const options = usePlaylistOptions(videoId, !blocked);
   const add = useAddToPlaylist();
   return (
     <>
-      <MenuItem icon={<ChevronLeft size={14} />} onSelect={onBack}>
-        Back
+      <MenuItem icon={<ChevronLeft size={14} className="rtl:-scale-x-100" />} onSelect={onBack}>
+        {t('Back')}
       </MenuItem>
       <MenuSeparator />
-      <MenuHeader>Add to Playlist</MenuHeader>
+      <MenuHeader>{t('Add to Playlist')}</MenuHeader>
       {blocked ? (
         <>
           <MenuItem disabled onSelect={() => {}}>
@@ -102,13 +103,13 @@ function PlaylistChoices({ videoId, onDone, onBack }: { videoId: string; onDone:
           {auth.state === 'ready' && !auth.auth.browserSignedIn && (
             <MenuItem
               icon={<LogIn size={15} />}
-              trailing={<ArrowUpRight size={13} />}
+              trailing={<ArrowUpRight size={13} className="rtl:-scale-x-100" />}
               onSelect={() => {
                 onDone();
                 window.open(SIGN_IN_URL, '_blank', 'noreferrer');
               }}
             >
-              Sign In
+              {t('Sign In')}
             </MenuItem>
           )}
         </>
@@ -118,22 +119,22 @@ function PlaylistChoices({ videoId, onDone, onBack }: { videoId: string; onDone:
           <MenuSeparator />
           {!options.data && options.isFetching && (
             <MenuItem disabled onSelect={() => {}}>
-              Loading your playlists…
+              {t('Loading your playlists…')}
             </MenuItem>
           )}
           {!options.data && options.isError && (
             <>
               <MenuItem disabled onSelect={() => {}} detail={options.error instanceof Error ? options.error.message : undefined}>
-                Couldn’t load your playlists
+                {t('Couldn’t load your playlists')}
               </MenuItem>
               <MenuItem icon={<RotateCw size={14} />} onSelect={() => void options.refetch()}>
-                Try Again
+                {t('Try Again')}
               </MenuItem>
             </>
           )}
           {options.data?.length === 0 && (
             <MenuItem disabled onSelect={() => {}}>
-              No playlists yet
+              {t('No playlists yet')}
             </MenuItem>
           )}
           {options.data?.map((option) => (
@@ -142,9 +143,9 @@ function PlaylistChoices({ videoId, onDone, onBack }: { videoId: string; onDone:
               onSelect={() => {
                 add.mutate(
                   { playlistId: option.playlistId, videoId },
-                  { onError: () => toast(`Couldn’t add to ${option.title}`) },
+                  { onError: () => toast(t('Couldn’t add to {name}', { name: option.title })) },
                 );
-                toast(`Added to ${option.title}`);
+                toast(t('Added to {name}', { name: option.title }));
                 onDone();
               }}
             >
@@ -164,7 +165,7 @@ function PlaylistChoices({ videoId, onDone, onBack }: { videoId: string; onDone:
  */
 function AccountItems({ track, onClose, onPlaylists }: { track: Track; onClose: () => void; onPlaylists: () => void }) {
   const auth = useYtAuth();
-  const blocked = accountBlocker(auth, 'like songs');
+  const blocked = accountBlocker(auth, 'like');
   const status = useLikeStatus(track.videoId);
   const setLiked = useSetLiked();
   const liked = status.data === 'LIKE';
@@ -177,14 +178,14 @@ function AccountItems({ track, onClose, onPlaylists }: { track: Track; onClose: 
         detail={blocked ?? undefined}
         onSelect={() => {
           setLiked.mutate({ videoId: track.videoId, liked: !liked });
-          toast(liked ? 'Removed from Favorites' : 'Added to Favorites');
+          toast(liked ? t('Removed from Favorites') : t('Added to Favorites'));
           onClose();
         }}
       >
-        {liked ? 'Unfavorite' : 'Favorite'}
+        {liked ? t('Unfavorite') : t('Favorite')}
       </MenuItem>
-      <MenuItem icon={<ListPlus size={15} />} trailing={<ChevronRight size={14} />} onSelect={onPlaylists}>
-        Add to Playlist
+      <MenuItem icon={<ListPlus size={15} />} trailing={<ChevronRight size={14} className="rtl:-scale-x-100" />} onSelect={onPlaylists}>
+        {t('Add to Playlist')}
       </MenuItem>
     </>
   );
@@ -196,9 +197,9 @@ const songLink = (videoId: string) => `https://music.youtube.com/watch?v=${encod
 async function copyLink(track: Track) {
   try {
     await navigator.clipboard.writeText(songLink(track.videoId));
-    toast('Link copied');
+    toast(t('Link copied'));
   } catch {
-    toast('Couldn’t copy the link');
+    toast(t('Couldn’t copy the link'));
   }
 }
 
@@ -222,20 +223,20 @@ function TrackMenuItems({ track, onClose }: { track: Track; onClose: () => void 
         onSelect={() => {
           onClose();
           player.playNext([track]);
-          toast(`Playing next: ${track.title}`);
+          toast(t('Playing next: {title}', { title: track.title }));
         }}
       >
-        Play Next
+        {t('Play Next')}
       </MenuItem>
       <MenuItem
         icon={<ListEnd size={15} />}
         onSelect={() => {
           onClose();
           player.addToQueue([track]);
-          toast(`Added to queue: ${track.title}`);
+          toast(t('Added to queue: {title}', { title: track.title }));
         }}
       >
-        Add to Queue
+        {t('Add to Queue')}
       </MenuItem>
       <MenuItem
         icon={<Radio size={15} />}
@@ -243,20 +244,20 @@ function TrackMenuItems({ track, onClose }: { track: Track; onClose: () => void 
           onClose();
           // The song, then AutoPlay keeps similar songs coming after it.
           if (!player.autoplay) player.setAutoplay(true);
-          player.playTrack(track, { title: `${track.title} Radio`, type: 'other' });
+          player.playTrack(track, { title: t('{title} Radio', { title: track.title }), type: 'other' });
         }}
       >
-        Start Radio
+        {t('Start Radio')}
       </MenuItem>
       {(artist || album) && <MenuSeparator />}
       {artist && (
         <MenuItem icon={<User size={15} />} onSelect={() => go(artistHref(artist.id))}>
-          Go to Artist
+          {t('Go to Artist')}
         </MenuItem>
       )}
       {album && (
         <MenuItem icon={<Disc3 size={15} />} onSelect={() => go(albumHref(album.id))}>
-          Go to Album
+          {t('Go to Album')}
         </MenuItem>
       )}
       <MenuSeparator />
@@ -267,7 +268,7 @@ function TrackMenuItems({ track, onClose }: { track: Track; onClose: () => void 
           void copyLink(track);
         }}
       >
-        Copy Link
+        {t('Copy Link')}
       </MenuItem>
       <AccountItems track={track} onClose={onClose} onPlaylists={() => setView('playlists')} />
     </>
@@ -312,7 +313,7 @@ export function TrackMenu({ track: item, className }: { track: Track | MusicItem
     <>
       <button
         className={className}
-        aria-label={`More options for ${track.title}`}
+        aria-label={t('More options for {title}', { title: track.title })}
         aria-haspopup="menu"
         aria-expanded={anchor !== null}
         data-open={anchor !== null || undefined}

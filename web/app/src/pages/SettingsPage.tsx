@@ -1,4 +1,4 @@
-import { ArrowUpRight, AudioLines, ChevronRight, Globe, Heart, Info, Lock, Mic2, MonitorSmartphone, Palette, Play, Plug, Smartphone, Tv, Users, Wrench, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, AudioLines, ChevronRight, Globe, Info, Lock, Mic2, MonitorSmartphone, Palette, Play, Plug, Smartphone, Tv, Users, Wrench, type LucideIcon } from 'lucide-react';
 import { socialLinks } from '@/config/protocol';
 import { Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { lazyRecovering } from '@/lib/staleBuild';
@@ -21,6 +21,7 @@ import { CROSSFADE_CHOICES, usePlayer } from '@/state/player';
 import { AppleMusicIntegration, AppleMusicToggles, CanvasToggle, LyricSourcesAccess, SpotifyIntegration, Toggle } from './IntegrationSettings';
 import { AppearanceSettings } from './AppearanceSettings';
 import { settingsUi } from './settingsStyles';
+import { t, tp } from '@/i18n';
 
 const LyricsSettings = lazyRecovering(() => import('@/shell/LyricsSettings').then((m) => ({ default: m.LyricsSettings })));
 
@@ -41,7 +42,7 @@ function LinkRow({ to, icon, title, value }: { to: string; icon?: ReactNode; tit
       <span className={settingsUi.integrationName}>{title}</span>
       <span className={settingsUi.value}>
         {value && <span>{value}</span>}
-        <ChevronRight size={16} className="flex-none text-tertiary" />
+        <ChevronRight size={16} className="flex-none text-tertiary rtl:-scale-x-100" />
       </span>
     </PrefetchLink>
   );
@@ -55,7 +56,7 @@ function ExternalRow({ href, icon, title, value }: { href: string; icon: ReactNo
       <span className={settingsUi.integrationName}>{title}</span>
       <span className={settingsUi.value}>
         {value && <span>{value}</span>}
-        <ArrowUpRight size={16} className="flex-none text-tertiary" />
+        <ArrowUpRight size={16} className="flex-none text-tertiary rtl:-scale-x-100" />
       </span>
     </a>
   );
@@ -128,24 +129,25 @@ function SectionNav({ current }: { current: string }) {
     const row = chips.current;
     const chip = row?.querySelector<HTMLElement>('[aria-current="true"]');
     if (!row || !chip || row.offsetParent === null) return;
-    const left = chip.offsetLeft - 16;
-    const right = chip.offsetLeft + chip.offsetWidth + 40 - row.clientWidth;
-    if (row.scrollLeft > left) row.scrollTo({ left, behavior: 'smooth' });
-    else if (row.scrollLeft < right) row.scrollTo({ left: right, behavior: 'smooth' });
+    // Measured on screen, so it holds in a right-to-left row too (where scrollLeft counts back from zero).
+    const box = row.getBoundingClientRect();
+    const at = chip.getBoundingClientRect();
+    if (at.left < box.left + 16) row.scrollBy({ left: at.left - box.left - 16, behavior: 'smooth' });
+    else if (at.right > box.right - 40) row.scrollBy({ left: at.right - box.right + 40, behavior: 'smooth' });
   }, [current]);
   return (
     <>
-      <nav className="ot-set-side" aria-label="Settings sections">
+      <nav className="ot-set-side" aria-label={t('Settings sections')}>
         {SECTIONS.map(({ id, name, icon: Icon, color }) => (
           <button key={id} aria-current={current === id || undefined} onClick={() => jumpTo(id)}>
             <span style={{ background: color }}><Icon size={14} strokeWidth={2.4} /></span>
-            {name}
+            {t(name)}
           </button>
         ))}
       </nav>
-      <div ref={chips} className="ot-set-jump" role="navigation" aria-label="Settings sections">
+      <div ref={chips} className="ot-set-jump" role="navigation" aria-label={t('Settings sections')}>
         {SECTIONS.map(({ id, name }) => (
-          <button key={id} aria-current={current === id || undefined} onClick={() => jumpTo(id)}>{name}</button>
+          <button key={id} aria-current={current === id || undefined} onClick={() => jumpTo(id)}>{t(name)}</button>
         ))}
       </div>
     </>
@@ -153,13 +155,13 @@ function SectionNav({ current }: { current: string }) {
 }
 
 function youtubeText(auth: ReturnType<typeof useYtAuth>): string {
-  if (auth.state === 'checking') return 'Checking…';
-  if (auth.state === 'unavailable') return 'Needs the extension';
-  if (auth.state === 'error') return 'Couldn’t load your account';
+  if (auth.state === 'checking') return t('Checking…');
+  if (auth.state === 'unavailable') return t('Needs the extension');
+  if (auth.state === 'error') return t('Couldn’t load your account');
   const { browserSignedIn, connected, active } = auth.auth;
-  if (!browserSignedIn) return 'Not signed in';
-  if (!connected) return 'Disconnected';
-  return active ? active.name : 'Couldn’t load your account';
+  if (!browserSignedIn) return t('Not signed in');
+  if (!connected) return t('Disconnected');
+  return active ? active.name : t('Couldn’t load your account');
 }
 
 /** The extension's state at the top: what works now, and the one thing to do next. */
@@ -170,25 +172,23 @@ function ExtensionCard() {
   // A phone browser can't install the extension: the app is the one thing to do next there.
   const phone = !present && isMobileBrowser();
   return (
-    <section className="ot-set-hero" aria-label="NepTune Extension">
+    <section className="ot-set-hero" aria-label={t('OpenTune Arabic Extension')}>
       <LogoMark size={26} className="ot-set-mark" />
       <div className="ot-set-hero-text">
-        <p className="type-title-3-emphasized">{present ? 'Extension connected' : 'NepTune on the web'}</p>
+        <p className="type-title-3-emphasized">{present ? t('Extension connected') : t('OpenTune Arabic on the web')}</p>
         <p className="type-body-tall text-secondary">
           {present
-            ? `Version ${extension.extension.info.version} · YouTube Music: ${youtubeText(yt)}`
+            ? t('Version {version} · YouTube Music: {status}', { version: extension.extension.info.version, status: youtubeText(yt) })
             : phone
-              ? 'Phone browsers can’t run the extension this page plays through. The Android app plays YouTube Music, with your library, lyrics and add-ons.'
-              : 'Install the extension to play YouTube Music, sign in, and use Spotify and Discord.'}
+              ? t('Phone browsers can’t run the extension this page plays through. The Android app plays YouTube Music, with your library, lyrics and add-ons.')
+              : t('Install the extension to play YouTube Music, sign in, and use Spotify and Discord.')}
         </p>
       </div>
       {phone ? (
-        <a href={config.androidAppUrl} target="_blank" rel="noreferrer" className="ot-set-hero-button">
-          Get the app
-        </a>
+        <a href={config.androidAppUrl} target="_blank" rel="noreferrer" className="ot-set-hero-button">{t('Get the app')}</a>
       ) : (
         <PrefetchLink to="/extension" className={present ? 'ot-set-hero-button ot-quiet' : 'ot-set-hero-button'}>
-          {present ? 'Manage' : 'Get the extension'}
+          {present ? t('Manage') : t('Get the extension')}
         </PrefetchLink>
       )}
     </section>
@@ -216,166 +216,165 @@ export default function SettingsPage() {
   const [lyrics, setLyrics] = useState(false);
   const sources = useAddons((st) => st.sources.filter((a) => a.enabled && !a.ownerOff).length);
   const jioSaavn = useAddons((st) => st.jioSaavn);
-  const sourcesText = [sources ? `${sources} add-on${sources === 1 ? '' : 's'}` : 'No add-ons', jioSaavn ? 'JioSaavn' : null].filter(Boolean).join(' · ');
+  const sourcesText = [sources ? tp('{n} add-ons', sources) : t('No add-ons'), jioSaavn ? 'JioSaavn' : null].filter(Boolean).join(' · ');
   const present = extension.state === 'present';
   const current = useCurrentSection();
   const discordText = !present
-    ? 'Needs the extension'
+    ? t('Needs the extension')
     : discord.state === 'ready' && discord.discord.connected
       ? discord.discord.enabled
-        ? 'On'
-        : 'Off'
+        ? t('On')
+        : t('Off')
       : discord.state === 'ready' && discord.discord.available
-        ? 'Not connected'
-        : 'Update the extension';
+        ? t('Not connected')
+        : t('Update the extension');
 
   return (
     <div className="ot-settings">
       <div className="ot-set-frame">
-      <PageHeader title="Settings" />
+      <PageHeader title={t('Settings')} />
       <div className="ot-set-layout">
         <SectionNav current={current} />
         <div className="ot-set-content">
           <ExtensionCard />
 
-          <Section id="audio" title="Audio">
+          <Section id="audio" title={t('Audio')}>
             <section className={settingsUi.group}>
-              <LinkRow to="/settings/addons" icon={<Glyph Icon={AudioLines} color="#e5483a" />} title="Audio sources" value={sourcesText} />
+              <LinkRow to="/settings/addons" icon={<Glyph Icon={AudioLines} color="#e5483a" />} title={t('Audio sources')} value={sourcesText} />
             </section>
-            <p className={settingsUi.footer}>Lossless FLAC from add-ons and 320 kbps from JioSaavn, in the order you choose. YouTube Music is the fallback.</p>
+            <p className={settingsUi.footer}>{t('Lossless FLAC from add-ons and 320 kbps from JioSaavn, in the order you choose. YouTube Music is the fallback.')}</p>
           </Section>
 
-          <Section id="playback" title="Playback">
+          <Section id="playback" title={t('Playback')}>
             <section className={settingsUi.group}>
-              <Toggle label="AutoPlay" detail="When the queue ends, keep playing similar music." checked={autoplay} onChange={setAutoplay} />
+              <Toggle label={t('AutoPlay')} detail={t('When the queue ends, keep playing similar music.')} checked={autoplay} onChange={setAutoplay} />
               <label className={settingsUi.controlRow}>
                 <span className={settingsUi.rowText}>
-                  <span>Crossfade</span>
-                  <span className={settingsUi.rowDetail}>Blend the end of one song into the next.</span>
+                  <span>{t('Crossfade')}</span>
+                  <span className={settingsUi.rowDetail}>{t('Blend the end of one song into the next.')}</span>
                 </span>
                 <select className={settingsUi.select} value={crossfadeSec} onChange={(e) => setCrossfade(Number(e.currentTarget.value))}>
                   {CROSSFADE_CHOICES.map((seconds) => (
                     <option key={seconds} value={seconds}>
-                      {seconds === 0 ? 'Off' : `${seconds} seconds`}
+                      {seconds === 0 ? t('Off') : tp('{n} seconds', seconds)}
                     </option>
                   ))}
                 </select>
               </label>
               <Toggle
-                label="Loudness normalization"
-                detail="Turn down songs mastered louder than YouTube’s reference level, so the volume stays even from song to song."
+                label={t('Loudness normalization')}
+                detail={t('Turn down songs mastered louder than YouTube’s reference level, so the volume stays even from song to song.')}
                 checked={normalize}
                 onChange={setNormalize}
               />
             </section>
           </Section>
 
-          <Section id="lyrics" title="Lyrics">
+          <Section id="lyrics" title={t('Lyrics')}>
             <section className={settingsUi.group}>
               <button className={`${settingsUi.integrationPlain} ${settingsUi.linkRow}`} onClick={() => setLyrics(true)}>
                 <span className={settingsUi.rowText}>
-                  <span>Lyric sources</span>
-                  <span className={settingsUi.rowDetail}>Order, sources, syllable timing</span>
+                  <span>{t('Lyric sources')}</span>
+                  <span className={settingsUi.rowDetail}>{t('Order, sources, syllable timing')}</span>
                 </span>
-                <ChevronRight size={16} className="text-tertiary" />
+                <ChevronRight size={16} className="text-tertiary rtl:-scale-x-100" />
               </button>
               <div className={settingsUi.integrationPlain}>
                 <span className={settingsUi.rowText}>
-                  <span>Access to lyric sites</span>
-                  <span className={settingsUi.rowDetail}>KuGou, Musixmatch, Genius and others answer only the extension.</span>
+                  <span>{t('Access to lyric sites')}</span>
+                  <span className={settingsUi.rowDetail}>{t('KuGou, Musixmatch, Genius and others answer only the extension.')}</span>
                 </span>
-                {present ? <LyricSourcesAccess /> : <span className={settingsUi.value}>Needs the extension</span>}
+                {present ? <LyricSourcesAccess /> : <span className={settingsUi.value}>{t('Needs the extension')}</span>}
               </div>
             </section>
           </Section>
 
-          <Section id="appearance" title="Appearance">
+          <Section id="appearance" title={t('Appearance')}>
             <AppearanceSettings />
           </Section>
 
-          <Section id="accounts" title="Accounts & integrations">
+          <Section id="accounts" title={t('Accounts & integrations')}>
             <section className={settingsUi.group}>
               <div className={settingsUi.integration}>
                 <Glyph Icon={SiYoutubemusic} color="#ffffff" ink="#ff0033" />
-                <span className={settingsUi.integrationName}>YouTube Music</span>
+                <span className={settingsUi.integrationName}>{t('YouTube Music')}</span>
                 <span className={settingsUi.value}><span>{youtubeText(yt)}</span></span>
               </div>
               <div className={settingsUi.integration}>
                 <Glyph Icon={SiSpotify} color="#1ed760" ink="#000000" />
-                <span className={settingsUi.integrationName}>Spotify</span>
-                {present ? <SpotifyIntegration /> : <span className={settingsUi.value}>Needs the extension</span>}
+                <span className={settingsUi.integrationName}>{t('Spotify')}</span>
+                {present ? <SpotifyIntegration /> : <span className={settingsUi.value}>{t('Needs the extension')}</span>}
               </div>
-              <LinkRow to="/settings/discord" icon={<Glyph Icon={SiDiscord} color="#5865f2" />} title="Discord" value={discordText} />
+              <LinkRow to="/settings/discord" icon={<Glyph Icon={SiDiscord} color="#5865f2" />} title={t('Discord')} value={discordText} />
               <LinkRow
                 to="/extension"
                 icon={<Glyph Icon={MdOutlineExtension} color="#636366" />}
-                title="NepTune Extension"
-                value={present ? `v${extension.extension.info.version}` : 'Not installed'}
+                title={t('OpenTune Arabic Extension')}
+                value={present ? `v${extension.extension.info.version}` : t('Not installed')}
               />
             </section>
             <section className={`${settingsUi.group} mt-3 empty:hidden`}>
               <Toggle
-                label="Share listening activity to YouTube"
+                label={t('Share listening activity to YouTube')}
                 detail={
                   present && !extension.extension.info.capabilities.includes('yt.stats')
-                    ? 'Update the NepTune extension to share: this version can’t send plays to YouTube.'
-                    : 'Songs you play here go to your YouTube Music history and shape its recommendations.'
+                    ? t('Update the OpenTune Arabic extension to share: this version can’t send plays to YouTube.')
+                    : t('Songs you play here go to your YouTube Music history and shape its recommendations.')
                 }
                 checked={shareHistory}
                 onChange={setShareHistory}
               />
               <CanvasToggle />
             </section>
-            <h3 className={settingsUi.sectionHeader}>Apple Music</h3>
+            <h3 className={settingsUi.sectionHeader}>{t('Apple Music')}</h3>
             <section className={settingsUi.group}>
               <div className={settingsUi.integration}>
                 <Glyph Icon={SiApplemusic} color="#fa2d48" />
-                <span className={settingsUi.integrationName}>Access to Apple Music</span>
-                {present ? <AppleMusicIntegration /> : <span className={settingsUi.value}>Needs the extension</span>}
+                <span className={settingsUi.integrationName}>{t('Access to Apple Music')}</span>
+                {present ? <AppleMusicIntegration /> : <span className={settingsUi.value}>{t('Needs the extension')}</span>}
               </div>
               <AppleMusicToggles />
             </section>
-            <p className={settingsUi.footer}>Animated covers and artist art from Apple Music’s public pages. No Apple Music account needed.</p>
+            <p className={settingsUi.footer}>{t('Animated covers and artist art from Apple Music’s public pages. No Apple Music account needed.')}</p>
           </Section>
 
-          <Section id="devices" title="Your Devices">
+          <Section id="devices" title={t('Your Devices')}>
             <section className={settingsUi.group}>
               <LinkRow
                 to="/settings/devices"
                 icon={<Glyph Icon={MonitorSmartphone} color="#5e5ce6" />}
-                title="Phone and computer"
-                value={connectView ? (connectView.devices.length ? connectView.devices.map((d) => d.name).join(', ') : 'No other device here now') : 'Play on one, control from the other'}
+                title={t('Phone and computer')}
+                value={connectView ? (connectView.devices.length ? connectView.devices.map((d) => d.name).join(t(', ')) : t('No other device here now')) : t('Play on one, control from the other')}
               />
             </section>
           </Section>
 
-          <Section id="together" title="Listen Together">
+          <Section id="together" title={t('Listen Together')}>
             <section className={settingsUi.group}>
               <LinkRow
                 to="/settings/listen-together"
                 icon={<Glyph Icon={Users} color="#f08a24" />}
-                title="Rooms"
-                value={room && room.phase !== 'ended' ? (room.hosting ? 'Hosting a room' : `In ${room.hostName ?? 'a'}’s room`) : 'With the web player and the Android app'}
+                title={t('Rooms')}
+                value={room && room.phase !== 'ended' ? (room.hosting ? t('Hosting a room') : room.hostName ? t('In {name}’s room', { name: room.hostName }) : t('In a room')) : t('With the web player and the Android app')}
               />
             </section>
           </Section>
 
-          <Section id="about" title="About">
+          <Section id="about" title={t('About')}>
             <section className={settingsUi.group}>
-              <ExternalRow href={config.androidAppUrl} icon={<Glyph Icon={Smartphone} color="#2fa84f" />} title="NepTune for Android" value="Download" />
-              <ExternalRow href={links.tv} icon={<Glyph Icon={Tv} color="#3478f6" />} title="NepTune on TV" />
-              <ExternalRow href="https://justshivv.github.io/Opentune/addons/" icon={<Glyph Icon={Wrench} color="#e5483a" />} title="Build an add-on" />
-              <ExternalRow href={links.github} icon={<Glyph Icon={SiGithub} color="#24292f" />} title="Source code" value="GitHub" />
-              <ExternalRow href={links.discord} icon={<Glyph Icon={SiDiscord} color="#5865f2" />} title="Community" value="Discord" />
+              <ExternalRow href={config.androidAppUrl} icon={<Glyph Icon={Smartphone} color="#2fa84f" />} title={t('OpenTune Arabic for Android')} value={t('Download')} />
+              <ExternalRow href={links.tv} icon={<Glyph Icon={Tv} color="#3478f6" />} title={t('OpenTune Arabic on TV')} />
+              <ExternalRow href={`${links.tv}addons/`} icon={<Glyph Icon={Wrench} color="#e5483a" />} title={t('Build an add-on')} />
+              <ExternalRow href={links.github} icon={<Glyph Icon={SiGithub} color="#24292f" />} title={t('Source code')} value="GitHub" />
               {/* The website, social accounts, donation page and privacy policy, each only when the dashboard sets it. */}
-              {links.website && <ExternalRow href={links.website} icon={<Glyph Icon={Globe} color="#2f7d6d" />} title="Website" />}
+              {links.website && <ExternalRow href={links.website} icon={<Glyph Icon={Globe} color="#2f7d6d" />} title={t('Website')} />}
               {socialLinks.map((key) => links[key] && (
                 <ExternalRow key={key} href={links[key]!} icon={<Glyph Icon={ArrowUpRight} color="#55575e" />} title={SOCIAL_NAMES[key]} />
               ))}
-              {links.donate && <ExternalRow href={links.donate} icon={<Glyph Icon={Heart} color="#e0457b" />} title="Donate" />}
-              {links.privacy && <ExternalRow href={links.privacy} icon={<Glyph Icon={Lock} color="#55575e" />} title="Privacy policy" />}
+              {links.privacy && <ExternalRow href={links.privacy} icon={<Glyph Icon={Lock} color="#55575e" />} title={t('Privacy policy')} />}
             </section>
-            <p className={settingsUi.footer}>NepTune is free and open source. Report bugs, suggest features and share the add-ons you build.</p>
+            <p className={settingsUi.footer}>{t('OpenTune Arabic is free and open source. Report bugs, suggest features and share the add-ons you build.')}</p>
+            <p className={settingsUi.footer} dir="auto">{t('Originally created by justshivv as OpenTune. Arabic edition and RTL support by if12is.')}</p>
           </Section>
         </div>
       </div>

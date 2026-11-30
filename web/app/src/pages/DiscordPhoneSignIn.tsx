@@ -3,6 +3,7 @@ import { renderSVG } from 'uqr';
 import { useExtension } from '@/extension/useExtension';
 import { startPhoneSignIn, type PhoneSignInState } from '@/extension/phoneSignIn';
 import { settingsUi } from './settingsStyles';
+import { t } from '@/i18n';
 
 const primary = 'flex-none rounded-pill bg-key-bg px-5 py-2 type-body-emphasized text-white disabled:opacity-45';
 const secondary = 'flex-none rounded-pill bg-quaternary px-4 py-2 type-body-emphasized text-primary disabled:opacity-45';
@@ -32,54 +33,50 @@ export function DiscordPhoneSignIn() {
 
   return (
     <>
-      <h2 className={settingsUi.sectionHeader}>Or sign in with your phone</h2>
+      <h2 className={settingsUi.sectionHeader}>{t('Or sign in with your phone')}</h2>
       <section className={`${settingsUi.group} flex flex-wrap items-center gap-5 p-4`}>
-        {qr && <div className="size-36 flex-none rounded-[16px] bg-white p-3" role="img" aria-label="QR code that signs in with your phone" dangerouslySetInnerHTML={{ __html: qr }} />}
+        {qr && <div className="size-36 flex-none rounded-[16px] bg-white p-3" role="img" aria-label={t('QR code that signs in with your phone')} dangerouslySetInnerHTML={{ __html: qr }} />}
         <div className="min-w-56 flex-1">
           {state === null && (
             <>
-              <p className="type-body-emphasized text-primary">Use the Discord sign-in on your phone</p>
-              <p className="mt-1 type-callout text-secondary">If NepTune on your phone is signed in to Discord, scan a code with it and approve there. No discord.com tab needed.</p>
-              <button className={`${primary} mt-3`} onClick={again}>Show the code</button>
+              <p className="type-body-emphasized text-primary">{t('Use the Discord sign-in on your phone')}</p>
+              <p className="mt-1 type-callout text-secondary">{t('If OpenTune Arabic on your phone is signed in to Discord, scan a code with it and approve there. No discord.com tab needed.')}</p>
+              <button className={`${primary} mt-3`} onClick={again}>{t('Show the code')}</button>
             </>
           )}
-          {state?.step === 'starting' && <p className="type-callout text-secondary">Making a code…</p>}
+          {state?.step === 'starting' && <p className="type-callout text-secondary">{t('Making a code…')}</p>}
           {state?.step === 'access' && (
             <>
-              <p className="type-body-emphasized text-primary">Allow discord.com first</p>
-              <p className="mt-1 type-callout text-secondary">The extension needs to reach discord.com to show what you play. Allow it on the page that opens, then make the code.</p>
+              <p className="type-body-emphasized text-primary">{t('Allow discord.com first')}</p>
+              <p className="mt-1 type-callout text-secondary">{t('The extension needs to reach discord.com to show what you play. Allow it on the page that opens, then make the code.')}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button className={primary} onClick={() => void present?.bridge.call('discord.allowAccess', {}).catch(() => undefined)}>Allow</button>
-                <button className={secondary} onClick={again}>Make the code</button>
+                <button className={primary} onClick={() => void present?.bridge.call('discord.allowAccess', {}).catch(() => undefined)}>{t('Allow')}</button>
+                <button className={secondary} onClick={again}>{t('Make the code')}</button>
               </div>
             </>
           )}
           {state?.step === 'code' && (
             <>
-              <p className="type-body-emphasized text-primary">Scan this with your phone</p>
-              <p className="mt-1 type-callout text-secondary">
-                With the phone’s camera, or in NepTune: Settings › Link a device › Computer › Open the camera. Approve on the phone. The code lasts two minutes.
-              </p>
+              <p className="type-body-emphasized text-primary">{t('Scan this with your phone')}</p>
+              <p className="mt-1 type-callout text-secondary">{t('With the phone’s camera, or in OpenTune Arabic: Settings › Link a device › Computer › Open the camera. Approve on the phone. The code lasts two minutes.')}</p>
             </>
           )}
-          {state?.step === 'done' && <p className="type-body-emphasized text-primary">{state.name ? `Signed in as ${state.name}.` : 'Signed in.'}</p>}
+          {state?.step === 'done' && <p className="type-body-emphasized text-primary">{state.name ? t('Signed in as {name}.', { name: state.name }) : t('Signed in.')}</p>}
           {state?.step === 'expired' && (
             <>
-              <p className="type-callout text-secondary">That code ran out.</p>
-              <button className={`${secondary} mt-3`} onClick={again}>New code</button>
+              <p className="type-callout text-secondary">{t('That code ran out.')}</p>
+              <button className={`${secondary} mt-3`} onClick={again}>{t('New code')}</button>
             </>
           )}
           {state?.step === 'failed' && (
             <>
               <p className="type-callout text-[var(--systemRed)]">{state.message}</p>
-              <button className={`${secondary} mt-3`} onClick={again}>Try again</button>
+              <button className={`${secondary} mt-3`} onClick={again}>{t('Try again')}</button>
             </>
           )}
         </div>
       </section>
-      <p className={settingsUi.footer}>
-        The phone seals its Discord session for this browser’s extension alone and sends it over public relays that can’t read it. Signing out here signs out only here.
-      </p>
+      <p className={settingsUi.footer}>{t('The phone seals its Discord session for this browser’s extension alone and sends it over public relays that can’t read it. Signing out here signs out only here.')}</p>
     </>
   );
 }
