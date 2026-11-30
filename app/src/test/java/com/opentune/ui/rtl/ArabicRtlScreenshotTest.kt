@@ -84,10 +84,11 @@ class ArabicRtlScreenshotTest {
     private fun show(arabic: Boolean, font: ArabicFont = ArabicFont.IBM_PLEX_SANS_ARABIC, content: @androidx.compose.runtime.Composable () -> Unit) {
         Tr.use(context, if (arabic) "ar" else "en")
         AppSettings.updateTheme { it.copy(mode = ThemeMode.DARK, dynamicColor = false, arabicFont = font) }
+        val theme = AppSettings.theme.value
         compose.setContent {
             val direction = if (arabic) LayoutDirection.Rtl else LayoutDirection.Ltr
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                OpenTuneTheme(AppSettings.theme.value) {
+                OpenTuneTheme(theme) {
                     Surface(color = MaterialTheme.colorScheme.background) { content() }
                 }
             }

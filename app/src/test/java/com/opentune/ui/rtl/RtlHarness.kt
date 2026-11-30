@@ -59,10 +59,11 @@ abstract class RtlHarness {
         Tr.use(context, if (arabic) "ar" else "en")
         java.util.Locale.setDefault(if (arabic) java.util.Locale.forLanguageTag("ar-u-nu-latn") else java.util.Locale.US)
         AppSettings.updateTheme { it.copy(mode = ThemeMode.DARK, dynamicColor = false, arabicFont = font) }
+        val theme = AppSettings.theme.value
         compose.setContent {
             val direction = if (arabic) LayoutDirection.Rtl else LayoutDirection.Ltr
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                OpenTuneTheme(AppSettings.theme.value) {
+                OpenTuneTheme(theme) {
                     Surface(color = MaterialTheme.colorScheme.background) { content() }
                 }
             }

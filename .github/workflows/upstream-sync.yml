@@ -1,0 +1,144 @@
+# Brings every new feature and fix from the original project (justshivv/Opentune) into
+# OpenTune Arabic, once a day or on demand (Actions > Upstream sync > Run workflow).
+#
+# 1. Merges upstream main into this fork's main. Where both sides changed the same lines,
+#    this fork's version wins (our Arabic, RTL, rebrand and version lines); everything
+#    else from upstream comes in.
+# 2. scripts/upstream-rebrand.py points new upstream links at this fork again and removes
+#    what the fork dropped on purpose (telemetry, upstream-only services and workflows).
+# 3. Runs the unit tests. A clean merge that passes goes straight to main; a merge with
+#    overlapping edits or failing tests opens a pull request for review instead.
+#
+# Pull requests need Settings > Actions > General > "Allow GitHub Actions to create and
+# approve pull requests". Never use the "Sync fork > Discard commits" button on GitHub:
+# it throws away the whole Arabic edition.
+name: Upstream sync
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fetch upstream
+        id: fetch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/justshivv/Opentune.git
+          git fetch --no-tags upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Already up to date with upstream."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+            git log --oneline HEAD..upstream/main | head -n 50 > "$RUNNER_TEMP/upstream-commits.txt"
+            echo "Upstream commits to bring in:"; cat "$RUNNER_TEMP/upstream-commits.txt"
+          fi
+
+      - name: Merge
+        id: merge
+        if: steps.fetch.outputs.new == 'true'
+        run: |
+          set -uo pipefail
+          git checkout -B upstream-sync
+          conflicts=""
+          if ! git merge --no-edit --no-ff upstream/main -m "Merge upstream justshivv/Opentune"; then
+            conflicts="$(git diff --name-only --diff-filter=U)"
+            git merge --abort
+            # Overlapping hunks keep this fork's side; the rest of upstream still merges.
+            git merge --no-edit --no-ff -X ours upstream/main -m "Merge upstream justshivv/Opentune (overlaps keep OpenTune Arabic)" || true
+            # Files upstream changed but this fork deleted stay deleted.
+            for f in $(git diff --name-only --diff-filter=U); do
+              if git cat-file -e "HEAD:$f" 2>/dev/null; then git checkout --ours -- "$f" && git add -- "$f"; else git rm -q -- "$f"; fi
+            done
+            git -c core.editor=true commit --no-edit || true
+          fi
+          printf '%s\n' "$conflicts" > "$RUNNER_TEMP/conflicts.txt"
+          [ -n "$conflicts" ] && echo "clean=false" >> "$GITHUB_OUTPUT" || echo "clean=true" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the OpenTune Arabic identity
+        if: steps.fetch.outputs.new == 'true'
+        run: |
+          python3 scripts/upstream-rebrand.py > "$RUNNER_TEMP/rebrand.txt" || true
+          rm -f upstream-rebrand-report.txt
+          git add -A
+          git diff --cached --quiet || git commit -qm "Re-apply OpenTune Arabic links after upstream merge"
+          # New upstream lines that bring back invites, workers or the original name.
+          git diff ORIG_HEAD..HEAD -U0 -- . ':!LICENSE' ':!THIRD_PARTY_NOTICES.md' 2>/dev/null \
+            | grep -E '^\+' | grep -iE 'discord\.gg/|discord\.com/invite|workers\.dev|justshivv' \
+            | grep -v 'Originally created by justshivv' | head -n 40 > "$RUNNER_TEMP/watch.txt" || true
+
+      - uses: actions/setup-java@v4
+        if: steps.fetch.outputs.new == 'true'
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+        if: steps.fetch.outputs.new == 'true'
+        with:
+          packages: platform-tools platforms;android-37.0 build-tools;36.0.0 ndk;27.2.12479018 cmake;3.22.1
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.fetch.outputs.new == 'true'
+
+      - name: Unit tests on the merged code
+        id: tests
+        if: steps.fetch.outputs.new == 'true'
+        run: |
+          if ./gradlew --no-daemon testDebugUnitTest :desktop:test; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Publish
+        if: steps.fetch.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLEAN: ${{ steps.merge.outputs.clean }}
+          TESTS_OK: ${{ steps.tests.outputs.ok }}
+        run: |
+          set -euo pipefail
+          body="$RUNNER_TEMP/body.md"
+          {
+            echo "Changes from [justshivv/Opentune](https://github.com/justshivv/Opentune) merged into OpenTune Arabic."
+            echo
+            echo "**Upstream commits**"; echo '```'; cat "$RUNNER_TEMP/upstream-commits.txt"; echo '```'
+            if [ "$CLEAN" != "true" ]; then
+              echo "**Files both sides edited** (this fork's lines were kept; check that no upstream fix was lost):"
+              echo '```'; cat "$RUNNER_TEMP/conflicts.txt"; echo '```'
+            fi
+            [ "$TESTS_OK" = "true" ] && echo "Unit tests: passed." || echo "**Unit tests: failed.** See this workflow run."
+            if [ -s "$RUNNER_TEMP/watch.txt" ]; then
+              echo; echo "**New upstream lines to check** (Discord invites, Workers, original name):"
+              echo '```'; cat "$RUNNER_TEMP/watch.txt"; echo '```'
+            fi
+            echo; echo "New English text from upstream may still need Arabic translations in core/src/main/assets/i18n/ar.json."
+          } > "$body"
+          cat "$body" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$CLEAN" = "true" ] && [ "$TESTS_OK" = "true" ] && [ ! -s "$RUNNER_TEMP/watch.txt" ]; then
+            git push origin HEAD:main
+            echo "Merged straight into main." >> "$GITHUB_STEP_SUMMARY"
+          else
+            git push --force origin HEAD:upstream-sync
+            if [ -z "$(gh pr list --head upstream-sync --state open --json number --jq '.[].number')" ]; then
+              gh pr create --base main --head upstream-sync --title "Upstream sync: new changes from the original OpenTune" --body-file "$body"
+            else
+              gh pr edit upstream-sync --body-file "$body"
+            fi
+          fi

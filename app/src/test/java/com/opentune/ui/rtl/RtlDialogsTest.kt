@@ -81,7 +81,8 @@ class RtlDialogsTest : RtlHarness() {
     @Test fun lyricCard() = dlg("lyric-card") { LyricCardSheet(song, listOf("في منتصف الليل أستيقظ", "يا حبيبي تعال ننسى الدنيا", "وأنا معك دائمًا"), 0, {}) }
     @Test fun replayShare() {
         seed()
-        dlg("replay-share") { ReplayShareSheet(History.replay(History.records.value, 0L), "2026", {}) }
+        val replay = History.replay(History.records.value, 0L)
+        dlg("replay-share") { ReplayShareSheet(replay, "2026", {}) }
     }
     @Test fun contextMenu() = dlg("context-menu") {
         ContextMenu(Rect(40f, 300f, 700f, 420f), {}, listOf(
