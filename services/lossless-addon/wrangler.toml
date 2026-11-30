@@ -13,7 +13,7 @@ PAUSED = "false"
 WEB_ORIGINS = "https://if12is.github.io"
 
 [[durable_objects.bindings]]
-name = "opentune-arabic-lossless"
+name = "AUTH"
 class_name = "AddonAuthState"
 
 [[migrations]]
@@ -23,6 +23,6 @@ new_sqlite_classes = ["AddonAuthState"]
 # Approximate requests per address per Cloudflare location, not authentication.
 # A generous ceiling accommodates shared mobile/Wi-Fi networks.
 [[ratelimits]]
-name = "opentune-arabic-lossless"
+name = "REQUEST_LIMITER"
 namespace_id = "7310482"
 simple = { limit = 240, period = 60 }
