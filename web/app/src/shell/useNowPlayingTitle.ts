@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { t } from '@/i18n';
 import { usePlayer } from '@/state/player';
 
 /**
@@ -11,17 +12,16 @@ export function useNowPlayingTitle() {
   const artist = usePlayer((s) => s.nowPlaying?.artist ?? '');
   const playing = usePlayer((s) => s.status === 'playing' || s.status === 'buffering');
   useEffect(() => {
-    const base = document.title;
+    // The page's own title in the language in use now, so a language change while playing isn't undone here.
     return () => {
-      document.title = base;
+      document.title = t('OpenTune Arabic · Web player');
     };
   }, []);
   useEffect(() => {
     if (!title) return;
-    const before = document.title;
     document.title = `${playing ? '▶ ' : ''}${[title, artist].filter(Boolean).join(' · ')}`;
     return () => {
-      document.title = before;
+      document.title = t('OpenTune Arabic · Web player');
     };
   }, [title, artist, playing]);
 }

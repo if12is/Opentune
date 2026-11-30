@@ -428,7 +428,7 @@ private fun BigNumber(value: String, label: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Text(value, color = Color.White, fontSize = if (value.length > 5) 80.sp else 104.sp, fontWeight = FontWeight.Black,
             lineHeight = 108.sp, maxLines = 1)
-        Text(label, color = Color.White.copy(alpha = 0.8f), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+        Text(com.opentune.i18n.Tr.t(label).uppercase(), color = Color.White.copy(alpha = 0.8f), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
     }
 }
 
@@ -513,7 +513,7 @@ private fun storyPages(s: ReplaySummary, range: ReplayRange): List<StoryPage> = 
     add(StoryPage(Color(0xFF6B1F45), Color(0xFF2A0D1C)) {
         Heading("You spent " to false, com.opentune.i18n.Tr.f("{0} minutes", minutes(s.listenedMs)) to true, " with music." to false)
         Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center) {
-            BigNumber("${minutes(s.listenedMs)}", "MINUTES")
+            BigNumber("${minutes(s.listenedMs)}", "Minutes")
         }
         val hours = TimeUnit.MILLISECONDS.toHours(s.listenedMs)
         Figures(

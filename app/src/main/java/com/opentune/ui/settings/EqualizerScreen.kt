@@ -151,8 +151,9 @@ fun EqualizerScreen(contentPadding: PaddingValues, onBack: () -> Unit) {
                     }
                 }
                 ResponseGraph(eq, shown, onBand = setBand, Modifier.fillMaxWidth().height(230.dp).padding(horizontal = 12.dp, vertical = 12.dp))
-                // Fifteen faders don't fit across a phone, so the row scrolls.
-                Row(
+                // Fifteen faders don't fit across a phone, so the row scrolls. Low to high stays left to
+                // right in Arabic too, like the graph above it.
+                com.opentune.ui.theme.KeepLtr { Row(
                     Modifier.fillMaxWidth().height(210.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
@@ -168,7 +169,7 @@ fun EqualizerScreen(contentPadding: PaddingValues, onBack: () -> Unit) {
                             Text(formatHz(EQ_BANDS_HZ[i]), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
                         }
                     }
-                }
+                } }
             }
         }
         item { GroupLabel("Presets") }

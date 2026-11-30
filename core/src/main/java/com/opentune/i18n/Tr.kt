@@ -38,12 +38,43 @@ object Tr {
         this.context = context.applicationContext
         val resolved = resolve(tag.ifBlank { systemTag() })
         if (resolved == language && (resolved == "en" || table.isNotEmpty())) return
+        joined.clear()
         table = if (resolved == "en") emptyMap() else load(context, resolved)
         language = resolved
     }
 
     /** [english] in the current language. */
-    fun t(english: String): String = if (table.isEmpty()) english else table[english] ?: english
+    fun t(english: String): String {
+        val t = table
+        if (t.isEmpty()) return english
+        t[english]?.let { return it }
+        if (english.length < 24 || ' ' !in english) return english
+        // A sentence the code joins from two keyed halves ("... around you. " + "Only a rounded ...").
+        joined[english]?.let { return it }
+        val found = join(t, english, 3) ?: english
+        if (joined.size > 4096) joined.clear()
+        joined[english] = found
+        return found
+    }
+
+    private val joined = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    private fun join(t: Map<String, String>, text: String, depth: Int): String? {
+        if (depth == 0) return null
+        var cut = text.indexOf(' ') + 1
+        while (cut in 1 until text.length) {
+            val left = text.substring(0, cut)
+            val right = text.substring(cut)
+            val l = t[left]
+            val r = t[right]
+            if (l != null && r != null) return l + r
+            if (l != null) join(t, right, depth - 1)?.let { return l + it }
+            if (r != null && left.any { it in '\u0600'..'\u06FF' }) return left + r
+            cut = text.indexOf(' ', cut) + 1
+            if (cut == 0) break
+        }
+        return null
+    }
 
     /** [template] in the current language, with `{0}`, `{1}`… replaced by [args] in order. */
     fun f(template: String, vararg args: Any?): String = fill(t(template), args)
@@ -107,5 +138,5 @@ object Tr {
         LATIN_RUN.replace(text) { m -> if (m.value.any { it in 'A'..'Z' || it in 'a'..'z' }) "$LRM${m.value}$LRM" else m.value }
 
     /** For tests: translations given directly. */
-    internal fun useTable(tag: String, entries: Map<String, String>) { table = entries; language = tag }
+    internal fun useTable(tag: String, entries: Map<String, String>) { joined.clear(); table = entries; language = tag }
 }

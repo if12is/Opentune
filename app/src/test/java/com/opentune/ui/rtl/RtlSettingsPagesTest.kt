@@ -10,7 +10,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w411dp-h1800dp-xhdpi", application = android.app.Application::class)
+@Config(sdk = [35], qualifiers = "w411dp-h3600dp-xhdpi", application = android.app.Application::class)
 class RtlSettingsPagesTest : RtlHarness() {
     private fun page(key: String) {
         show { SettingsScreen(PaddingValues(), onBack = {}, onOpenEqualizer = {}, onOpenReplay = {}, startPage = key) }

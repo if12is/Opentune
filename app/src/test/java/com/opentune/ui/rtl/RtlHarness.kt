@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.core.app.ApplicationProvider
 import com.opentune.data.library.LibraryStore
+import com.opentune.data.history.History
 import com.opentune.data.model.Song
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ArabicFont
@@ -30,9 +31,21 @@ abstract class RtlHarness {
     @Before fun harnessSetUp() {
         AppSettings.init(context)
         LibraryStore.init(context)
+        // Robolectric can't run Haze's blur; the reduced-blur wash lays out the same.
+        AppSettings.updateUi { it.copy(reduceBlur = true) }
     }
 
-    @After fun harnessTearDown() { Tr.use(context, "en") }
+    /** Songs liked, a playlist and some plays, so list screens have something to draw. */
+    protected fun seed(): String {
+        History.init(context)
+        songs.forEachIndexed { i, s -> repeat(4 - i) { History.record(s, 200_000L) } }
+        songs.forEach { LibraryStore.setLiked(it, true) }
+        val id = LibraryStore.createPlaylist("قائمة الصباح", songs[0])
+        LibraryStore.addAllToPlaylist(id, songs.drop(1))
+        return id
+    }
+
+    @After fun harnessTearDown() { Tr.use(context, "en"); java.util.Locale.setDefault(java.util.Locale.US) }
 
     protected val songs = listOf(
         Song("a", "أغنية الصباح", "فيروز", null, "3:42"),
@@ -44,6 +57,7 @@ abstract class RtlHarness {
 
     protected fun show(arabic: Boolean = true, font: ArabicFont = ArabicFont.IBM_PLEX_SANS_ARABIC, content: @Composable () -> Unit) {
         Tr.use(context, if (arabic) "ar" else "en")
+        java.util.Locale.setDefault(if (arabic) java.util.Locale.forLanguageTag("ar") else java.util.Locale.US)
         AppSettings.updateTheme { it.copy(mode = ThemeMode.DARK, dynamicColor = false, arabicFont = font) }
         compose.setContent {
             val direction = if (arabic) LayoutDirection.Rtl else LayoutDirection.Ltr

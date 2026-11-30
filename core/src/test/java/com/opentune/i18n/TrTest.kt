@@ -32,4 +32,17 @@ class TrTest {
         assertEquals("en", Tr.resolve("en-GB"))
         assertEquals("en", Tr.resolve("xx"))
     }
+
+    @Test fun joinsTwoKeyedHalves() {
+        Tr.useTable("ar", mapOf("First half of a sentence. " to "الجزء الأول. ", "Second half of it." to "الجزء الثاني."))
+        assertEquals("الجزء الأول. الجزء الثاني.", Tr.t("First half of a sentence. Second half of it."))
+        assertEquals("Something else entirely that is not keyed", Tr.t("Something else entirely that is not keyed"))
+        Tr.useTable("en", emptyMap())
+    }
+
+    @Test fun keepsLatinRunsLeftToRight() {
+        assertEquals("\u200E5 dB\u200E من", Tr.isolateLatin("5 dB من"))
+        assertEquals("Wi-Fi عبر", Tr.isolateLatin("Wi-Fi عبر"))
+        assertEquals("{0} من {1}", Tr.isolateLatin("{0} من {1}"))
+    }
 }

@@ -136,8 +136,10 @@ internal val OFFERED_RATES = listOf(60, 90, 120)
 /** The refresh rates the screen offers at its current resolution, of [OFFERED_RATES], slowest first. */
 private fun supportedRates(context: Context): List<Int> {
     @Suppress("DEPRECATION")
-    val display = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) context.display else
-        (context.getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager).defaultDisplay) ?: return emptyList()
+    val display = runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) context.display else
+            (context.getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager).defaultDisplay
+    }.getOrNull() ?: return emptyList()
     val now = display.mode
     return display.supportedModes
         .filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }

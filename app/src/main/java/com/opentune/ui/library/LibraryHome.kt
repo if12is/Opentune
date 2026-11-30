@@ -798,7 +798,7 @@ private fun PlaylistTile(row: LibraryPlaylistRow, modifier: Modifier = Modifier)
             if (row.local != null && row.url == null) com.opentune.ui.components.PlaylistCover(row.title,
                 row.local.songs.map { it.thumbnailUrl }, Modifier.fillMaxWidth().aspectRatio(1f))
             else Artwork(row.url.artworkAt(CARD_ART_PX), Modifier.fillMaxWidth().aspectRatio(1f), MaterialTheme.shapes.large)
-            TileText(row.title, if (row.local != null) "${row.source} · ${row.subtitle}" else row.subtitle)
+            TileText(row.title, if (row.local != null) "${com.opentune.i18n.Tr.t(row.source)} · ${row.subtitle}" else row.subtitle)
         }
     }
 }
@@ -1440,9 +1440,9 @@ private fun formatTotalDuration(totalSeconds: Long): String {
     val hours = totalSeconds % 86_400 / 3_600
     val minutes = totalSeconds % 3_600 / 60
     return when {
-        days > 0 -> "${days}d ${hours}h ${minutes}m"
-        hours > 0 -> "${hours}h ${minutes}m"
-        else -> "${minutes}m"
+        days > 0 -> com.opentune.i18n.Tr.f("{0}d {1}h {2}m", days, hours, minutes)
+        hours > 0 -> com.opentune.i18n.Tr.f("{0}h {1}m", hours, minutes)
+        else -> com.opentune.i18n.Tr.f("{0}m", minutes)
     }
 }
 

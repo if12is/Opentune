@@ -222,4 +222,5 @@ export const arShell: Record<string, string> = {
   "Come back to this page: the version above updates on its own.": "عُد إلى هذه الصفحة: سيتحدّث الإصدار أعلاه تلقائيًا.",
   "OpenTune Arabic · Web player": "OpenTune Arabic · مشغّل الويب",
   "Pause {title}": "إيقاف {title} مؤقتًا",
+  "Extension": "الإضافة",
 };

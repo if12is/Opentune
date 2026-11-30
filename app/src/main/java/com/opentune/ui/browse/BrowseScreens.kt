@@ -484,15 +484,15 @@ internal enum class ListOrder(val label: String) {
 
 /** "Playlist · 146 Tracks · 9h 48m": the kind, how many songs, and how long they run where that's known. */
 internal fun listMeta(kind: String, songs: List<com.opentune.data.model.Song>): String {
-    val count = "${songs.size} ${if (songs.size == 1) "Track" else "Tracks"}"
+    val count = if (songs.size == 1) com.opentune.i18n.Tr.f("{0} Track", songs.size) else com.opentune.i18n.Tr.f("{0} Tracks", songs.size)
     val total = songs.sumOf { it.durationMillis() } / 1000
     val length = when {
         total <= 0 -> null
-        total >= 3600 -> "${total / 3600}h ${(total % 3600) / 60}m"
+        total >= 3600 -> com.opentune.i18n.Tr.f("{0}h {1}m", total / 3600, (total % 3600) / 60)
         total >= 60 -> com.opentune.i18n.Tr.f("{0} min", total / 60)
-        else -> "${total}s"
+        else -> com.opentune.i18n.Tr.f("{0}s", total)
     }
-    return listOfNotNull(kind, count, length).joinToString(" · ")
+    return listOfNotNull(com.opentune.i18n.Tr.t(kind), count, length).joinToString(" · ")
 }
 
 /**
@@ -506,9 +506,9 @@ internal fun playlistMeta(songs: List<com.opentune.data.model.Song>): String {
     val minutes = total % 3_600 / 60
     val length = when {
         total <= 0 -> null
-        days > 0 -> "${days}d ${hours}h ${minutes}m"
-        hours > 0 -> "${hours}h ${minutes}m"
-        else -> "${minutes}m"
+        days > 0 -> com.opentune.i18n.Tr.f("{0}d {1}h {2}m", days, hours, minutes)
+        hours > 0 -> com.opentune.i18n.Tr.f("{0}h {1}m", hours, minutes)
+        else -> com.opentune.i18n.Tr.f("{0}m", minutes)
     }
     return listOfNotNull(com.opentune.i18n.Tr.f("{0} songs", songs.size), length).joinToString(" • ")
 }

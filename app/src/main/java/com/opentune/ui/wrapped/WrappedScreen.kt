@@ -587,7 +587,7 @@ private fun strong(color: Color) = TextStyle(color = color, fontSize = 18.sp, fo
 
 @Composable
 private fun Eyebrow(text: String, look: Look, modifier: Modifier = Modifier) {
-    Text(text.uppercase(Locale.getDefault()), style = eyebrow(look.ink.copy(alpha = 0.7f)), modifier = modifier)
+    Text(com.opentune.i18n.Tr.t(text).uppercase(Locale.getDefault()), style = eyebrow(look.ink.copy(alpha = 0.7f)), modifier = modifier)
 }
 
 /** 0 to 1 after [delayMs], easing in; 1 at once with less motion. */
@@ -628,14 +628,14 @@ private fun Pill(text: String, icon: ImageVector?, filled: Boolean, look: Look, 
             .clip(CircleShape)
             .then(if (filled) Modifier.background(look.ink) else Modifier.border(1.dp, look.ink.copy(alpha = 0.4f), CircleShape))
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
             Icon(icon, null, tint = ink, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(6.dp))
         }
-        Text(text, style = TextStyle(color = ink, fontSize = 15.sp, fontWeight = FontWeight.Medium))
+        Text(text, style = TextStyle(color = ink, fontSize = 15.sp, fontWeight = FontWeight.Medium), maxLines = 1, softWrap = false)
     }
 }
 

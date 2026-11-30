@@ -3071,5 +3071,14 @@
 "if12is": "if12is",
 "github.com/if12is/Opentune · GPL v3": "github.com/if12is/Opentune · GPL v3",
 "A separate app made for the remote. Get OpenTune-Arabic-TV from the latest release.": "تطبيق منفصل مخصص للتحكم عن بُعد. حمّل OpenTune-Arabic-TV من أحدث إصدار.",
-".ttf or .otf": "ttf أو otf"
+".ttf or .otf": "ttf أو otf",
+"{0}d {1}h {2}m": "{0} ي {1} س {2} د",
+"{0}h {1}m": "{0} س {1} د",
+"{0}m": "{0} د",
+"{0}s": "{0} ث",
+"{0} Track": "{0} مقطع",
+"{0} Tracks": "{0} مقطعًا",
+"liked": "مفضّلة",
+"downloaded": "منزَّلة",
+"lossless": "بدون فقدان"
 }

@@ -37,16 +37,16 @@ class RtlScreensTest : RtlHarness() {
     @Test fun home() { show { HomeScreen(pad, actions, {}, {}, onRecognize = {}) }; save("home") }
     @Test fun explore() { show { ExploreScreen(pad, {}, {}, {}) }; save("explore") }
     @Test fun mood() { show { MoodScreen("هادئ", "FEmusic_moods", null, pad, {}, {}) }; save("mood") }
-    @Test fun library() { show { LibraryScreen(pad, actions, nav) }; save("library") }
-    @Test fun allPlaylists() { show { AllPlaylistsScreen(pad, nav, {}) }; save("all-playlists") }
-    @Test fun liked() { show { LikedScreen(pad, actions, {}) }; save("liked") }
+    @Test fun library() { seed(); show { LibraryScreen(pad, actions, nav) }; save("library") }
+    @Test fun allPlaylists() { seed(); show { AllPlaylistsScreen(pad, nav, {}) }; save("all-playlists") }
+    @Test fun liked() { seed(); show { LikedScreen(pad, actions, {}) }; save("liked") }
     @Test fun downloads() { show { DownloadsScreen(pad, actions, {}) }; save("downloads") }
     @Test fun downloadedList() { show { DownloadedListScreen("x", pad, actions, {}) }; save("downloaded-list") }
     @Test fun localMusic() { show { LocalMusicScreen(pad, actions, {}) }; save("local-music") }
-    @Test fun localPlaylist() { show { LocalPlaylistScreen("x", pad, actions, {}) }; save("local-playlist") }
-    @Test fun replay() { show { ReplayScreen(pad, actions, {}) }; save("replay") }
-    @Test fun history() { show { ListeningHistoryScreen(pad, actions, {}) }; save("history") }
-    @Test fun smartPlaylist() { show { SmartPlaylistScreen("x", pad, actions, {}, {}, {}) }; save("smart-playlist") }
+    @Test fun localPlaylist() { val id = seed(); show { LocalPlaylistScreen(id, pad, actions, {}) }; save("local-playlist") }
+    @Test fun replay() { seed(); show { ReplayScreen(pad, actions, {}) }; save("replay") }
+    @Test fun history() { seed(); show { ListeningHistoryScreen(pad, actions, {}) }; save("history") }
+    @Test fun smartPlaylist() { seed(); val id = com.opentune.data.library.LibraryStore.createSmartPlaylist("الأكثر استماعًا", com.opentune.data.library.SmartRules(minPlays = 1)); show { SmartPlaylistScreen(id, pad, actions, {}, {}, {}) }; save("smart-playlist") }
     @Test fun artist() { show { ArtistScreen("UC1", pad, actions, {}, {}, {}) }; save("artist") }
     @Test fun artistItems() { show { ArtistItemsScreen("ألبومات", "UC1", null, pad, {}, {}) }; save("artist-items") }
     @Test fun collection() { show { CollectionScreen("MPRE1", pad, actions, {}) }; save("collection") }
@@ -63,5 +63,5 @@ class RtlScreensTest : RtlHarness() {
     @Test fun together() { show { TogetherScreen(pad, null, {}) }; save("together") }
     @Test fun importScreen() { show { ImportScreen(pad, actions, null, {}, {}) }; save("import") }
     @Test fun welcome() { show { WelcomeScreen({}) }; save("welcome-1") }
-    @Test fun wrapped() { show { WrappedScreen(actions, {}) }; save("wrapped") }
+    @Test fun wrapped() { seed(); show { WrappedScreen(actions, {}) }; save("wrapped") }
 }

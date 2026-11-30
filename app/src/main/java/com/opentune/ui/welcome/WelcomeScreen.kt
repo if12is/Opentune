@@ -493,7 +493,7 @@ private fun ArtistsStep(
         StepTitle(
             "Pick artists you like",
             (if (place != null) com.opentune.i18n.Tr.f("Starting with what's popular in {0}. ", place) else "") +
-                "Each one you pick brings in more like them. Keep going as long as you like, then tap Done.",
+                com.opentune.i18n.Tr.t("Each one you pick brings in more like them. Keep going as long as you like, then tap Done."),
         )
         TextField(
             value = query,

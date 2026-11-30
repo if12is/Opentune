@@ -221,12 +221,12 @@ export function Sidebar() {
           {spotifySignedIn && <SpotifyNav onNavigate={close} />}
         </div>
         <div className="ot-side-bottom flex flex-col gap-2 pt-3 pe-3 pb-5 ps-5">
-          <PrefetchNavLink to="/extension" className={`${item} relative`} onClick={close} title={tip(t('OpenTune Arabic Extension'))}>
+          <PrefetchNavLink to="/extension" className={`${item} relative`} onClick={close} title={tip(t('Extension'))}>
             {/* Chrome's own toolbar glyph for extensions (Material "extension"). */}
             <span className={icon}>
               <MdOutlineExtension size={18} />
             </span>
-            <span className={navLabel}>{t('OpenTune Arabic Extension')}</span>
+            <span className={navLabel}>{t('Extension')}</span>
             {update.state === 'available' && (
               <span className="ot-side-badge ms-auto rounded-[10px] bg-key px-[7px] py-0.5 type-subhead-emphasized text-white" title={t('Version {version} is available', { version: update.latest.version })}>
                 {t('Update')}

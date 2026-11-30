@@ -44,8 +44,7 @@ export function AppearanceSettings() {
           </select>
         </label>
       </section>
-      <h3 className={settingsUi.sectionHeader}>{t('Appearance')}</h3>
-      <section className={settingsUi.group} aria-label={t('Appearance')}>
+      <section className={`${settingsUi.group} mt-3`} aria-label={t('Appearance')}>
         <Segmented title={t('Theme')} value={a.mode} options={[['system', t('System')], ['light', t('Light')], ['dark', t('Dark')]]} onChange={(mode) => a.update({ mode })} />
         <Toggle label={t('Pure black')} detail={t('True black surfaces in dark mode.')} checked={a.pureBlack} onChange={(pureBlack) => a.update({ pureBlack })} />
         <Toggle

@@ -126,16 +126,16 @@ private fun days(n: Int?): String = when (n) {
 
 /** The rules in one short line, for under the playlist's name. */
 internal fun smartSummary(rules: SmartRules): String = buildList {
-    add(rules.from.label())
-    if (rules.minPlays > 0) add(if (rules.playedWithinDays != null) com.opentune.i18n.Tr.f("played {0}+ times in {1}", rules.minPlays, days(rules.playedWithinDays).lowercase()) else com.opentune.i18n.Tr.f("played {0}+ times", rules.minPlays))
-    else if (rules.playedWithinDays != null) add(com.opentune.i18n.Tr.f("played in the last {0}", days(rules.playedWithinDays).lowercase()))
-    rules.notPlayedForDays?.let { add(com.opentune.i18n.Tr.f("not played for {0}", days(it).lowercase())) }
-    rules.newWithinDays?.let { add(com.opentune.i18n.Tr.f("new in the last {0}", days(it).lowercase())) }
-    if (rules.likedOnly && rules.from != SmartSource.LIKED) add("liked")
-    if (rules.downloadedOnly && rules.from != SmartSource.DOWNLOADS) add("downloaded")
-    if (rules.losslessOnly) add("lossless")
+    add(com.opentune.i18n.Tr.t(rules.from.label()))
+    if (rules.minPlays > 0) add(if (rules.playedWithinDays != null) com.opentune.i18n.Tr.f("played {0}+ times in {1}", rules.minPlays, com.opentune.i18n.Tr.t(days(rules.playedWithinDays)).lowercase()) else com.opentune.i18n.Tr.f("played {0}+ times", rules.minPlays))
+    else if (rules.playedWithinDays != null) add(com.opentune.i18n.Tr.f("played in the last {0}", com.opentune.i18n.Tr.t(days(rules.playedWithinDays)).lowercase()))
+    rules.notPlayedForDays?.let { add(com.opentune.i18n.Tr.f("not played for {0}", com.opentune.i18n.Tr.t(days(it)).lowercase())) }
+    rules.newWithinDays?.let { add(com.opentune.i18n.Tr.f("new in the last {0}", com.opentune.i18n.Tr.t(days(it)).lowercase())) }
+    if (rules.likedOnly && rules.from != SmartSource.LIKED) add(com.opentune.i18n.Tr.t("liked"))
+    if (rules.downloadedOnly && rules.from != SmartSource.DOWNLOADS) add(com.opentune.i18n.Tr.t("downloaded"))
+    if (rules.losslessOnly) add(com.opentune.i18n.Tr.t("lossless"))
     if (rules.artist.isNotBlank()) add(com.opentune.i18n.Tr.f("by {0}", rules.artist.trim()))
-    add(rules.sort.label().lowercase())
+    add(com.opentune.i18n.Tr.t(rules.sort.label()).lowercase())
     rules.limit?.let { add(com.opentune.i18n.Tr.f("up to {0}", it)) }
 }.joinToString(" · ")
 

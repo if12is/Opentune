@@ -78,7 +78,7 @@ export default function DebugPage() {
           }}
         >
           <input
-            className="h-9 flex-1 rounded-[10px] border-0 bg-quinary px-3.5 type-title-3"
+            dir="ltr" className="h-9 min-w-0 flex-1 rounded-[10px] border-0 bg-quinary px-3.5 type-title-3"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={t('Video id or YouTube link')}

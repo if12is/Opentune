@@ -7,6 +7,19 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1f1f1f" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <script>
+      // Language and direction before the first paint (src/i18n/index.ts keeps them in step afterwards): Arabic if the
+      // listener chose it, else if the browser's languages include it.
+      try {
+        var l = localStorage.getItem('opentune:language');
+        if (l !== 'ar' && l !== 'en') {
+          var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+          l = langs.some(function (x) { return /^ar\b/i.test(x || ''); }) ? 'ar' : 'en';
+        }
+        document.documentElement.lang = l;
+        document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+      } catch (e) {}
+    </script>
     <title>OpenTune Arabic · Web player</title>
     <meta name="description" content="Listen with OpenTune Arabic in your browser. Your music library, lyrics and community audio add-ons." />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
