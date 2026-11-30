@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.materialkolor.PaletteStyle
 import com.materialkolor.rememberDynamicColorScheme
+import com.opentune.data.settings.ArabicFont
 import com.opentune.data.settings.PaletteStyleOption
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
@@ -227,6 +228,57 @@ val AppTypography = Typography(
     labelSmall = baseType.labelSmall.outfit(FontWeight.Medium),
 )
 
+/** The Arabic faces (SIL OFL, see third_party/arabic-fonts); each also carries Latin glyphs. */
+@OptIn(ExperimentalTextApi::class)
+private fun variableFamily(res: Int, min: Int, max: Int) = FontFamily(
+    listOf(300, 400, 500, 600, 700, 800).map { w ->
+        Font(res, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w.coerceIn(min, max))))
+    },
+)
+
+private val PlexArabic = FontFamily(
+    Font(R.font.ibm_plex_sans_arabic_400, FontWeight.Normal),
+    Font(R.font.ibm_plex_sans_arabic_500, FontWeight.Medium),
+    Font(R.font.ibm_plex_sans_arabic_700, FontWeight.SemiBold),
+    Font(R.font.ibm_plex_sans_arabic_700, FontWeight.Bold),
+    Font(R.font.ibm_plex_sans_arabic_700, FontWeight.ExtraBold),
+)
+private val TajawalFamily = FontFamily(
+    Font(R.font.tajawal_400, FontWeight.Normal),
+    Font(R.font.tajawal_500, FontWeight.Medium),
+    Font(R.font.tajawal_700, FontWeight.SemiBold),
+    Font(R.font.tajawal_700, FontWeight.Bold),
+    Font(R.font.tajawal_700, FontWeight.ExtraBold),
+)
+private val ReadexFamily by lazy { variableFamily(R.font.readex_pro_variable, 160, 700) }
+private val NotoKufiFamily by lazy { variableFamily(R.font.noto_kufi_arabic_variable, 100, 900) }
+
+fun ArabicFont.family(): FontFamily = when (this) {
+    ArabicFont.IBM_PLEX_SANS_ARABIC -> PlexArabic
+    ArabicFont.READEX_PRO -> ReadexFamily
+    ArabicFont.TAJAWAL -> TajawalFamily
+    ArabicFont.NOTO_KUFI_ARABIC -> NotoKufiFamily
+}
+
+/** True while the app's words are in Arabic. */
+val isArabicUi: Boolean get() = com.opentune.i18n.Tr.language == "ar"
+
+/**
+ * Arabic joins its letters, so it takes no letter spacing, and its marks reach further
+ * above and below the line than Latin does, so lines get more room (centred, untrimmed).
+ */
+fun TextStyle.forArabicUi(): TextStyle {
+    if (!isArabicUi) return this
+    return copy(
+        letterSpacing = 0.sp,
+        lineHeight = if (lineHeight.isSp) lineHeight * 1.15f else lineHeight,
+        lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
+            androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center,
+            androidx.compose.ui.text.style.LineHeightStyle.Trim.None,
+        ),
+    )
+}
+
 /** Large, heavy lyric lines, read at a glance from arm's length. */
 val LyricsTextStyle = TextStyle(
     fontFamily = Outfit,
@@ -251,7 +303,9 @@ fun rememberSeedSwatches(colors: List<Int>): List<Color> = remember(colors) { co
 @Composable
 internal fun rememberAppFont(settings: ThemeSettings): FontFamily {
     val context = LocalContext.current
-    return remember(settings.font, settings.customFontId) {
+    val arabic = isArabicUi
+    return remember(settings.font, settings.customFontId, settings.arabicFont, arabic) {
+        if (arabic && settings.font != com.opentune.data.settings.AppFont.CUSTOM) return@remember settings.arabicFont.family()
         when (settings.font) {
             com.opentune.data.settings.AppFont.SYSTEM -> FontFamily.SansSerif
             com.opentune.data.settings.AppFont.OUTFIT -> Outfit
@@ -268,7 +322,8 @@ internal fun rememberAppFont(settings: ThemeSettings): FontFamily {
 @Composable
 private fun rememberAppTypography(settings: ThemeSettings): Typography {
     val family = rememberAppFont(settings)
-    return remember(family, settings.textWeight) {
+    val arabic = isArabicUi
+    return remember(family, settings.textWeight, arabic) {
         fun TextStyle.readable() = copy(fontFamily = family,
             fontWeight = FontWeight(maxOf(fontWeight?.weight ?: 400, settings.textWeight.minimum)))
         AppTypography.run { copy(

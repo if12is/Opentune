@@ -26,8 +26,8 @@ data class AppConfig(
     val sections: List<RemoteSection> = RemoteConfigProtocol.sectionIds.map { RemoteSection(it) },
     val banners: List<RemoteBanner> = emptyList(), val playlists: List<RemotePlaylist> = emptyList(),
     val sources: List<RemoteSource>? = null,
-    val github: String = "https://github.com/justshivv/Opentune", val discord: String = "https://discord.gg/6udrCVh5n",
-    val web: String = "https://justshivv.github.io/Opentune/player/", val tv: String = "https://justshivv.github.io/Opentune/",
+    val github: String = "https://github.com/if12is/Opentune", val discord: String = "",
+    val web: String = "https://if12is.github.io/Opentune/player/", val tv: String = "https://if12is.github.io/Opentune/",
     val timeoutMs: Long = 8000, val retries: Int = 2, val communityPrompts: Boolean = true,
 ) {
     fun title(id: String, fallback: String) = sections.firstOrNull { it.id == id }?.title?.ifBlank { fallback } ?: fallback
@@ -95,7 +95,8 @@ object RemoteConfigProtocol {
 
 /** Configuration is data, never executable code. Device verification has its own fixed trust policy. */
 object RemoteConfig {
-    const val ORIGIN = "https://addon-opentune.rethinknow.in"
+    /** The fork publishes no signed remote configuration: empty means the built-in defaults are always used. */
+    const val ORIGIN = ""
     private val mutable = MutableStateFlow(AppConfig())
     val state = mutable.asStateFlow()
     val current: AppConfig get() = mutable.value.takeIf { it.expiresAt > System.currentTimeMillis() } ?: AppConfig()
@@ -115,6 +116,7 @@ object RemoteConfig {
     }
     suspend fun refresh(force: Boolean = false): Boolean = mutex.withLock {
         val p = prefs ?: return@withLock false
+        if (ORIGIN.isEmpty()) return@withLock false
         if (mutable.value.expiresAt <= System.currentTimeMillis()) mutable.value = AppConfig()
         val now = android.os.SystemClock.elapsedRealtime()
         if (!force && lastAttempt != 0L && now - lastAttempt < 5 * 60_000) return@withLock current.revision > 0

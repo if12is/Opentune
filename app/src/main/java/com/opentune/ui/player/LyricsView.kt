@@ -107,6 +107,7 @@ import com.opentune.ui.LyricsState
 import com.opentune.ui.components.MessageState
 import com.opentune.ui.components.Placeholder
 import com.opentune.ui.theme.LyricsTextStyle
+import com.opentune.ui.theme.forArabicUi
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -1184,5 +1185,5 @@ private fun lyricsStyle(): androidx.compose.ui.text.TextStyle {
         fontSize = LyricsTextStyle.fontSize * scale,
         lineHeight = LyricsTextStyle.lineHeight * scale,
         textAlign = if (ui.lyricsAlign == LyricsAlign.CENTER) TextAlign.Center else TextAlign.Start,
-    )
+    ).forArabicUi()
 }

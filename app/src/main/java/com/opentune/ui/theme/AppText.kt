@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import com.opentune.i18n.Tr
 
 /*
@@ -49,9 +50,9 @@ fun Text(
     style: TextStyle = LocalTextStyle.current,
 ) = androidx.compose.material3.Text(
     text = Tr.t(text), modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle,
-    fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration,
+    fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = if (isArabicUi) 0.sp else letterSpacing, textDecoration = textDecoration,
     textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines,
-    minLines = minLines, onTextLayout = onTextLayout, style = style,
+    minLines = minLines, onTextLayout = onTextLayout, style = style.forArabicUi(),
 )
 
 /** Styled text is shown as it is: its spans are tied to the English wording's positions. */
@@ -80,9 +81,9 @@ fun Text(
     // there are no font or paragraph spans. Never flatten an AnnotatedString.
     text = text,
     modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle,
-    fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration,
+    fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = if (isArabicUi) 0.sp else letterSpacing, textDecoration = textDecoration,
     textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines,
-    minLines = minLines, inlineContent = inlineContent, onTextLayout = onTextLayout, style = style,
+    minLines = minLines, inlineContent = inlineContent, onTextLayout = onTextLayout, style = style.forArabicUi(),
 )
 
 @Composable

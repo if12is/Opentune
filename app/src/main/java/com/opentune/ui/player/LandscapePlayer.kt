@@ -48,6 +48,7 @@ import androidx.compose.runtime.withFrameNanos
 import com.opentune.ui.theme.Icon
 import androidx.compose.material3.MaterialTheme
 import com.opentune.ui.theme.Text
+import com.opentune.ui.theme.forArabicUi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -237,7 +238,7 @@ private fun rememberLyricLines(lyrics: LyricsState, position: () -> Long): PeekL
 @Composable
 private fun LyricsPeek(lines: PeekLines, next: Boolean, animate: Boolean, onClick: () -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
-    val now = com.opentune.ui.theme.LyricsTextStyle.copy(fontFamily = MaterialTheme.typography.bodyLarge.fontFamily, fontSize = 22.sp, lineHeight = 27.sp)
+    val now = com.opentune.ui.theme.LyricsTextStyle.copy(fontFamily = MaterialTheme.typography.bodyLarge.fontFamily, fontSize = 22.sp, lineHeight = 27.sp).let { it.forArabicUi() }
     val after = now.copy(fontSize = 17.sp, lineHeight = 22.sp)
     androidx.compose.animation.AnimatedContent(
         targetState = lines,

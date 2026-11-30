@@ -127,8 +127,8 @@ internal object Addons {
     // ---- The published catalog ---------------------------------------------------
 
     /** Where the website says the owner's server is; the catalog is only ever read from one of these. */
-    private const val CONFIG_URL = "https://justshivv.github.io/Opentune/usage-config.json"
-    private val CATALOG_HOSTS = setOf("addon-opentune.rethinknow.in", "opentune-usage.create-a-new-site-with-sites.workers.dev")
+    private const val CONFIG_URL = "https://if12is.github.io/Opentune/usage-config.json"
+    private val CATALOG_HOSTS = emptySet<String>() // none in the fork: the owner-curated catalog is off until a host is named
     private const val REFRESH_MS = 15 * 60_000L
     @Volatile private var lastCheck = 0L
 

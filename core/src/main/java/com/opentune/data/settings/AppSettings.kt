@@ -130,6 +130,12 @@ enum class AppFont(val label: String) {
     SYSTEM("System sans"), OUTFIT("Outfit"), SERIF("Serif"), MONO("Monospace"), CUSTOM("Imported font"),
 }
 
+/** The typeface used while the app is in Arabic (unless an imported font is chosen). */
+@Serializable
+enum class ArabicFont(val label: String) {
+    IBM_PLEX_SANS_ARABIC("IBM Plex Sans Arabic"), READEX_PRO("Readex Pro"), TAJAWAL("Tajawal"), NOTO_KUFI_ARABIC("Noto Kufi Arabic"),
+}
+
 @Serializable
 enum class TextWeight(val label: String, val minimum: Int) {
     REGULAR("Regular", 400), MEDIUM("Medium", 500), BOLD("Bold", 700),
@@ -153,6 +159,8 @@ data class ThemeSettings(
     /** Private copied file ID, never an external storage path or URI. */
     val customFontId: String = "",
     val customFontName: String = "",
+    /** The face used for Arabic text and while the app language is Arabic. */
+    val arabicFont: ArabicFont = ArabicFont.IBM_PLEX_SANS_ARABIC,
 
     )
 

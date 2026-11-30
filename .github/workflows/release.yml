@@ -3,11 +3,13 @@
 # app/build.gradle.kts) that has no release yet: bump the version, merge to
 # main, and the release follows.
 #
-# Publishing requires the official signing secrets:
-#   OPENTUNE_KEYSTORE_BASE64   the keystore file, base64-encoded
-#   OPENTUNE_KEYSTORE_PASSWORD
-#   OPENTUNE_KEY_ALIAS
-#   OPENTUNE_KEY_PASSWORD
+# Publishing requires these repository secrets (see docs/SIGNING.md):
+#   SIGNING_KEYSTORE_BASE64    the keystore file, base64-encoded
+#   SIGNING_KEYSTORE_PASSWORD
+#   SIGNING_KEY_ALIAS
+#   SIGNING_KEY_PASSWORD
+# Optional: LASTFM_API_KEY / LASTFM_API_SECRET secrets, DISCORD_APP_ID and
+# SIGNING_CERT_SHA256 repository variables.
 # Missing signing material stops the release; debug-signed APKs are never published.
 name: Release
 
@@ -65,10 +67,21 @@ jobs:
       - name: Keystore
         if: steps.version.outputs.skip != 'true'
         env:
-          KEYSTORE_BASE64: ${{ secrets.OPENTUNE_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          test -n "$KEYSTORE_BASE64" || { echo '::error::Official release signing key is required.'; exit 1; }
+          missing=""
+          test -n "$KEYSTORE_BASE64" || missing="$missing SIGNING_KEYSTORE_BASE64"
+          test -n "$KEYSTORE_PASSWORD" || missing="$missing SIGNING_KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS" || missing="$missing SIGNING_KEY_ALIAS"
+          test -n "$KEY_PASSWORD" || missing="$missing SIGNING_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Release signing secrets are missing:$missing. Add them under Settings > Secrets and variables > Actions (see docs/SIGNING.md)."
+            exit 1
+          fi
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
           echo "OPENTUNE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
 
@@ -78,20 +91,23 @@ jobs:
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
           LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
           DISCORD_APP_ID: ${{ vars.DISCORD_APP_ID || secrets.DISCORD_APP_ID }}
-          OPENTUNE_KEYSTORE_PASSWORD: ${{ secrets.OPENTUNE_KEYSTORE_PASSWORD }}
-          OPENTUNE_KEY_ALIAS: ${{ secrets.OPENTUNE_KEY_ALIAS }}
-          OPENTUNE_KEY_PASSWORD: ${{ secrets.OPENTUNE_KEY_PASSWORD }}
+          OPENTUNE_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          OPENTUNE_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          OPENTUNE_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
 
-      - name: Verify official APK signing identity and version
+      - name: Verify APK signing identity and version
         if: steps.version.outputs.skip != 'true'
         env:
           TAG: ${{ steps.version.outputs.tag }}
+          EXPECTED_CERT_SHA256: ${{ vars.SIGNING_CERT_SHA256 }}
         run: |
           set -euo pipefail
           for apk in app/build/outputs/apk/release/*.apk tv/build/outputs/apk/release/*.apk; do
             certificate="$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk")"
-            printf '%s\n' "$certificate" | grep -F 'Signer #1 certificate SHA-256 digest: 23e77142d7f0ae4d65e5e5a3dccb8e735c0042e93ffd29ab5fafe2521ab5d5a2'
+            if [ -n "${EXPECTED_CERT_SHA256:-}" ]; then
+              printf '%s\n' "$certificate" | grep -iF "Signer #1 certificate SHA-256 digest: ${EXPECTED_CERT_SHA256}"
+            fi
             "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | sed -n '1p' > "$RUNNER_TEMP/apk-version.txt"
             grep -F "versionName='${TAG#v}'" "$RUNNER_TEMP/apk-version.txt"
           done
@@ -104,10 +120,10 @@ jobs:
           mkdir dist
           for f in app/build/outputs/apk/release/*.apk; do
             abi=$(basename "$f" .apk | sed -e 's/^app-//' -e 's/-release$//')
-            cp "$f" "dist/OpenTune-${TAG}-${abi}.apk"
+            cp "$f" "dist/OpenTune-Arabic-${TAG}-${abi}.apk"
           done
           # The TV app is its own APK, for Android TV and Google TV.
-          cp tv/build/outputs/apk/release/tv-release.apk "dist/OpenTune-TV-${TAG}.apk"
+          cp tv/build/outputs/apk/release/tv-release.apk "dist/OpenTune-Arabic-TV-${TAG}.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
 
       - name: GitHub release
@@ -118,9 +134,9 @@ jobs:
         # From main this also creates the tag, on the commit that was built.
         run: |
           if [ -f "docs/releases/${TAG#v}.md" ]; then
-            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "OpenTune $TAG" --notes-file "docs/releases/${TAG#v}.md"
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "OpenTune Arabic $TAG" --notes-file "docs/releases/${TAG#v}.md"
           else
-            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "OpenTune $TAG" --generate-notes
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "OpenTune Arabic $TAG" --generate-notes
           fi
 
       - name: Remove signing material

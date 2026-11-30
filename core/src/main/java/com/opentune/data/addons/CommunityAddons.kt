@@ -12,9 +12,9 @@ import org.json.JSONObject
  * owner turns off stops being asked within minutes on every phone that's in use.
  */
 object CommunityAddons {
-    private const val CONFIG = "https://justshivv.github.io/Opentune/usage-config.json"
-    /** The owner's server, and the Cloudflare Worker it took over from. */
-    private val CATALOG_HOSTS = setOf("addon-opentune.rethinknow.in", "opentune-usage.create-a-new-site-with-sites.workers.dev")
+    private const val CONFIG = "https://if12is.github.io/Opentune/usage-config.json"
+    /** Hosts a published catalog may live on. None in the fork, so the owner-curated catalog is off until one is named here. */
+    private val CATALOG_HOSTS = emptySet<String>()
     private val mutex = Mutex()
     private var lastCheck = 0L
     private const val EVERY_MS = 10 * 60_000L

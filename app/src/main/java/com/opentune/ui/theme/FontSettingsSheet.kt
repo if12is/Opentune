@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.opentune.data.settings.AppFont
+import com.opentune.data.settings.ArabicFont
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.TextWeight
 import com.opentune.ui.components.FIELD_TINT
@@ -110,27 +111,45 @@ fun FontSettingsSheet(onDismiss: () -> Unit) {
                     fontWeight = weight, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
 
-            Label("Typeface")
-            val fonts = AppFont.entries.filter { it != AppFont.CUSTOM || theme.customFontId.isNotEmpty() }
-            // The fonts, then the import tile (null), two to a row.
-            (fonts + listOf<AppFont?>(null)).chunked(2).forEach { row ->
+            val arabic = isArabicUi
+            Label(if (arabic) "Arabic font" else "Typeface")
+            // The fonts, then the import tile (null), two to a row. In Arabic the typefaces are the Arabic ones.
+            val choices: List<Any?> = if (arabic) {
+                ArabicFont.entries + listOfNotNull(AppFont.CUSTOM.takeIf { theme.customFontId.isNotEmpty() }) + listOf<Any?>(null)
+            } else AppFont.entries.filter { it != AppFont.CUSTOM || theme.customFontId.isNotEmpty() } + listOf<Any?>(null)
+            choices.chunked(2).forEach { row ->
                 Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { font ->
-                        if (font == null) {
-                            ImportTile(importing, Modifier.weight(1f)) { picker.launchSafely(context, arrayOf("*/*")) }
-                        } else {
-                            val available = font != AppFont.CUSTOM || ImportedFonts.file(context, theme.customFontId) != null
-                            FontTile(
-                                name = if (font == AppFont.CUSTOM) theme.customFontName.ifBlank { font.label } else font.label,
-                                family = rememberAppFont(theme.copy(font = font)),
-                                selected = theme.font == font,
-                                enabled = available,
+                    row.forEach { choice ->
+                        when (choice) {
+                            null -> ImportTile(importing, Modifier.weight(1f)) { picker.launchSafely(context, arrayOf("*/*")) }
+                            is ArabicFont -> FontTile(
+                                name = choice.label,
+                                family = choice.family(),
+                                selected = theme.font != AppFont.CUSTOM && theme.arabicFont == choice,
+                                enabled = true,
+                                sample = ARABIC_SAMPLE_WORD,
                                 modifier = Modifier.weight(1f),
-                            ) { AppSettings.updateTheme { it.copy(font = font) } }
+                            ) { AppSettings.updateTheme { it.copy(arabicFont = choice, font = if (it.font == AppFont.CUSTOM) AppFont.SYSTEM else it.font) } }
+                            is AppFont -> {
+                                val font = choice
+                                val available = font != AppFont.CUSTOM || ImportedFonts.file(context, theme.customFontId) != null
+                                FontTile(
+                                    name = if (font == AppFont.CUSTOM) theme.customFontName.ifBlank { font.label } else font.label,
+                                    family = rememberAppFont(theme.copy(font = font)),
+                                    selected = theme.font == font,
+                                    enabled = available,
+                                    sample = if (arabic) ARABIC_SAMPLE_WORD else "Aa",
+                                    modifier = Modifier.weight(1f),
+                                ) { AppSettings.updateTheme { it.copy(font = font) } }
+                            }
                         }
                     }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
+            }
+            if (arabic) {
+                Text("أهلاً بك في أوبن تيون", style = MaterialTheme.typography.titleLarge, fontFamily = family, fontWeight = weight,
+                    modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 4.dp))
             }
             message?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = if (failed) c.error else c.primary, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
@@ -174,9 +193,11 @@ private fun Label(text: String) {
         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 10.dp))
 }
 
+private const val ARABIC_SAMPLE_WORD = "أبجد"
+
 /** One typeface: "Aa" and its name, both in it; outlined, with a tick, when it's the one in use. */
 @Composable
-private fun FontTile(name: String, family: FontFamily, selected: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun FontTile(name: String, family: FontFamily, selected: Boolean, enabled: Boolean, sample: String, modifier: Modifier, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Box(
         modifier.height(104.dp).clip(RoundedCornerShape(20.dp))
@@ -186,7 +207,7 @@ private fun FontTile(name: String, family: FontFamily, selected: Boolean, enable
             .padding(14.dp),
     ) {
         Column(Modifier.align(Alignment.BottomStart)) {
-            Text("Aa", fontFamily = family, fontSize = 30.sp, fontWeight = FontWeight.SemiBold,
+            Text(sample, fontFamily = family, fontSize = 30.sp, fontWeight = FontWeight.SemiBold,
                 color = if (enabled) c.onSurface else c.onSurface.copy(alpha = 0.4f))
             Text(name, fontFamily = family, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 color = if (enabled) c.onSurfaceVariant else c.onSurfaceVariant.copy(alpha = 0.4f))

@@ -23,7 +23,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * acknowledgements and out-of-order retries cannot inflate plays. Up to 30 days offline.
  */
 object Usage {
-    private const val CONFIG = "https://justshivv.github.io/Opentune/usage-config.json"
+    /** The fork reports nothing: with no address here, no usage is recorded, scheduled or sent. */
+    private const val CONFIG = ""
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
     private var prefs: SharedPreferences? = null
@@ -34,14 +35,14 @@ object Usage {
 
     fun init(context: Context) {
         if (prefs == null) prefs = context.applicationContext.getSharedPreferences("usage_v2", Context.MODE_PRIVATE)
-        if (!BuildConfig.DEBUG) {
+        if (!BuildConfig.DEBUG && CONFIG.isNotEmpty()) {
             UsageUploadWorker.schedule(context)
             // A new installation is counted as soon as there's a network, even if the
             // app is closed straight away; plays after that wait for the four-hour batch.
             if (prefs?.getLong("last-report", 0L) == 0L) UsageUploadWorker.scheduleFirst(context)
         }
     }
-    private val enabled get() = !BuildConfig.DEBUG && AppSettings.ui.value.countUsage && prefs != null
+    private val enabled get() = CONFIG.isNotEmpty() && !BuildConfig.DEBUG && AppSettings.ui.value.countUsage && prefs != null
 
     fun active(now: Long = System.currentTimeMillis()) = record(false, now)
     fun played(now: Long = System.currentTimeMillis()) = record(true, now)
@@ -161,6 +162,7 @@ object Usage {
     }
 
     private fun endpoint(now: Long): String? {
+        if (CONFIG.isEmpty()) return null
         if (configAt != 0L && now - configAt < 3600000) return api
         client.newCall(Request.Builder().url(CONFIG).build()).execute().use { response ->
             if (!response.isSuccessful) return null
