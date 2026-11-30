@@ -1,0 +1,2 @@
+• Lossless audio is back, from OpenTune Arabic's own server: Internet Archive, Musopen Classical and NetEase, added automatically
+• Switches are green with a green border when on and outlined when off

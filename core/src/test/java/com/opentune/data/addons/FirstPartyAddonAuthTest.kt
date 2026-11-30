@@ -32,12 +32,12 @@ class FirstPartyAddonAuthTest {
     }
 
     @Test fun builtInOfficialSourcesLiveOnTheForkServer() {
-        val sources = CommunityAddons.officialCatalog().getJSONArray("sources")
-        assertTrue(sources.length() > 0)
-        for (i in 0 until sources.length()) {
-            val url = sources.getJSONObject(i).getString("url")
-            assertTrue(url, url.startsWith(FirstPartyAddonAuth.ORIGIN + "/"))
-            assertTrue(url, AddonProtocol.normalize(url).startsWith(FirstPartyAddonAuth.ORIGIN + "/"))
+        assertTrue(CommunityAddons.OFFICIAL.isNotEmpty())
+        for ((id, _, path) in CommunityAddons.OFFICIAL) {
+            assertTrue(id, id.matches(Regex("[A-Za-z0-9_-]{1,64}")))
+            val url = FirstPartyAddonAuth.ORIGIN + path
+            assertTrue(url, AddonProtocol.normalize(url) == url)
+            assertTrue(url, FirstPartyAddonAuth.protects((url + "search?q=x").toHttpUrl()))
         }
     }
 }
