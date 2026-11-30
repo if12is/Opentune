@@ -57,7 +57,7 @@ abstract class RtlHarness {
 
     protected fun show(arabic: Boolean = true, font: ArabicFont = ArabicFont.IBM_PLEX_SANS_ARABIC, content: @Composable () -> Unit) {
         Tr.use(context, if (arabic) "ar" else "en")
-        java.util.Locale.setDefault(if (arabic) java.util.Locale.forLanguageTag("ar") else java.util.Locale.US)
+        java.util.Locale.setDefault(if (arabic) java.util.Locale.forLanguageTag("ar-u-nu-latn") else java.util.Locale.US)
         AppSettings.updateTheme { it.copy(mode = ThemeMode.DARK, dynamicColor = false, arabicFont = font) }
         compose.setContent {
             val direction = if (arabic) LayoutDirection.Rtl else LayoutDirection.Ltr

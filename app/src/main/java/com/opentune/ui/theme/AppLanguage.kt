@@ -45,13 +45,20 @@ enum class AppLanguage(val tag: String, val label: String) {
     ROMANIAN("ro", "Română"),
     HUNGARIAN("hu", "Magyar"),
     CHINESE_TRADITIONAL("zh-TW", "繁體中文"),
+    ;
+
+    /**
+     * The locale to ask Android for. Arabic keeps Western digits ("-u-nu-latn"), so a time or a count
+     * formatted by the system reads like the figures the app's own texts carry, not half and half.
+     */
+    val localeTag: String get() = if (tag == "ar") "ar-u-nu-latn" else tag
 }
 
 object AppLanguages {
     fun selected(context: Context): AppLanguage {
         val tag = if (Build.VERSION.SDK_INT >= 33) context.getSystemService(LocaleManager::class.java).applicationLocales.toLanguageTags()
             else context.getSharedPreferences("app_language", 0).getString("tag", "").orEmpty()
-        return AppLanguage.entries.firstOrNull { it.tag == tag.substringBefore(',') } ?: AppLanguage.SYSTEM
+        return AppLanguage.entries.firstOrNull { it.tag == tag.substringBefore(',').substringBefore("-u-") } ?: AppLanguage.SYSTEM
     }
 
     fun wrap(context: Context): Context {
@@ -59,7 +66,7 @@ object AppLanguages {
         val language = selected(context)
         if (language == AppLanguage.SYSTEM) return context
         val configuration = Configuration(context.resources.configuration)
-        configuration.setLocale(Locale.forLanguageTag(language.tag))
+        configuration.setLocale(Locale.forLanguageTag(language.localeTag))
         return context.createConfigurationContext(configuration)
     }
 
@@ -69,7 +76,7 @@ object AppLanguages {
         com.opentune.data.MusicRepository.refreshHomeRecommendations()
         com.opentune.ui.ScreenCache.clear()
         if (Build.VERSION.SDK_INT >= 33) {
-            context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags(language.tag)
+            context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags(language.localeTag)
         } else context.activity()?.recreate()
     }
 

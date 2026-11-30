@@ -49,7 +49,7 @@ fun Text(
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
 ) = androidx.compose.material3.Text(
-    text = Tr.t(text), modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle,
+    text = Tr.display(text), modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle,
     fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = if (isArabicUi) 0.sp else letterSpacing, textDecoration = textDecoration,
     textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines,
     minLines = minLines, onTextLayout = onTextLayout, style = style.forArabicUi(),

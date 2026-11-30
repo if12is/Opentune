@@ -38,7 +38,7 @@ object Tr {
         this.context = context.applicationContext
         val resolved = resolve(tag.ifBlank { systemTag() })
         if (resolved == language && (resolved == "en" || table.isNotEmpty())) return
-        joined.clear()
+        joined.clear(); isolated.clear()
         table = if (resolved == "en") emptyMap() else load(context, resolved)
         language = resolved
     }
@@ -55,6 +55,22 @@ object Tr {
         if (joined.size > 4096) joined.clear()
         joined[english] = found
         return found
+    }
+
+    private val isolated = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /**
+     * [t], and in a right-to-left language the Latin runs of text that was not translated (a duration
+     * or version built in code, "1.2M subscribers") kept left to right; see [isolateLatin].
+     */
+    fun display(english: String): String {
+        val t = t(english)
+        if (language !in RTL_TAGS || t.length < 3 || ' ' !in t || LRM in t) return t
+        isolated[t]?.let { return it }
+        val out = isolateLatin(t)
+        if (isolated.size > 4096) isolated.clear()
+        isolated[t] = out
+        return out
     }
 
     private val joined = java.util.concurrent.ConcurrentHashMap<String, String>()
@@ -138,5 +154,5 @@ object Tr {
         LATIN_RUN.replace(text) { m -> if (m.value.any { it in 'A'..'Z' || it in 'a'..'z' }) "$LRM${m.value}$LRM" else m.value }
 
     /** For tests: translations given directly. */
-    internal fun useTable(tag: String, entries: Map<String, String>) { joined.clear(); table = entries; language = tag }
+    internal fun useTable(tag: String, entries: Map<String, String>) { joined.clear(); isolated.clear(); table = entries; language = tag }
 }
