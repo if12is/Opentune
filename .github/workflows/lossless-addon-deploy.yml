@@ -58,10 +58,16 @@ jobs:
         run: |
           set -euo pipefail
           api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
-          current="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | python3 -c 'import json,sys; print((json.load(sys.stdin).get("result") or {}).get("subdomain") or "")')"
+          # A 404 here means the account has no subdomain yet; that is the case to repair, not an error.
+          body="$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" || true)"
+          current="$(printf '%s' "$body" | jq -r '.result.subdomain // empty' 2>/dev/null || true)"
           if [ -z "$current" ]; then
             echo "No workers.dev subdomain yet; registering $WANT"
-            curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data "{\"subdomain\":\"$WANT\"}" "$api" > /dev/null
+            reply="$(curl -sS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data "{\"subdomain\":\"$WANT\"}" "$api" || true)"
+            if ! printf '%s' "$reply" | grep -q '"success": *true'; then
+              echo "::error::Could not register the workers.dev subdomain '$WANT'. Cloudflare said: $reply"
+              exit 1
+            fi
             current="$WANT"
           fi
           echo "workers.dev subdomain: $current"
