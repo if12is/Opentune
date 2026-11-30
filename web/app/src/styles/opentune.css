@@ -553,3 +553,10 @@
 @keyframes ot-glow-in { from { opacity: 0; } to { opacity: 1; } }
 :root[data-motion='false'] .ot-home-glow i { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .ot-home-glow i { animation: none !important; } }
+
+/* Settings switches: on is green with a green ring, off is outlined, in every theme and page tint. */
+.ot-switch { background-color: rgb(127 127 127 / 0.22); box-shadow: inset 0 0 0 1.5px rgb(127 127 127 / 0.55); }
+.ot-switch:checked { background-color: #22b864; box-shadow: inset 0 0 0 1.5px #1e9e57, 0 0 0 3px rgb(34 184 100 / 0.28); }
+.ot-switch:not(:checked)::after { background-color: #d9d9de; }
+.ot-switch:focus-visible { outline: 2px solid #22b864; outline-offset: 2px; }
+.ot-switch:disabled { opacity: 0.45; cursor: not-allowed; }

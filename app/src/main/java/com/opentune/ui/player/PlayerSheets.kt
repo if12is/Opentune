@@ -86,7 +86,7 @@ fun RemixSheet(onDismiss: () -> Unit) {
                     Text("Link pitch to speed", style = MaterialTheme.typography.bodyLarge)
                     Text("Like a turntable: slower sounds deeper", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Switch(linked, onCheckedChange = { on ->
+                com.opentune.ui.components.AppSwitch(linked, onChange = { on ->
                     linked = on
                     if (on) AppSettings.updateSound { it.copy(pitch = it.speed) }
                 })

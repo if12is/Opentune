@@ -563,7 +563,7 @@ private fun OptionSwitch(title: String, detail: String, on: Boolean, onChange: (
             Text(title, style = MaterialTheme.typography.titleSmall)
             Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(on, onChange)
+        com.opentune.ui.components.AppSwitch(on, onChange)
     }
 }
 

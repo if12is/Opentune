@@ -194,7 +194,7 @@ fun BetaTag(modifier: Modifier = Modifier) {
     )
 }
 
-/** High-contrast switch: a light track with a dark thumb when on. */
+/** Settings switch: green with a green border when on, outlined when off. */
 @Composable
 fun AppSwitch(checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
     val c = MaterialTheme.colorScheme
@@ -203,12 +203,15 @@ fun AppSwitch(checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = 
         onCheckedChange = onChange,
         enabled = enabled,
         colors = SwitchDefaults.colors(
-            checkedTrackColor = c.onSurface,
-            checkedThumbColor = c.background,
-            checkedBorderColor = c.onSurface,
+            // On is green with a green border, off is outlined: the state reads at a glance,
+            // not only from which side the thumb sits on (which flips in Arabic).
+            checkedTrackColor = SwitchOnGreen,
+            checkedThumbColor = androidx.compose.ui.graphics.Color.White,
+            checkedBorderColor = SwitchOnGreenBorder,
+            checkedIconColor = SwitchOnGreen,
             uncheckedTrackColor = c.surfaceContainerHighest,
-            uncheckedThumbColor = c.onSurfaceVariant.copy(alpha = 0.6f),
-            uncheckedBorderColor = c.surfaceContainerHighest,
+            uncheckedThumbColor = c.onSurfaceVariant.copy(alpha = 0.7f),
+            uncheckedBorderColor = c.outline,
         ),
     )
 }
@@ -262,3 +265,6 @@ fun <T> PillSegmented(options: List<T>, selected: T, label: (T) -> String, onSel
         }
     }
 }
+
+private val SwitchOnGreen = androidx.compose.ui.graphics.Color(0xFF22B864)
+private val SwitchOnGreenBorder = androidx.compose.ui.graphics.Color(0xFF1E9E57)

@@ -48,8 +48,9 @@ export const settingsUi = {
   inlineLink: 'text-key',
 
   switch: [
-    // The app's switch: the accent colour when on, the knob growing a touch as it does.
-    'relative h-[26px] w-[44px] flex-none cursor-pointer appearance-none rounded-[13px] bg-quaternary transition-[background-color] duration-200 checked:bg-key-bg',
+    // The app's switch: green with a green ring when on, outlined when off (.ot-switch in opentune.css),
+    // so the state reads at a glance and not only from the knob's side.
+    'ot-switch relative h-[26px] w-[44px] flex-none cursor-pointer appearance-none rounded-[13px] bg-quaternary transition-[background-color,box-shadow] duration-200',
     'after:absolute after:top-[3px] after:start-[3px] after:size-5 after:rounded-full after:bg-white after:shadow-[0_1px_3px_rgb(0_0_0/0.3)] after:transition-[translate,scale] after:duration-250 after:ease-(--ot-ease-settle) checked:after:translate-x-[calc(18px*var(--ot-dir,1))] active:after:scale-x-110',
   ].join(' '),
   /** A native select with the chevron drawn by .ot-select, the same in every browser. */

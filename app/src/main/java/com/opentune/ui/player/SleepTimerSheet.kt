@@ -123,7 +123,7 @@ fun SleepTimerDialog(onDismiss: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            androidx.compose.material3.Switch(checked = playback.sleepWindDown, onCheckedChange = { v -> haptics.tick(); AppSettings.updatePlayback { it.copy(sleepWindDown = v) } })
+            com.opentune.ui.components.AppSwitch(checked = playback.sleepWindDown, onChange = { v -> haptics.tick(); AppSettings.updatePlayback { it.copy(sleepWindDown = v) } })
         }
         val rows = MINUTES.map { m -> m as Any } + EndOfSong
         Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
