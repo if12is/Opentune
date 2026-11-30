@@ -1,11 +1,11 @@
-# A signed test APK as a workflow artifact: installs over the released app,
+# A signed test APK as a workflow artifact: installs over the released app when the signing secrets are set,
 # but makes no GitHub release and leaves the website alone. Runs on pushes to
 # the working branches, or by hand from the Actions tab (Run workflow).
 name: Test APK (no release)
 on:
   workflow_dispatch:
   push:
-    branches: [feat/http-audio-addons, claude/wizardly-sagan-8ge2ek, fix/spotify-player-regressions, fix/crossfade-automix]
+    branches: [arabic-edition]
 permissions:
   contents: read
 concurrency:
@@ -25,13 +25,17 @@ jobs:
         with:
           packages: platform-tools platforms;android-37.0 build-tools;36.0.0 ndk;27.2.12479018 cmake;3.22.1
       - uses: gradle/actions/setup-gradle@v4
-      - name: Prepare signed test build
+      - name: Prepare test build
         env:
-          KEYSTORE_BASE64: ${{ secrets.OPENTUNE_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
         run: |
-          test -n "$KEYSTORE_BASE64" || { echo "Release signing key is required for an installable update."; exit 1; }
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/preview.keystore"
-          echo "OPENTUNE_KEYSTORE=$RUNNER_TEMP/preview.keystore" >> "$GITHUB_ENV"
+          # Without the signing secrets the test APK is debug-signed: it installs fresh, but not over a release.
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/preview.keystore"
+            echo "OPENTUNE_KEYSTORE=$RUNNER_TEMP/preview.keystore" >> "$GITHUB_ENV"
+          else
+            echo "::notice::No SIGNING_KEYSTORE_BASE64 secret: the test APK is signed with the debug key."
+          fi
           # The current version with "-preview", so it's clear in Settings › About which build this is.
           sed -i 's/versionName = "\([^"]*\)"/versionName = "\1-preview"/' app/build.gradle.kts
           grep -m1 versionName app/build.gradle.kts
@@ -40,13 +44,13 @@ jobs:
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
           LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
           DISCORD_APP_ID: ${{ vars.DISCORD_APP_ID || secrets.DISCORD_APP_ID }}
-          OPENTUNE_KEYSTORE_PASSWORD: ${{ secrets.OPENTUNE_KEYSTORE_PASSWORD }}
-          OPENTUNE_KEY_ALIAS: ${{ secrets.OPENTUNE_KEY_ALIAS }}
-          OPENTUNE_KEY_PASSWORD: ${{ secrets.OPENTUNE_KEY_PASSWORD }}
+          OPENTUNE_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          OPENTUNE_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          OPENTUNE_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: ./gradlew --no-daemon assembleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: OpenTune-preview-signed
+          name: OpenTune-Arabic-preview
           path: |
             app/build/outputs/apk/release/*.apk
             tv/build/outputs/apk/release/*.apk

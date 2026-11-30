@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { PauseIcon, PlayIcon } from '@/components/icons/Transport';
 import { motionAllowed } from './playerMorph';
+import { t } from '@/i18n';
 
 /** How deep the waves are, as a part of the radius, and how many, as the app's Morph button (PlayerButtons.kt). */
 const DEPTH = 0.075;
@@ -55,7 +56,7 @@ export function MorphPlayButton({ playing, buffering, disabled, onClick }: { pla
     <button
       className="ot-morph ot-press size-17 disabled:opacity-40"
       disabled={disabled}
-      aria-label={playing ? 'Pause' : 'Play'}
+      aria-label={playing ? t('Pause') : t('Play')}
       data-playing={(playing && !buffering) || undefined}
       data-buffering={buffering || undefined}
       onClick={onClick}

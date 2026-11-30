@@ -27,6 +27,7 @@ import { AccountSyncAsk } from './AccountSyncAsk';
 import { initConnect } from '@/connect/connect';
 import { ShortcutsHelp } from './ShortcutsHelp';
 import { Sidebar } from './Sidebar';
+import { t } from '@/i18n';
 
 const mobile = isMobileBrowser();
 
@@ -146,7 +147,7 @@ export function AppShell() {
     if (fullScreen) setPlayerUp(true);
   }, [fullScreen]);
   const { pathname } = useLocation();
-  // Once a month each, after some days of use, a GitHub star or Discord invitation;
+  // Once a month, after some days of use, a GitHub star invitation;
   // never over the install banners, and not straight after opening.
   const [invitation, setInvitation] = useState<Invitation | null>(null);
   useEffect(() => {
@@ -163,11 +164,11 @@ export function AppShell() {
   if (mobile) {
     banner = (
       <Banner
-        title="NepTune is better in the app."
-        detail="Phone browsers can’t run the NepTune extension. The Android app has everything."
+        title={t('OpenTune Arabic is better in the app.')}
+        detail={t('Phone browsers can’t run the extension. The Android app has everything.')}
         action={
           <a className={bannerButtonClass} href={config.androidAppUrl} target="_blank" rel="noreferrer">
-            Get the App
+            {t('Get the App')}
           </a>
         }
       />
@@ -175,11 +176,11 @@ export function AppShell() {
   } else if (extension.state === 'missing' && !bannerDismissed && !locked) {
     banner = (
       <Banner
-        title="Play YouTube Music with the NepTune extension."
-        detail="Playback, YouTube Music sign-in, Spotify and Discord need the extension. Addons and lyrics work without it."
+        title={t('Play YouTube Music with the OpenTune Arabic extension.')}
+        detail={t('Playback, YouTube Music sign-in, Spotify and Discord need the extension. Addons and lyrics work without it.')}
         action={
           <PrefetchLink className={bannerButtonClass} to="/extension">
-            Get the Extension
+            {t('Get the Extension')}
           </PrefetchLink>
         }
         onDismiss={dismissBanner}
@@ -188,23 +189,18 @@ export function AppShell() {
   }
 
   if (!banner && runtime.communityPrompts && invitation) {
-    const discord = invitation === 'discord';
     const close = () => setInvitation(null);
     banner = (
       <Banner
-        title={discord ? 'Come say hi on Discord.' : 'Made for music. Built together.'}
-        detail={
-          discord
-            ? 'Talk to other listeners, swap add-ons, report bugs and hear about new features first.'
-            : 'NepTune is free and open source. A star on GitHub helps more listeners find it.'
-        }
+        title={t('Made for music. Built together.')}
+        detail={t('OpenTune Arabic is free and open source. A star on GitHub helps more listeners find it.')}
         action={
           <span className="flex items-center gap-3">
             <button className="type-body-emphasized text-white opacity-85 hover:opacity-100" onClick={() => { answered(invitation, true); close(); }}>
-              Don’t show again
+              {t('Don’t show again')}
             </button>
-            <a className={bannerButtonClass} href={discord ? runtime.links.discord : runtime.links.github} target="_blank" rel="noreferrer" onClick={close}>
-              {discord ? 'Join the Discord' : 'Star on GitHub'}
+            <a className={bannerButtonClass} href={runtime.links.github} target="_blank" rel="noreferrer" onClick={close}>
+              {t('Star on GitHub')}
             </a>
           </span>
         }
@@ -215,7 +211,7 @@ export function AppShell() {
 
   return (
     <div className="grid h-full grid-rows-[minmax(0,1fr)_auto]" inert={locked}>
-      {/* The side panel slides in from beyond the right edge; never let it scroll the page. */}
+      {/* The side panel slides in from beyond the end edge; never let it scroll the page. */}
       <div className="relative min-h-0 overflow-hidden">
         <Appearance />
         <Sidebar />
@@ -223,7 +219,7 @@ export function AppShell() {
         {/* The page scrolls under the fixed sidebar and the floating player. */}
         <main
           id="scrollable-page"
-          className="absolute inset-0 overflow-x-hidden overflow-y-auto pl-(--web-navigation-width) [scrollbar-gutter:stable] data-tint:bg-(--page-tint) data-tint:transition-[background-color] data-tint:duration-300 data-tint:ease-in max-sm:pt-(--mobile-top-bar-height) max-sm:pl-0"
+          className="absolute inset-0 overflow-x-hidden overflow-y-auto ps-(--web-navigation-width) [scrollbar-gutter:stable] data-tint:bg-(--page-tint) data-tint:transition-[background-color] data-tint:duration-300 data-tint:ease-in max-sm:pt-(--mobile-top-bar-height) max-sm:ps-0"
         >
           {/* Clears the floating pill: its height, its offset, and some air. */}
           <div data-shift="page" className="min-h-full pb-[calc(var(--player-pill-height)+var(--player-bottom-offset)+40px)]">

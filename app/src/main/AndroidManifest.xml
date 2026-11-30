@@ -110,7 +110,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="justshivv.github.io" android:pathPrefix="/Opentune/pair/" />
+                <data android:scheme="https" android:host="if12is.github.io" android:pathPrefix="/Opentune/pair/" />
             </intent-filter>
             <!-- Invites to a Listen together room: opentune://together/<code>. -->
             <intent-filter>
@@ -125,7 +125,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="justshivv.github.io" android:pathPrefix="/Opentune/together/" />
+                <data android:scheme="https" android:host="if12is.github.io" android:pathPrefix="/Opentune/together/" />
             </intent-filter>
             <!-- "Play … on OpenTune" from the Assistant. -->
             <intent-filter>

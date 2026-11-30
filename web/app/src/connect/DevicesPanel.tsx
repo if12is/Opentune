@@ -5,7 +5,7 @@ import { DeviceIcon, doing } from './parts';
 import { transferTo, useConnect } from './connect';
 
 // Up Next's rows: 55px, [icon] 40px [name] 1fr [mark] 24px, radius 6px.
-const row = 'grid h-[55px] w-full grid-cols-[40px_minmax(0,1fr)_24px] items-center gap-x-3 rounded-row px-2.5 text-left hover:bg-quinary';
+const row = 'grid h-[55px] w-full grid-cols-[40px_minmax(0,1fr)_24px] items-center gap-x-3 rounded-row px-2.5 text-start hover:bg-quinary';
 const icon = 'grid size-10 place-items-center rounded-[8px] bg-quaternary text-secondary';
 
 /** The side panel's Devices: where the music plays, and a click moves it there (Connect). */

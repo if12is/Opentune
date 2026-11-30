@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { toast } from '@/components/Toast';
 import { setStopAfterCurrent, usePlayer } from './player';
+import { t, tp } from '@/i18n';
 
 /** Minutes offered, besides the end of the playing song. */
 export const SLEEP_CHOICES = [15, 30, 45, 60, 90] as const;
@@ -17,7 +18,7 @@ let timer = 0;
 
 function stopped() {
   useSleepTimer.setState({ endsAt: null, endOfSong: false });
-  toast('Sleep timer: paused');
+  toast(t('Sleep timer: paused'));
 }
 
 /** Pauses the music after a while, or once the playing song ends, like a bedside radio. */
@@ -43,7 +44,7 @@ export const useSleepTimer = create<SleepTimer>((set) => ({
 
 /** "23 min left", for the menu. */
 export function sleepLabel(endsAt: number | null, endOfSong: boolean, now = Date.now()): string | null {
-  if (endOfSong) return 'At the end of this song';
+  if (endOfSong) return t('At the end of this song');
   if (!endsAt) return null;
-  return `${Math.max(1, Math.ceil((endsAt - now) / 60_000))} min left`;
+  return tp('{n} min left', Math.max(1, Math.ceil((endsAt - now) / 60_000)));
 }

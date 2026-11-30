@@ -66,7 +66,7 @@ export function ShelfScroller({ kind, children }: { kind: ShelfKind; children: R
     <div className="group/shelf relative">
       <button
         ref={back}
-        className={`${arrow} left-3`}
+        className={`${arrow} start-3`}
         aria-label="Previous Page"
         disabled={edges.start}
         onClick={() => page(-1)}
@@ -78,7 +78,7 @@ export function ShelfScroller({ kind, children }: { kind: ShelfKind; children: R
       </ul>
       <button
         ref={forward}
-        className={`${arrow} right-3`}
+        className={`${arrow} end-3`}
         aria-label="Next Page"
         disabled={edges.end}
         onClick={() => page(1)}
@@ -103,7 +103,7 @@ function ShelfTitle({ title, to, action }: { title: string; to?: string | null; 
           title
         )}
       </h2>
-      {action && <div className="ml-auto flex items-center">{action}</div>}
+      {action && <div className="ms-auto flex items-center">{action}</div>}
     </div>
   );
 }

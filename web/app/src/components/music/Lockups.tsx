@@ -45,7 +45,7 @@ function Byline({ item }: { item: MusicItem }) {
 function PlayPlatter({ item }: { item: MusicItem }) {
   return (
     <button
-      className="ot-platter pointer-events-auto absolute right-2.5 bottom-2.5 grid size-10 place-items-center rounded-full bg-key-bg text-white shadow-[0_6px_18px_rgb(0_0_0/0.35)]"
+      className="ot-platter pointer-events-auto absolute end-2.5 bottom-2.5 grid size-10 place-items-center rounded-full bg-key-bg text-white shadow-[0_6px_18px_rgb(0_0_0/0.35)]"
       aria-label={`Play ${item.title}`}
       onClick={(e) => {
         e.preventDefault();
@@ -158,7 +158,7 @@ export function TrackLockup({ item, onPlay }: { item: MusicItem; onPlay?: () => 
   return (
     // 52px art column (40 + 12 gap), content, the ⋯ button; 55px tall.
     <div
-      className="ot-track-lockup group/track grid h-[55px] grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 py-[7.5px] pr-2 pl-0"
+      className="ot-track-lockup group/track grid h-[55px] grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 py-[7.5px] pe-2 ps-0"
       onContextMenu={context.onContextMenu}
     >
       <button className="group/art relative w-10 rounded-artwork-sm" aria-label={`Play ${item.title}`} onClick={play}>
@@ -172,7 +172,7 @@ export function TrackLockup({ item, onPlay }: { item: MusicItem; onPlay?: () => 
       </button>
       <div className="flex min-w-0 flex-col gap-px px-1">
         <div className="flex min-w-0 items-center type-body">
-          <button className="min-w-0 truncate text-left" onClick={play}>
+          <button className="min-w-0 truncate text-start" onClick={play}>
             {item.title}
           </button>
           {item.explicit && <ExplicitBadge />}

@@ -101,7 +101,7 @@
 }
 
 /* The mobile dock's selection slides between tabs instead of jumping. */
-.ot-dock-pill { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 5); translate: calc(var(--i) * 100%) 0; border-radius: 28px; background: var(--navSidebarSelectedState); transition: translate 0.34s var(--ot-ease-settle), opacity 0.2s; pointer-events: none; }
+.ot-dock-pill { position: absolute; top: 5px; bottom: 5px; inset-inline-start: 5px; width: calc((100% - 10px) / 5); translate: calc(var(--i) * 100% * var(--ot-dir, 1)) 0; border-radius: 28px; background: var(--navSidebarSelectedState); transition: translate 0.34s var(--ot-ease-settle), opacity 0.2s; pointer-events: none; }
 .ot-dock-pill[data-none] { opacity: 0; }
 
 /* Full player: a touch drag pulls the whole sheet down with the finger. */

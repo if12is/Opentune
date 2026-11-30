@@ -7,19 +7,29 @@ import { queryClient } from '@/lib/queryClient';
 import { installStaleBuildRecovery } from '@/lib/staleBuild';
 import { routes } from '@/routes';
 import { playOpening } from '@/shell/opening';
+import { installLanguage, useI18n } from '@/i18n';
 import { useAppearance } from '@/state/appearance';
 import '@/styles/global.css';
 
+installLanguage();
 installStaleBuildRecovery();
 installKeyboardFocus();
 const router = createHashRouter(routes);
 
 
+/** Text comes from plain t() calls, so a language change re-renders the whole tree in place (no reload). */
+function App() {
+  const lang = useI18n((s) => s.lang);
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider key={lang} router={router} />
+    </QueryClientProvider>
+  );
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
+    <App />
   </StrictMode>,
 );
 

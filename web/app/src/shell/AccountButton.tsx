@@ -2,6 +2,7 @@ import { ArrowUpRight, ChevronsUpDown, LogIn, RotateCw } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { Menu, MenuHeader, MenuItem, MenuSeparator } from '@/components/Menu';
 import { useRefreshYtAuth, useSelectChannel, useSetConnected, useYtAuth } from '@/extension/useYtAuth';
+import { t } from '@/i18n';
 
 const SIGN_IN_URL = 'https://accounts.google.com/ServiceLogin?service=youtube&continue=https://music.youtube.com/';
 
@@ -30,7 +31,7 @@ function Avatar({ src, name, size }: { src: string | null; name: string; size: n
  * retries, with the one thing to do about it. Never a toast.
  */
 function RetryAccount({ compact, why, refresh }: { compact: boolean; why: string | null; refresh: ReturnType<typeof useRefreshYtAuth> }) {
-  const label = refresh.isPending ? 'Loading your account…' : 'Couldn’t load your account. Retry';
+  const label = refresh.isPending ? t('Loading your account…') : t('Couldn’t load your account. Retry');
   return (
     <button
       className={compact ? quietRound : quietPill}
@@ -73,8 +74,8 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
             ? 'grid size-8 place-items-center self-center opacity-70'
             : 'flex w-full min-w-0 items-center gap-2 px-1 py-1.5 type-body-reduced text-secondary'
         }
-        title="Connecting to your Google account…"
-        aria-label={compact ? `Account: ${last.name}, connecting` : undefined}
+        title={t('Connecting to your Google account…')}
+        aria-label={compact ? t('Account: {name}, connecting', { name: last.name }) : undefined}
         aria-busy="true"
         data-account-state="connecting"
       >
@@ -88,13 +89,13 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
 
   if (!auth.browserSignedIn) {
     return (
-      <a className={compact ? roundPill : pill} href={SIGN_IN_URL} target="_blank" rel="noreferrer" aria-label={compact ? 'Sign In' : undefined} title={compact ? 'Sign In' : undefined}>
-        {compact ? <LogIn size={17} strokeWidth={2.2} /> : 'Sign In'}
+      <a className={compact ? roundPill : pill} href={SIGN_IN_URL} target="_blank" rel="noreferrer" aria-label={compact ? t('Sign In') : undefined} title={compact ? t('Sign In') : undefined}>
+        {compact ? <LogIn size={17} strokeWidth={2.2} className="rtl:-scale-x-100" /> : t('Sign In')}
       </a>
     );
   }
   if (!auth.connected) {
-    const label = 'Connect YouTube Music';
+    const label = t('Connect YouTube Music');
     return (
       <button className={compact ? roundPill : pill} onClick={() => connect.mutate(true)} disabled={connect.isPending} aria-label={compact ? label : undefined} title={compact ? label : undefined}>
         {compact ? <LogIn size={17} strokeWidth={2.2} /> : label}
@@ -119,7 +120,7 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
         }
         aria-haspopup="menu"
         aria-expanded={anchor !== null}
-        aria-label={compact ? `Account: ${active.name}` : undefined}
+        aria-label={compact ? t('Account: {name}', { name: active.name }) : undefined}
         title={compact ? active.name : undefined}
         onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}
       >
@@ -128,7 +129,7 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
         {!compact && multiple && <ChevronsUpDown size={14} strokeWidth={2} className="flex-none text-secondary" />}
       </button>
       {anchor && (
-        <Menu anchor={anchor} placement="above-start" onClose={close} label="Account">
+        <Menu anchor={anchor} placement="above-start" onClose={close} label={t('Account')}>
           {auth.accounts.map((account) => (
             <div key={account.authUser} role="group" aria-label={account.email ?? account.name}>
               <MenuHeader>{account.email ?? account.name}</MenuHeader>
@@ -137,7 +138,7 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
                   key={channel.id}
                   checked={channel.id === active.id}
                   icon={<Avatar src={channel.avatarUrl} name={channel.name} size={20} />}
-                  trailing={channel.brand ? 'Brand' : undefined}
+                  trailing={channel.brand ? t('Brand') : undefined}
                   onSelect={() => {
                     close();
                     if (channel.id !== active.id) select.mutate(channel.id);
@@ -154,9 +155,9 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
               close();
               window.open(SIGN_IN_URL.replace('ServiceLogin', 'AddSession'), '_blank', 'noreferrer');
             }}
-            trailing={<ArrowUpRight size={13} />}
+            trailing={<ArrowUpRight size={13} className="rtl:-scale-x-100" />}
           >
-            Add Account
+            {t('Add Account')}
           </MenuItem>
           <MenuItem
             destructive
@@ -165,7 +166,7 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
               connect.mutate(false);
             }}
           >
-            Disconnect from NepTune
+            {t('Disconnect from OpenTune Arabic')}
           </MenuItem>
         </Menu>
       )}

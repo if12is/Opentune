@@ -223,7 +223,7 @@ private fun TvSteps(
         Buttons({ SheetButton("Control the TV", onClick = onRemote, icon = Icons.Rounded.Tv, tone = SheetTone.Primary) })
     }
     DeviceCard("Android TV", "Sign the TV in with this phone's YouTube Music account. No typing with the remote.") {
-        Step(1, "Install OpenTune for TV", "A separate app made for the remote. Get OpenTune-TV from the latest release.") {
+        Step(1, "Install OpenTune for TV", "A separate app made for the remote. Get OpenTune-Arabic-TV from the latest release.") {
             Buttons(
                 { SheetButton("Get the app", onClick = { open(RELEASES) }, icon = Icons.Rounded.Download) },
                 { SheetButton("Share", onClick = { share(RELEASES) }, icon = Icons.Rounded.Share) },
@@ -354,5 +354,5 @@ private fun Note(icon: ImageVector, text: String) {
 }
 
 private val WEB_PLAYER get() = com.opentune.data.config.RemoteConfig.current.web
-private const val RELEASES = "https://github.com/justshivv/Opentune/releases/latest"
-private const val SOURCE = "https://github.com/justshivv/Opentune/tree/main/wear"
+private const val RELEASES = "https://github.com/if12is/Opentune/releases/latest"
+private const val SOURCE = "https://github.com/if12is/Opentune/tree/main/wear"

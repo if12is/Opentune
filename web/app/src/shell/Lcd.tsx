@@ -15,6 +15,7 @@ import { useUi } from '@/state/ui';
 import { useHasVideo } from '@/state/video';
 import { albumPageFor, artistPageFor } from './nowPlayingLinks';
 import { useScrubber } from './useScrubber';
+import { t } from '@/i18n';
 
 // The title and each artist: plain until hovered, then underlined on their own.
 export const pageLink = 'ot-link cursor-pointer text-start aria-busy:cursor-progress';
@@ -28,14 +29,15 @@ interface PageLinkProps {
   resolve: () => Promise<string>;
   className: string;
   children: ReactNode;
+  dir?: 'auto' | 'ltr' | 'rtl';
 }
 
-export function PageLink({ href, resolve, className, children }: PageLinkProps) {
+export function PageLink({ href, resolve, className, children, dir }: PageLinkProps) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   if (href) {
     return (
-      <PrefetchLink to={href} className={className}>
+      <PrefetchLink to={href} className={className} dir={dir}>
         {children}
       </PrefetchLink>
     );
@@ -43,6 +45,7 @@ export function PageLink({ href, resolve, className, children }: PageLinkProps) 
   return (
     <button
       className={className}
+      dir={dir}
       aria-busy={busy || undefined}
       onClick={() => {
         if (busy) return;
@@ -131,7 +134,7 @@ export function Lcd() {
       <button
         // A music video plays here in small, at 16:9.
         className={`group/art relative block h-[34px] overflow-hidden rounded-[6px] bg-joe p-0 transition-[filter,opacity] ${video ? 'w-[60px] bg-black' : 'w-[34px]'}`}
-        aria-label="Open full screen player"
+        aria-label={t('Open full screen player')}
         data-cover-origin
         onClick={() => openFullScreen(true)}
       >
@@ -163,6 +166,7 @@ export function Lcd() {
           // The song's name opens its album; an explicit song carries the E after it.
           <div className="flex min-w-0 items-center">
             <PageLink
+              dir="auto"
               className={`${titleClass} ${pageLink}`}
               href={albumHref(album?.id ?? null)}
               resolve={() => albumPageFor(videoId, album, [title, artist].filter(Boolean).join(' '))}
@@ -172,22 +176,22 @@ export function Lcd() {
             {track?.explicit && <ExplicitBadge size={11} />}
           </div>
         ) : (
-          <span className={titleClass}>{status === 'loading' ? 'Loading…' : ''}</span>
+          <span className={titleClass}>{status === 'loading' ? t('Loading…') : ''}</span>
         )}
         {status === 'error' ? (
           // What went wrong, and the two ways on: load it again, or move to the next song.
           <span className="flex min-w-0 items-center gap-2 type-callout-medium">
             <span className="min-w-0 truncate text-key" title={error ?? undefined}>{error}</span>
             <button className="ot-link flex-none text-primary" onClick={() => usePlayer.getState().togglePlay()}>
-              Try Again
+              {t('Try Again')}
             </button>
             <button className="ot-link flex-none text-primary" onClick={() => usePlayer.getState().next()}>
-              Skip
+              {t('Skip')}
             </button>
           </span>
         ) : (
-          <span className="truncate type-callout-medium text-secondary">
-            {artist ? <Credits videoId={videoId} line={artist} artists={track?.artists ?? []} /> : status === 'loading' ? 'Loading…' : ''}
+          <span className="truncate type-callout-medium text-secondary" dir="auto">
+            {artist ? <Credits videoId={videoId} line={artist} artists={track?.artists ?? []} /> : status === 'loading' ? t('Loading…') : ''}
           </span>
         )}
       </div>
@@ -212,11 +216,12 @@ function Progress() {
     <div
       className="group/scrub absolute inset-x-0 bottom-0 h-3.5 cursor-pointer touch-none"
       data-scrubber
+      dir="ltr"
       data-dragging={dragging || undefined}
       {...handlers}
     >
-      <span ref={elapsed} className={`${time} left-0`} />
-      <span ref={remaining} className={`${time} right-0`} />
+      <span ref={elapsed} className={`${time} start-0`} />
+      <span ref={remaining} className={`${time} end-0`} />
       <div
         className="absolute inset-x-0 bottom-[5px] h-1 scale-y-50 overflow-hidden rounded-[2px] bg-quaternary transition-[scale] duration-150 ease-(--ot-ease-emph) group-hover/scrub:scale-y-100 group-data-dragging/scrub:scale-y-100"
         aria-hidden="true"

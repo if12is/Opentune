@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import { setAccountSync, useConnect } from '@/connect/connect';
 import { useSignedIn } from '@/data/music/queries';
+import { t } from '@/i18n';
 
 const primary = 'flex-1 rounded-pill bg-key-bg px-5 py-2 type-body-emphasized text-white';
 const secondary = 'flex-1 rounded-pill bg-quaternary px-4 py-2 type-body-emphasized text-primary';
@@ -21,13 +22,13 @@ export function AccountSyncAsk() {
         aria-modal="true"
         aria-labelledby="account-sync-title"
       >
-        <h2 id="account-sync-title" className="type-title-2-emphasized">Find your devices through YouTube?</h2>
+        <h2 id="account-sync-title" className="type-title-2-emphasized">{t('Find your devices through YouTube?')}</h2>
         <p className="mt-1.5 type-body text-secondary text-pretty">
-          NepTune keeps a private playlist in your YouTube account that holds a key, so your devices find each other.
+          {t('OpenTune Arabic keeps a private playlist in your YouTube account that holds a key, so your devices find each other.')}
         </p>
         <div className="mt-5 flex gap-2">
-          <button type="button" className={secondary} onClick={() => setAccountSync(false)}>Not now</button>
-          <button type="button" className={primary} onClick={() => setAccountSync(true)}>Turn on</button>
+          <button type="button" className={secondary} onClick={() => setAccountSync(false)}>{t('Not now')}</button>
+          <button type="button" className={primary} onClick={() => setAccountSync(true)}>{t('Turn on')}</button>
         </div>
       </div>
     </div>,

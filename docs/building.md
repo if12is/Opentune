@@ -1,4 +1,4 @@
-# Building OpenTune
+# Building OpenTune Arabic
 
 Back to the [README](../README.md).
 
@@ -25,11 +25,11 @@ You need JDK 17 or newer (CI uses 21) and an Android SDK with platform 37
 ## CI and releases
 
 GitHub Actions builds, tests and lints every push (`.github/workflows/ci.yml`)
-and keeps the release APKs as an artifact. Pushing a tag such as `v0.2.0`
+and keeps the release APKs as an artifact. Pushing a tag such as `v1.0.0`
 builds signed APKs and publishes them as a GitHub release
 (`.github/workflows/release.yml`). Release signing uses the repository
-secrets `OPENTUNE_KEYSTORE_BASE64`, `OPENTUNE_KEYSTORE_PASSWORD`,
-`OPENTUNE_KEY_ALIAS` and `OPENTUNE_KEY_PASSWORD` when they're set, and the
+secrets `SIGNING_KEYSTORE_BASE64`, `SIGNING_KEYSTORE_PASSWORD`,
+`SIGNING_KEY_ALIAS` and `SIGNING_KEY_PASSWORD` (see [SIGNING.md](SIGNING.md)) when they're set, and the
 debug key otherwise. Set the secrets before the first release: the in-app
 updater can only install a release signed with the same key as the copy
 already on the phone, and a CI runner's debug key changes from run to run.

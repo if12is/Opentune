@@ -493,8 +493,7 @@ YouTube's audio is lossy, so there's no lossless or Dolby Atmos stream
 option from YouTube. Lossless can come from your own music server or the
 optional community sources described above. The optional JioSaavn route
 remains lossy. Source availability varies, and a FLAC header does not prove
-that the upstream master was never transcoded. See the
-[source review](audio-source-review.md) for current limitations.
+that the upstream master was never transcoded.
 
 OpenTune does not decrypt Deezer streams. Animated covers use the token
 Apple Music's web player ships in its own page, and Spotify Canvas uses the

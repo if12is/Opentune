@@ -1,10 +1,9 @@
 /**
- * The two monthly invitations, as on Android: a GitHub star after five days of
- * use, and the Discord after ten. Each comes at most once every 30 days and
- * never within two weeks of the other, so they take turns. Kept in this
+ * The monthly invitation: a GitHub star after five days of
+ * use, at most once every 30 days. Kept in this
  * browser only; when storage is blocked, nothing is shown.
  */
-export type Invitation = 'star' | 'discord';
+export type Invitation = 'star';
 
 // The links themselves come from the dashboard's configuration (runtime.links), so a change there is followed.
 
@@ -12,7 +11,7 @@ const KEY = 'opentune:invitations';
 const DAY = 86_400_000;
 const GAP = 30 * DAY;
 const APART = 14 * DAY;
-const DAYS_BEFORE: Record<Invitation, number> = { star: 5, discord: 10 };
+const DAYS_BEFORE: Record<Invitation, number> = { star: 5 };
 
 interface State {
   lastDay: number;
@@ -53,7 +52,7 @@ export function shouldAsk(state: Pick<State, 'days' | 'asked' | 'never'>, invita
 export function due(now = Date.now()): Invitation | null {
   const state = read();
   if (!state) return null;
-  return (['star', 'discord'] as const).find((invitation) => shouldAsk(state, invitation, now)) ?? null;
+  return (['star'] as const).find((invitation) => shouldAsk(state, invitation, now)) ?? null;
 }
 
 /** Shown (or turned down for good): not asked again for a month, or ever. */

@@ -1,0 +1,34 @@
+# Submission draft generated from the selected source commit; run F-Droid lint/build before submitting.
+Categories:
+  - Multimedia
+License: GPL-3.0-only
+WebSite: https://if12is.github.io/Opentune/
+SourceCode: https://github.com/if12is/Opentune
+IssueTracker: https://github.com/if12is/Opentune/issues
+Changelog: https://github.com/if12is/Opentune/releases
+AutoName: OpenTune Arabic
+Summary: Ad-free music with synced lyrics, full Arabic and RTL support
+Description: |-
+  Free, open-source music player for Android with synced lyrics, downloads,
+  playlists, radio, podcasts and listening rooms, fully translated into Arabic
+  with right-to-left layouts. No account is required for basic listening.
+  Uses third-party music services, including YouTube Music and JioSaavn.
+AntiFeatures:
+  NonFreeNet:
+    en-US: Streams and some optional features depend on third-party services.
+RepoType: git
+Repo: https://github.com/if12is/Opentune.git
+Builds:
+  - versionName: '@VERSION@'
+    versionCode: @VERSION_CODE@
+    commit: '@COMMIT@'
+    subdir: app
+    gradle:
+      - 'yes'
+    gradleprops:
+      - unsignedRelease=true
+      - universalOnly=true
+AutoUpdateMode: None
+UpdateCheckMode: None
+CurrentVersion: '@VERSION@'
+CurrentVersionCode: @VERSION_CODE@

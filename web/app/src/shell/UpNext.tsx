@@ -8,6 +8,7 @@ import { toast } from '@/components/Toast';
 import { autoplaySectionStart, upcomingUserQueueIndices, type QueueEntry } from '@/playback/queue/timeline';
 import { CROSSFADE_CHOICES, usePlayer } from '@/state/player';
 import { SLEEP_CHOICES, sleepLabel, useSleepTimer } from '@/state/sleepTimer';
+import { t, tp } from '@/i18n';
 
 // The panel's square buttons: AutoPlay (the key colour when on) and the options menu.
 const square = 'grid size-7 place-items-center rounded-[6px] text-secondary transition-colors duration-150 hover:bg-quinary aria-pressed:text-key';
@@ -55,23 +56,23 @@ function Row({
         <Artwork src={track.thumbnail} displayWidth={40} radius="var(--radius-artwork-small)" />
         {/* The ✕ over the artwork's top-left, on hover. */}
         <button
-          className="absolute -top-1.5 -left-1.5 hidden size-[22px] place-items-center rounded-full bg-thick-material text-primary shadow-[0_1px_3px_#0004] [backdrop-filter:blur(10px)] group-hover/row:grid"
-          aria-label={`Remove ${track.title}`}
+          className="absolute -top-1.5 -start-1.5 hidden size-[22px] place-items-center rounded-full bg-thick-material text-primary shadow-[0_1px_3px_#0004] [backdrop-filter:blur(10px)] group-hover/row:grid"
+          aria-label={t('Remove {title}', { title: track.title })}
           onClick={() => removeAt(at)}
         >
           <X size={12} strokeWidth={3} />
         </button>
       </div>
-      <button className="flex min-w-0 flex-col text-start" onClick={() => jumpTo(at)} aria-label={`Play ${track.title}`}>
-        <span className="truncate type-body text-primary">{track.title}</span>
-        <span className="truncate type-body text-secondary">{track.artists.map((a) => a.name).join(', ')}</span>
+      <button className="flex min-w-0 flex-col text-start" onClick={() => jumpTo(at)} aria-label={t('Play {title}', { title: track.title })}>
+        <span className="truncate type-body text-primary" dir="auto">{track.title}</span>
+        <span className="truncate type-body text-secondary" dir="auto">{track.artists.map((a) => a.name).join(t(', '))}</span>
       </button>
       <div className="relative grid items-center justify-items-end">
         <span className="type-body tabular-nums text-secondary group-hover/row:invisible group-has-[[data-open]]/row:invisible [@media(hover:none)]:invisible">{formatDuration(track.durationSec)}</span>
         <button
           // Always there on a touch screen, where there's no hover and no dragging.
-          className="absolute inset-y-0 right-0 my-auto hidden size-7 place-items-center rounded-full text-key group-hover/row:grid data-open:grid [@media(hover:none)]:grid"
-          aria-label={`More options for ${track.title}`}
+          className="absolute inset-y-0 end-0 my-auto hidden size-7 place-items-center rounded-full text-key group-hover/row:grid data-open:grid [@media(hover:none)]:grid"
+          aria-label={t('More options for {title}', { title: track.title })}
           aria-haspopup="menu"
           data-open={anchor !== null || undefined}
           onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}
@@ -81,7 +82,7 @@ function Row({
       </div>
       {anchor && (
         <Menu anchor={anchor} onClose={close} label={track.title}>
-          <MenuItem onSelect={() => (close(), jumpTo(at))}>Play Now</MenuItem>
+          <MenuItem onSelect={() => (close(), jumpTo(at))}>{t('Play Now')}</MenuItem>
           {!first && (
             <MenuItem
               icon={<ListStart size={15} />}
@@ -89,26 +90,26 @@ function Row({
                 close();
                 removeAt(at);
                 playNext([track], entry.source);
-                toast(`Playing next: ${track.title}`);
+                toast(t('Playing next: {title}', { title: track.title }));
               }}
             >
-              Play Next
+              {t('Play Next')}
             </MenuItem>
           )}
           {(!first || !last) && <MenuSeparator />}
           {!first && (
             <MenuItem icon={<ArrowUp size={15} />} onSelect={() => (close(), move(at, at - 1))}>
-              Move Up
+              {t('Move Up')}
             </MenuItem>
           )}
           {!last && (
             <MenuItem icon={<ArrowDown size={15} />} onSelect={() => (close(), move(at, at + 1))}>
-              Move Down
+              {t('Move Down')}
             </MenuItem>
           )}
           <MenuSeparator />
           <MenuItem destructive onSelect={() => (close(), removeAt(at))}>
-            Remove from Up Next
+            {t('Remove from Up Next')}
           </MenuItem>
         </Menu>
       )}
@@ -132,7 +133,7 @@ function Section({ items, firstAt, lastAt }: { items: { entry: QueueEntry; at: n
           last={at === lastAt}
           dragging={reorder.isDragging(i)}
           style={reorder.rowStyle(i)}
-          handle={reorder.handleProps(i, `Reorder ${entry.track.title}. Use the arrow keys to move it.`)}
+          handle={reorder.handleProps(i, t('Reorder {title}. Use the arrow keys to move it.', { title: entry.track.title }))}
         />
       ))}
     </ol>
@@ -168,12 +169,12 @@ export function UpNext() {
   return (
     <>
       <div className="flex items-center gap-1.5 px-5 pt-[23px] pb-3">
-        <h3 className="flex-1 type-title-2-emphasized">Up Next</h3>
+        <h3 className="flex-1 type-title-2-emphasized">{t('Up Next')}</h3>
         {upcoming.length > 1 && (
           <button
             className={square}
-            aria-label="Shuffle"
-            title={shuffle ? 'Shuffle is on: Up Next is in shuffled order' : 'Shuffle Up Next'}
+            aria-label={t('Shuffle')}
+            title={shuffle ? t('Shuffle is on: Up Next is in shuffled order') : t('Shuffle Up Next')}
             aria-pressed={shuffle}
             onClick={toggleShuffle}
           >
@@ -181,14 +182,14 @@ export function UpNext() {
           </button>
         )}
         {canClear && (
-          <button className="mr-1 type-title-3 text-key" onClick={clearUpNext}>
-            Clear
+          <button className="me-1 type-title-3 text-key" onClick={clearUpNext}>
+            {t('Clear')}
           </button>
         )}
         <button
           className={square}
-          aria-label="AutoPlay"
-          title="AutoPlay: keep playing similar music when the queue ends"
+          aria-label={t('AutoPlay')}
+          title={t('AutoPlay: keep playing similar music when the queue ends')}
           aria-pressed={autoplay}
           onClick={() => setAutoplay(!autoplay)}
         >
@@ -196,47 +197,47 @@ export function UpNext() {
         </button>
         <button
           className={square}
-          aria-label={sleeping ? `Playback options, sleep timer ${sleeping}` : 'Playback options'}
+          aria-label={sleeping ? t('Playback options, sleep timer {time}', { time: sleeping }) : t('Playback options')}
           aria-haspopup="menu"
           aria-pressed={!!sleeping}
-          title={sleeping ? `Sleep timer: ${sleeping}` : undefined}
+          title={sleeping ? t('Sleep timer: {time}', { time: sleeping }) : undefined}
           onClick={(e) => setAnchor(e.currentTarget)}
         >
           {sleeping ? <Moon size={15} /> : <MoreHorizontal size={16} />}
         </button>
         {anchor && (
-          <Menu anchor={anchor} onClose={close} label="Playback options">
-            <MenuHeader>Crossfade</MenuHeader>
+          <Menu anchor={anchor} onClose={close} label={t('Playback options')}>
+            <MenuHeader>{t('Crossfade')}</MenuHeader>
             {CROSSFADE_CHOICES.map((seconds) => (
               <MenuItem key={seconds} checked={crossfadeSec === seconds} onSelect={() => (close(), setCrossfade(seconds))}>
-                {seconds === 0 ? 'Off' : `${seconds} seconds`}
+                {seconds === 0 ? t('Off') : tp('{n} seconds', seconds)}
               </MenuItem>
             ))}
             <MenuSeparator />
-            <MenuHeader>{sleeping ? `Sleep Timer · ${sleeping}` : 'Sleep Timer'}</MenuHeader>
+            <MenuHeader>{sleeping ? t('Sleep Timer · {time}', { time: sleeping }) : t('Sleep Timer')}</MenuHeader>
             <MenuItem checked={!sleeping} onSelect={() => (close(), sleep.set(null))}>
-              Off
+              {t('Off')}
             </MenuItem>
             {SLEEP_CHOICES.map((minutes) => (
-              <MenuItem key={minutes} onSelect={() => (close(), sleep.set(minutes), toast(`Pausing in ${minutes} minutes`))}>
-                {minutes} minutes
+              <MenuItem key={minutes} onSelect={() => (close(), sleep.set(minutes), toast(tp('Pausing in {n} minutes', minutes)))}>
+                {tp('{n} minutes', minutes)}
               </MenuItem>
             ))}
-            <MenuItem checked={sleep.endOfSong} onSelect={() => (close(), sleep.set('end'), toast('Pausing after this song'))}>
-              End of This Song
+            <MenuItem checked={sleep.endOfSong} onSelect={() => (close(), sleep.set('end'), toast(t('Pausing after this song')))}>
+              {t('End of This Song')}
             </MenuItem>
           </Menu>
         )}
       </div>
-      {playingFrom && <p className="truncate px-5 pb-2 type-callout text-secondary">Playing from {playingFrom}</p>}
+      {playingFrom && <p className="truncate px-5 pb-2 type-callout text-secondary">{t('Playing from {title}', { title: playingFrom })}</p>}
 
       {upcoming.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 pb-20 text-center type-callout text-secondary">
-          <p className="type-callout-emphasized">Nothing in Up Next</p>
+          <p className="type-callout-emphasized">{t('Nothing in Up Next')}</p>
           <p>
             {autoplay && repeat === 'off' && index >= 0
-              ? 'AutoPlay is finding similar music.'
-              : 'Songs you play next appear here.'}
+              ? t('AutoPlay is finding similar music.')
+              : t('Songs you play next appear here.')}
           </p>
         </div>
       ) : (
@@ -245,9 +246,9 @@ export function UpNext() {
           {afterAutoplay.length > 0 && (
             <>
               <h4 className="mx-2.5 mt-[18px] mb-0.5 flex items-center gap-1.5 type-callout-emphasized">
-                <InfinityIcon size={14} strokeWidth={2.4} /> AutoPlay
+                <InfinityIcon size={14} strokeWidth={2.4} /> {t('AutoPlay')}
               </h4>
-              <p className="mx-2.5 mb-2 type-callout text-secondary">Similar music, from YouTube Music’s radio.</p>
+              <p className="mx-2.5 mb-2 type-callout text-secondary">{t('Similar music, from YouTube Music’s radio.')}</p>
               {rows(afterAutoplay)}
             </>
           )}

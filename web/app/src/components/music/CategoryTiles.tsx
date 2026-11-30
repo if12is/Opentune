@@ -44,7 +44,7 @@ function CategoryTile({ category }: { category: Category }) {
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
-          className="ot-tile-cover pointer-events-none absolute top-[12%] right-[-6%] aspect-square h-[78%] rotate-[18deg] rounded-[8px] object-cover shadow-[0_6px_18px_#00000066]"
+          className="ot-tile-cover pointer-events-none absolute top-[12%] end-[-6%] aspect-square h-[78%] rotate-[18deg] rounded-[8px] object-cover shadow-[0_6px_18px_#00000066]"
         />
       )}
       <span className="relative type-title-2-emphasized [text-shadow:0_1px_8px_#0000004d]">{category.title}</span>

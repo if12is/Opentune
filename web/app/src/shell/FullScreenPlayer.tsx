@@ -328,13 +328,13 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
         </div>
       )}
 
-      <button ref={close} data-morph-fade className={`${corner} top-4 left-5`} aria-label="Close" onClick={() => setFullScreen(false)}>
+      <button ref={close} data-morph-fade className={`${corner} top-4 start-5`} aria-label="Close" onClick={() => setFullScreen(false)}>
         <X size={20} />
       </button>
       {document.fullscreenEnabled && (
         <button
           data-morph-fade
-          className={`${corner} top-4 right-5`}
+          className={`${corner} top-4 end-5`}
           aria-label={browserFullScreen ? 'Exit full screen' : 'Enter full screen'}
           onClick={toggleBrowserFullScreen}
         >
@@ -467,7 +467,7 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
       {hasLyrics && (
         <button
           data-morph-fade
-          className={`${corner} ot-toggle bottom-5 left-5 aria-pressed:text-primary`}
+          className={`${corner} ot-toggle bottom-5 start-5 aria-pressed:text-primary`}
           aria-label="Lyrics"
           aria-pressed={showLyrics}
           onClick={() => togglePanel('lyrics')}
@@ -477,7 +477,7 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
       )}
       <button
         data-morph-fade
-        className={`${corner} ot-toggle right-5 bottom-5 aria-pressed:text-primary`}
+        className={`${corner} ot-toggle end-5 bottom-5 aria-pressed:text-primary`}
         aria-label="Up Next"
         aria-pressed={showQueue}
         onClick={() => togglePanel('queue')}
@@ -486,7 +486,7 @@ export function FullScreenPlayer({ closing = false, onClosed }: { closing?: bool
       </button>
       <button
         data-morph-fade
-        className={`${corner} ot-toggle right-15 bottom-5 aria-pressed:text-primary ${remote ? 'text-key' : ''}`}
+        className={`${corner} ot-toggle end-15 bottom-5 aria-pressed:text-primary ${remote ? 'text-key' : ''}`}
         aria-label="Devices"
         aria-pressed={showDevices}
         onClick={() => togglePanel('devices')}

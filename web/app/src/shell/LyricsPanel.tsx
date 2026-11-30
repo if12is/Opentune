@@ -17,6 +17,7 @@ import { positionAt } from '@/connect/session';
 import { useShownNowPlaying } from '@/connect/shown';
 import { getAudio, usePlayer } from '@/state/player';
 import { LyricsSettings } from './LyricsSettings';
+import { t, tp } from '@/i18n';
 
 type AmLyricsElement = HTMLElement & {
   currentTime: number;
@@ -328,7 +329,7 @@ function ProviderPicker({ current, full }: { current: LyricsSourceId | null; ful
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [settings, setSettings] = useState(false);
   const close = useCallback(() => setAnchor(null), []);
-  const label = current ? sourceById(current)?.label : 'Lyrics';
+  const label = current ? sourceById(current)?.label : t('Lyrics');
 
   return (
     // In full screen the picker sits quietly above the lines, shown on hover.
@@ -349,18 +350,18 @@ function ProviderPicker({ current, full }: { current: LyricsSourceId | null; ful
       </button>
       <button
         className="grid size-7 place-items-center rounded-[8px] text-secondary hover:bg-quinary"
-        aria-label="Lyric settings"
+        aria-label={t('Lyric settings')}
         onClick={() => setSettings(true)}
       >
         <Settings2 size={16} />
       </button>
       {anchor && (
-        <Menu anchor={anchor} placement="below-end" onClose={close} label="Lyrics provider">
+        <Menu anchor={anchor} placement="below-end" onClose={close} label={t('Lyrics provider')}>
           <MenuItem checked={!picked} onSelect={() => (close(), pick(videoId, null))}>
-            Best available
+            {t('Best available')}
           </MenuItem>
           <MenuSeparator />
-          <MenuHeader>Providers</MenuHeader>
+          <MenuHeader>{t('Providers')}</MenuHeader>
           {enabledSources().map((id) => {
             const state = states[id];
             return (
@@ -383,7 +384,7 @@ function ProviderPicker({ current, full }: { current: LyricsSourceId | null; ful
             );
           })}
           <MenuSeparator />
-          <MenuItem onSelect={() => (close(), setSettings(true))}>Lyric Settings…</MenuItem>
+          <MenuItem onSelect={() => (close(), setSettings(true))}>{t('Lyric Settings…')}</MenuItem>
         </Menu>
       )}
       {settings && <LyricsSettings onClose={() => setSettings(false)} />}
@@ -396,15 +397,16 @@ function PermissionNotice({ origins }: { origins: string[] }) {
   return (
     <div className="mx-4 my-1.5 flex items-center gap-2.5 rounded-[10px] bg-quinary px-2.5 py-2 type-callout text-secondary">
       <span>
-        {names.slice(0, 2).join(', ')}
-        {names.length > 2 ? ` and ${names.length - 2} more` : ''} need the extension’s permission.
+        {names.length > 2
+          ? tp('{hosts} and {n} more need the extension’s permission.', names.length - 2, { hosts: names.slice(0, 2).join(', ') })
+          : t('{hosts} need the extension’s permission.', { hosts: names.join(', ') })}
       </span>
       <button
         className="flex-none type-callout-emphasized text-key"
         // The notice stays until the extension confirms the grant (checked when this tab comes back).
         onClick={() => void getBridge()?.call('lyrics.requestPermissions', { origins })}
       >
-        Allow
+        {t('Allow')}
       </button>
     </div>
   );
@@ -434,7 +436,7 @@ function CanvasBackdrop({ url }: { url: string }) {
     <video
       ref={video}
       key={url}
-      className="absolute top-[-5%] left-[-5%] -z-1 size-[27.5%] origin-[0_0] scale-400 object-cover opacity-0 blur-[3px] transition-opacity duration-600 [mask-image:linear-gradient(to_bottom,rgb(0_0_0/1),rgb(0_0_0/0.85))] data-ready:opacity-85"
+      className="absolute top-[-5%] start-[-5%] -z-1 size-[27.5%] origin-[0_0] scale-400 object-cover opacity-0 blur-[3px] transition-opacity duration-600 [mask-image:linear-gradient(to_bottom,rgb(0_0_0/1),rgb(0_0_0/0.85))] data-ready:opacity-85"
       data-ready={ready || undefined}
       src={url}
       muted
@@ -480,8 +482,8 @@ export function LyricsPanel({ variant = 'panel' }: { variant?: 'panel' | 'full' 
       {ungranted.length > 0 && !result && !lyrics.isFetching && <PermissionNotice origins={ungranted} />}
       {!hasTrack ? (
         <div className={empty}>
-          <p className={emptyTitle}>No lyrics available</p>
-          <p>Play a song to see its lyrics here.</p>
+          <p className={emptyTitle}>{t('No lyrics available')}</p>
+          <p>{t('Play a song to see its lyrics here.')}</p>
         </div>
       ) : (lyrics.isPending && lyrics.fetchStatus !== 'idle') || (result && !fontReady) ? (
         <div className={empty}>
@@ -491,8 +493,8 @@ export function LyricsPanel({ variant = 'panel' }: { variant?: 'panel' | 'full' 
         <LyricsView ttml={result.ttml} full={full} />
       ) : (
         <div className={empty}>
-          <p className={emptyTitle}>No lyrics available</p>
-          <p>None of the lyric providers has this song. Try another in the list above.</p>
+          <p className={emptyTitle}>{t('No lyrics available')}</p>
+          <p>{t('None of the lyric providers has this song. Try another in the list above.')}</p>
         </div>
       )}
     </div>

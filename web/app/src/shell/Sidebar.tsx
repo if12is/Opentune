@@ -26,6 +26,7 @@ import { useExtensionUpdate } from '@/extension/useExtensionUpdate';
 import { useSpotifySignedIn } from '@/extension/useSpotifyAuth';
 import { useUi } from '@/state/ui';
 import { AccountButton } from './AccountButton';
+import { t } from '@/i18n';
 
 interface NavItem {
   to: string;
@@ -72,9 +73,9 @@ function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate: () => vo
     <ul className={list}>
       {items.map(({ to, label, Icon }) => (
         <li key={to}>
-          <PrefetchNavLink to={to} className={item} onClick={onNavigate} title={tip(label)}>
+          <PrefetchNavLink to={to} className={item} onClick={onNavigate} title={tip(t(label))}>
             <Icon size={24} className={icon} />
-            <span className={navLabel}>{label}</span>
+            <span className={navLabel}>{t(label)}</span>
           </PrefetchNavLink>
         </li>
       ))}
@@ -92,7 +93,7 @@ function SidebarPlaylist({ playlist, onNavigate }: { playlist: Parameters<typeof
         <span className={icon}>
           <ListMusic size={17} strokeWidth={1.8} />
         </span>
-        <span className={navLabel}>{playlist.title}</span>
+        <span className={navLabel} dir="auto">{playlist.title}</span>
       </PrefetchNavLink>
       {context.menu}
     </li>
@@ -104,14 +105,14 @@ function LibraryNav({ onNavigate }: { onNavigate: () => void }) {
   const playlists = useLibraryPlaylists();
   return (
     <>
-      <h2 className={sectionHeader}>Library</h2>
+      <h2 className={sectionHeader}>{t('Library')}</h2>
       <NavList items={LIBRARY} onNavigate={onNavigate} />
-      <h2 className={sectionHeader}>Playlists</h2>
+      <h2 className={sectionHeader}>{t('Playlists')}</h2>
       <ul className={list}>
         <li>
-          <PrefetchNavLink to="/library/playlists" className={item} onClick={onNavigate} title={tip(LIBRARY_SECTIONS.playlists.title)}>
+          <PrefetchNavLink to="/library/playlists" className={item} onClick={onNavigate} title={tip(t(LIBRARY_SECTIONS.playlists.title))}>
             <AllPlaylistsIcon size={24} className={icon} />
-            <span className={navLabel}>{LIBRARY_SECTIONS.playlists.title}</span>
+            <span className={navLabel}>{t(LIBRARY_SECTIONS.playlists.title)}</span>
           </PrefetchNavLink>
         </li>
         {playlists.data?.map((playlist) => (
@@ -130,12 +131,12 @@ function SpotifyNav({ onNavigate }: { onNavigate: () => void }) {
       <h2 className={sectionHeader}>Spotify</h2>
       <ul className={list}>
         <li>
-          <PrefetchNavLink to="/spotify" end className={item} onClick={onNavigate} title={tip('All Spotify Playlists')}>
+          <PrefetchNavLink to="/spotify" end className={item} onClick={onNavigate} title={tip(t('All Spotify Playlists'))}>
             {/* Spotify's own mark, so it reads apart from All Playlists above it, folded or not. */}
             <span className={icon}>
               <SiSpotify size={20} />
             </span>
-            <span className={navLabel}>All Spotify Playlists</span>
+            <span className={navLabel}>{t('All Spotify Playlists')}</span>
           </PrefetchNavLink>
         </li>
         {playlists.data?.map((playlist) => (
@@ -144,7 +145,7 @@ function SpotifyNav({ onNavigate }: { onNavigate: () => void }) {
               <span className={icon}>
                 <ListMusic size={17} strokeWidth={1.8} />
               </span>
-              <span className={navLabel}>{playlist.name}</span>
+              <span className={navLabel} dir="auto">{playlist.name}</span>
             </PrefetchNavLink>
           </li>
         ))}
@@ -153,7 +154,7 @@ function SpotifyNav({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-/** The left glass sidebar (report §1). */
+/** The glass sidebar, at the start edge (report §1). */
 export function Sidebar() {
   const drawerOpen = useUi((s) => s.drawerOpen);
   const setDrawerOpen = useUi((s) => s.setDrawerOpen);
@@ -173,7 +174,8 @@ export function Sidebar() {
     const before = width();
     if (folded) root.dataset.sidebar = 'collapsed';
     else delete root.dataset.sidebar;
-    const shift = before - width();
+    // In a right-to-left page the sidebar and the page's start edge are on the right, so the slide runs the other way.
+    const shift = (before - width()) * (document.documentElement.dir === 'rtl' ? -1 : 1);
     const animate = !first.current && shift !== 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     first.current = false;
     if (!animate) return;
@@ -190,44 +192,44 @@ export function Sidebar() {
     <>
       {/* Below 484px the sidebar is a drawer opened from the top bar's menu button. */}
       <nav
-        className="ot-side absolute inset-y-0 left-0 z-(--z-web-chrome) flex w-(--web-navigation-width) flex-col glass-material max-sm:w-[min(300px,82vw)] max-sm:-translate-x-full max-sm:shadow-glass max-sm:transition-transform max-sm:duration-(--duration-panel) max-sm:ease-panel max-sm:data-[open=true]:translate-none"
+        className="ot-side absolute inset-y-0 start-0 z-(--z-web-chrome) flex w-(--web-navigation-width) flex-col glass-material max-sm:w-[min(300px,82vw)] max-sm:translate-x-[calc(-100%*var(--ot-dir,1))] max-sm:shadow-glass max-sm:transition-transform max-sm:duration-(--duration-panel) max-sm:ease-panel max-sm:data-[open=true]:translate-none"
         data-open={drawerOpen}
         data-folded={folded}
-        aria-label="Main"
+        aria-label={t('Main')}
       >
-        <div className="ot-side-top mt-2 flex h-18 items-center justify-between pr-3 pl-7">
-          <PrefetchLink to="/home" className="ot-side-wordmark inline-flex items-center gap-2 rounded-[6px]" aria-label="NepTune, Home" onClick={close}>
+        <div className="ot-side-top mt-2 flex h-18 items-center justify-between pe-3 ps-7">
+          <PrefetchLink to="/home" className="ot-side-wordmark inline-flex items-center gap-2 rounded-[6px]" aria-label={t('OpenTune Arabic, Home')} onClick={close}>
             {/* The wave alone, no tile: white on dark, it follows the label colour so it stays visible in light.
                 Folded, it stays as the rail's mark, and turns into the unfold button under the pointer. */}
             <LogoMark size={26} bare className="ot-side-mark flex-none text-primary" />
-            <span className="ot-side-wordmark-text type-[700_19px/24px] tracking-[-0.01em]">NepTune</span>
+            <span className="ot-side-wordmark-text type-[700_19px/24px] tracking-[-0.01em]">OpenTune Arabic</span>
           </PrefetchLink>
           {/* Folds the sidebar to a rail of icons and back. Phones have the drawer instead. */}
           <button
             className="ot-side-fold grid size-8 flex-none place-items-center rounded-nav text-secondary transition-colors duration-150 hover:bg-quinary hover:text-primary max-sm:hidden"
             onClick={toggleSidebar}
-            aria-label={folded ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={folded ? t('Expand sidebar') : t('Collapse sidebar')}
             aria-expanded={!folded}
-            title={`${folded ? 'Expand' : 'Collapse'} sidebar (${navigator.platform.startsWith('Mac') ? '⌘' : 'Ctrl'}+\\)`}
+            title={`${folded ? t('Expand sidebar') : t('Collapse sidebar')} (${navigator.platform.startsWith('Mac') ? '⌘' : 'Ctrl'}+\\)`}
           >
-            {folded ? <PanelLeftOpen size={18} strokeWidth={1.9} /> : <PanelLeftClose size={18} strokeWidth={1.9} />}
+            {folded ? <PanelLeftOpen size={18} strokeWidth={1.9} className="rtl:-scale-x-100" /> : <PanelLeftClose size={18} strokeWidth={1.9} className="rtl:-scale-x-100" />}
           </button>
         </div>
-        <div className="ot-side-scroll min-h-0 flex-1 overflow-y-auto pr-3 pl-5 [scrollbar-width:none]">
+        <div className="ot-side-scroll min-h-0 flex-1 overflow-y-auto pe-3 ps-5 [scrollbar-width:none]">
           <NavList items={PRIMARY} onNavigate={close} />
           {signedIn && <LibraryNav onNavigate={close} />}
           {spotifySignedIn && <SpotifyNav onNavigate={close} />}
         </div>
-        <div className="ot-side-bottom flex flex-col gap-2 pt-3 pr-3 pb-5 pl-5">
-          <PrefetchNavLink to="/extension" className={`${item} relative`} onClick={close} title={tip('NepTune Extension')}>
+        <div className="ot-side-bottom flex flex-col gap-2 pt-3 pe-3 pb-5 ps-5">
+          <PrefetchNavLink to="/extension" className={`${item} relative`} onClick={close} title={tip(t('OpenTune Arabic Extension'))}>
             {/* Chrome's own toolbar glyph for extensions (Material "extension"). */}
             <span className={icon}>
               <MdOutlineExtension size={18} />
             </span>
-            <span className={navLabel}>NepTune Extension</span>
+            <span className={navLabel}>{t('OpenTune Arabic Extension')}</span>
             {update.state === 'available' && (
-              <span className="ot-side-badge ml-auto rounded-[10px] bg-key px-[7px] py-0.5 type-subhead-emphasized text-white" title={`Version ${update.latest.version} is available`}>
-                Update
+              <span className="ot-side-badge ms-auto rounded-[10px] bg-key px-[7px] py-0.5 type-subhead-emphasized text-white" title={t('Version {version} is available', { version: update.latest.version })}>
+                {t('Update')}
               </span>
             )}
           </PrefetchNavLink>
@@ -239,10 +241,10 @@ export function Sidebar() {
           </div>
           <div className="ot-side-foot flex items-center justify-between">
             <a className="ot-side-android inline-flex items-center gap-1 ps-1 type-callout text-primary ot-link" href={config.androidAppUrl} target="_blank" rel="noreferrer">
-              <span>Get the Android app</span>
-              <ArrowUpRight size={14} strokeWidth={2} />
+              <span>{t('Get the Android app')}</span>
+              <ArrowUpRight size={14} strokeWidth={2} className="rtl:-scale-x-100" />
             </a>
-            <PrefetchNavLink to="/settings" className="grid size-7 place-items-center rounded-nav text-secondary transition-colors duration-150 hover:bg-quinary hover:text-primary aria-[current=page]:bg-quinary aria-[current=page]:text-primary" aria-label="Settings" title="Settings" onClick={close}>
+            <PrefetchNavLink to="/settings" className="grid size-7 place-items-center rounded-nav text-secondary transition-colors duration-150 hover:bg-quinary hover:text-primary aria-[current=page]:bg-quinary aria-[current=page]:text-primary" aria-label={t('Settings')} title={t('Settings')} onClick={close}>
               <Settings size={17} strokeWidth={1.9} />
             </PrefetchNavLink>
           </div>

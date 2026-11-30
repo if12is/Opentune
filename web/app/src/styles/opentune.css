@@ -141,8 +141,8 @@
 .ot-home-links a { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; background: var(--systemQuinary); border-radius: 24px; font-weight: 600; transition: background-color .15s; }
 .ot-home-links a:hover { background: var(--systemQuaternary); }
 /* An announcement the owner publishes (Remote config › banners), above the feed. */
-.ot-banner { position: relative; margin: 0 var(--body-gutter) 24px; padding: 18px 52px 18px 20px; border-radius: 18px; background: color-mix(in srgb, var(--keyColor) 12%, var(--systemQuinary)); }
-.ot-banner .ot-banner-close { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px; color: var(--systemSecondary); }
+.ot-banner { position: relative; margin: 0 var(--body-gutter) 24px; padding: 18px 20px; padding-inline-end: 52px; border-radius: 18px; background: color-mix(in srgb, var(--keyColor) 12%, var(--systemQuinary)); }
+.ot-banner .ot-banner-close { position: absolute; top: 10px; inset-inline-end: 10px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 99px; color: var(--systemSecondary); }
 .ot-banner .ot-banner-close:hover { background: color-mix(in srgb, var(--systemPrimary) 10%, transparent); color: var(--systemPrimary); }
 .ot-banner .ot-banner-close:focus-visible { outline: 2px solid var(--keyColor); outline-offset: 2px; }
 .ot-banner h2 { margin: 0 0 4px; font: var(--title-3-emphasized); }
@@ -150,7 +150,7 @@
 .ot-banner > div { margin-top: 12px; }
 .ot-banner a { display: inline-flex; padding: 7px 14px; border-radius: 99px; background: var(--keyColorBG); color: #fff; font: var(--body-emphasized); }
 .ot-quality-row { display: grid; grid-template-columns: 42px minmax(0,1fr) 42px; align-items: center; gap: 6px; min-height: 30px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--systemSecondary); }
-.ot-quality-row > span:last-child { text-align: right; }
+.ot-quality-row > span:last-child { text-align: end; }
 .ot-quality { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; max-width: 100%; justify-self: center; padding: 4px 8px; border-radius: 99px; font-size: clamp(11px, 1.2vw, 13px); font-weight: 650; line-height: 1; white-space: nowrap; transition: background-color .2s; }
 .ot-quality:hover { background: var(--systemQuinary); }
 .ot-quality svg { flex: 0 0 16px; }
@@ -167,7 +167,7 @@
 .ot-audio-details .ot-audio-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 28px; }
 .ot-audio-details p { margin: 14px 0; overflow-wrap: anywhere; }
 .ot-audio-details .ot-audio-done { flex: none; margin: 8px 28px 28px; padding: 15px; border-radius: 30px; background: var(--ot-key-on-dark); color: #26110d; font-weight: 700; }
-.ot-playing-from { position: absolute; top: 22px; left: 25%; right: 25%; text-align: center; text-transform: uppercase; font-size: 10px; letter-spacing: .14em; color: #ffffff99; }
+.ot-playing-from { position: absolute; top: 22px; inset-inline: 25%; text-align: center; text-transform: uppercase; font-size: 10px; letter-spacing: .14em; color: #ffffff99; }
 .ot-playing-from strong { display: inline-block; margin-top: 3px; text-transform: none; letter-spacing: 0; font-size: 13px; color: #ffffffdd; }
 .ot-player-backdrop { position: absolute; inset: 0; z-index: -1; background: linear-gradient(155deg, var(--cover-color), #100d0c 95%); }
 .ot-player-backdrop.ot-echo { background: radial-gradient(ellipse at 30% 30%, var(--cover-color), transparent 60%), radial-gradient(ellipse at 80% 80%, var(--ot-seed), #100d0c 75%); }
@@ -183,7 +183,7 @@
 @keyframes ot-record { to { rotate: 360deg; } }
 .ot-mobile-dock { display: none; }
 .ot-source-list { list-style: none; padding: 0; margin: 0; }
-.ot-source-row { position: relative; display: grid; grid-template-columns: 16px 28px minmax(0,1fr) 44px 32px; gap: 0 12px; align-items: center; padding: 12px 12px 12px 16px; border-bottom: 0.5px solid var(--labelDivider); transition: background-color .18s, box-shadow .18s, border-radius .18s; }
+.ot-source-row { position: relative; display: grid; grid-template-columns: 16px 28px minmax(0,1fr) 44px 32px; gap: 0 12px; align-items: center; padding: 12px; padding-inline-start: 16px; border-bottom: 0.5px solid var(--labelDivider); transition: background-color .18s, box-shadow .18s, border-radius .18s; }
 .ot-source-row[data-dragging='true'] { z-index: 2; background: var(--opaqueShelfBG); box-shadow: 0 12px 30px #0005; border-radius: 14px; }
 .ot-source-row strong { display: block; overflow-wrap: anywhere; font: var(--title-3); }
 .ot-source-row small { display: block; margin-top: 2px; font: var(--callout); color: var(--systemSecondary); }
@@ -195,7 +195,7 @@
 .ot-source-row details { grid-column: 3 / -1; margin-top: 6px; font: var(--callout); color: var(--systemSecondary); }
 .ot-source-row summary { width: fit-content; cursor: pointer; border-radius: 6px; }
 .ot-source-row summary:hover { color: var(--systemPrimary); }
-.ot-source-row details button { margin: 8px 6px 0 0; padding: 4px 10px; border-radius: 99px; background: var(--systemQuaternary); color: var(--systemPrimary); font: var(--callout-emphasized); }
+.ot-source-row details button { margin: 8px 0 0; margin-inline-end: 6px; padding: 4px 10px; border-radius: 99px; background: var(--systemQuaternary); color: var(--systemPrimary); font: var(--callout-emphasized); }
 .ot-source-row details button:disabled { opacity: .4; }
 .ot-field { padding: 9px 12px; border: 0; border-radius: 10px; background: var(--systemQuaternary); color: var(--systemPrimary); font: var(--body-reduced); outline-offset: 2px; }
 .ot-field::placeholder { color: var(--systemTertiary); }
@@ -206,11 +206,11 @@
 @media (max-width: 483px) {
   :root { --body-gutter: 22px; --mobile-top-bar-height: 48px; }
   /* One column no wider than the screen: a long title in the mini player truncates instead of widening the dock past the edge. */
-  .ot-mobile-dock { position: absolute; z-index: 9900; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; right: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; pointer-events: none; }
+  .ot-mobile-dock { position: absolute; z-index: 9900; bottom: max(12px, env(safe-area-inset-bottom)); inset-inline: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; pointer-events: none; }
   .ot-mobile-dock > * { pointer-events: auto; }
   .ot-mini { display: flex; align-items: center; padding: 9px; gap: 4px; border-radius: 28px; }
   .ot-mini > button:not(:first-child) { width: 42px; height: 44px; display: grid; place-items: center; }
-  .ot-mini-track { display: flex; flex: 1; min-width: 0; gap: 10px; align-items: center; text-align: left; }
+  .ot-mini-track { display: flex; flex: 1; min-width: 0; gap: 10px; align-items: center; text-align: start; }
   .ot-mini-track img { width: 44px; height: 44px; border-radius: 16px; object-fit: cover; }
   .ot-mini-track span { min-width: 0; }
   .ot-mini-track strong, .ot-mini-track small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -295,6 +295,7 @@
 
 /* A native select, its chevron drawn here so it matches in every browser. */
 .ot-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+:root[dir='rtl'] .ot-select { background-position: left 10px center; padding-inline-start: 28px; }
 /* The open list is drawn by the browser: the field's see-through tint gives it nothing to stand on, so Chrome on
    Windows fell back to a white list under the page's light text. Solid page colours, in the page's own scheme. */
 .ot-select { color-scheme: inherit; }
@@ -309,7 +310,7 @@
 
 /* The accent swatches: a row of their own under the label, inside the group. */
 .ot-accent-picker { position: relative; min-width: 0; margin: 0; border: 0; padding: 13px 16px 16px; }
-.ot-accent-picker legend { float: left; width: 100%; padding: 0; margin-bottom: 12px; font: var(--title-3); }
+.ot-accent-picker legend { float: inline-start; width: 100%; padding: 0; margin-bottom: 12px; font: var(--title-3); }
 .ot-accent-picker legend span { display: block; margin-top: 2px; font: var(--callout); color: var(--systemSecondary); }
 .ot-accent-picker > div { clear: both; display: flex; flex-wrap: wrap; gap: 10px; }
 .ot-accent-picker button { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; outline-offset: 2px; transition: scale .2s var(--ot-ease-settle); }
@@ -333,8 +334,8 @@
   .ot-side-full { max-height: 80px; }
   .ot-side-compact { display: flex; max-height: 0; opacity: 0; }
 
-  .ot-side[data-folded='true'] .ot-side-top { padding-left: 20px; padding-right: 20px; }
-  .ot-side[data-folded='true'] .ot-side-scroll, .ot-side[data-folded='true'] .ot-side-bottom { padding-left: 20px; padding-right: 20px; }
+  .ot-side[data-folded='true'] .ot-side-top { padding-inline: 20px; }
+  .ot-side[data-folded='true'] .ot-side-scroll, .ot-side[data-folded='true'] .ot-side-bottom { padding-inline: 20px; }
   /* The names only fade: they stay readable to screen readers. The wordmark and the app link go out of
      reach as well, so the keyboard doesn't land on something that isn't there. */
   .ot-side[data-folded='true'] .ot-side-label { opacity: 0; transition: opacity .12s ease; }
@@ -344,9 +345,9 @@
   .ot-side-top { position: relative; }
   .ot-side-wordmark-text { transition: opacity .22s ease .14s; }
   .ot-side-mark { transition: opacity .15s ease; }
-  .ot-side[data-folded='true'] .ot-side-wordmark { min-width: 32px; padding-left: 3px; }
+  .ot-side[data-folded='true'] .ot-side-wordmark { min-width: 32px; padding-inline-start: 3px; }
   .ot-side[data-folded='true'] .ot-side-wordmark-text { opacity: 0; transition: opacity .12s ease; }
-  .ot-side[data-folded='true'] .ot-side-fold { position: absolute; left: 20px; top: 50%; translate: 0 -50%; opacity: 0; transition: opacity .15s ease, background-color .15s ease, color .15s ease; }
+  .ot-side[data-folded='true'] .ot-side-fold { position: absolute; inset-inline-start: 20px; top: 50%; translate: 0 -50%; opacity: 0; transition: opacity .15s ease, background-color .15s ease, color .15s ease; }
   /* Keyboard focus only: a click leaves focus on the button, and :focus-within kept it showing
      (and the mark hidden) until a click somewhere else. */
   .ot-side[data-folded='true'] .ot-side-top:is(:hover, :has(:focus-visible)) .ot-side-fold { opacity: 1; background: var(--systemQuinary); }
@@ -361,7 +362,7 @@
   .ot-side[data-folded='true'] .ot-side-android { max-width: 0; padding: 0; }
   .ot-side[data-folded='true'] .ot-side-foot { justify-content: center; }
   .ot-side[data-folded='true'] .ot-side-compact { align-items: center; }
-  .ot-side[data-folded='true'] .ot-side-badge { position: absolute; top: 5px; right: 9px; width: 8px; height: 8px; padding: 0; border-radius: 50%; font-size: 0; }
+  .ot-side[data-folded='true'] .ot-side-badge { position: absolute; top: 5px; inset-inline-end: 9px; width: 8px; height: 8px; padding: 0; border-radius: 50%; font-size: 0; }
 }
 :root[data-motion='false'] { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { :root { transition: none !important; } .ot-side * { transition: none !important; } }
@@ -381,7 +382,7 @@
 .ot-wash { position: absolute; inset: 0 0 -140px; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .8s var(--ot-ease-emph); -webkit-mask-image: linear-gradient(180deg, #000 25%, transparent); mask-image: linear-gradient(180deg, #000 25%, transparent); }
 .ot-wash[data-loaded] { opacity: .75; }
 :root[data-appearance='light'] .ot-wash[data-loaded] { opacity: .5; }
-.ot-wash img { position: absolute; left: -20%; top: -50%; width: 140%; max-width: none; height: 200%; object-fit: cover; filter: blur(72px) saturate(1.8); }
+.ot-wash img { position: absolute; inset-inline-start: -20%; top: -50%; width: 140%; max-width: none; height: 200%; object-fit: cover; filter: blur(72px) saturate(1.8); }
 /* The page's own colour laid over the wash, so a pale patch of the cover (a white corner, a mint
    gradient) can't turn into a bright cloud behind the title. The labels are chosen against that
    colour, so they stay readable on it. A dark tint also dims the wash a little, and a soft shadow
@@ -446,7 +447,7 @@
 
 /* Frosted glass along the top of the page once it has scrolled: what slides under the edge blurs
    away instead of being cut off. The phone keeps its own glass top bar. */
-.ot-scroll-edge { position: absolute; top: 0; left: var(--web-navigation-width); right: 0; height: 64px; z-index: calc(var(--z-web-chrome) - 3); pointer-events: none; opacity: 0; transition: opacity .35s ease; -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent); }
+.ot-scroll-edge { position: absolute; top: 0; inset-inline: var(--web-navigation-width) 0; height: 64px; z-index: calc(var(--z-web-chrome) - 3); pointer-events: none; opacity: 0; transition: opacity .35s ease; -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent); }
 .ot-scroll-edge[data-shown='true'] { opacity: 1; }
 @media (max-width: 483.98px) { .ot-scroll-edge { display: none; } }
 

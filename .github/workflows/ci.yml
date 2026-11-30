@@ -113,22 +113,10 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Usage deduplication and website scripts
+      - name: Example add-on and website scripts
         run: |
-          node --test usage-api/worker.test.mjs usage-api/addons.test.mjs usage-api/dashboard/model.test.mjs examples/audio-addon/worker.test.mjs
-          node --test services/lossless-addon/control.test.mjs services/lossless-addon/server.test.mjs services/lossless-addon/cache.test.mjs services/lossless-addon/pool.test.mjs services/lossless-addon/usage-server.test.mjs services/lossless-addon/worker.test.mjs services/lossless-addon/control-ui.test.mjs
-          node --check services/lossless-addon/control.js
-          node --check usage-api/dashboard/dashboard.js
+          node --test examples/audio-addon/worker.test.mjs
           node --check site/download-tracking.js
-
-      - name: Package Hostinger backend
-        run: |
-          bash services/lossless-addon/vps/pack.sh hostinger-package
-          timeout 90s node scripts/check-hostinger-package.mjs hostinger-package/opentune-hostinger.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: opentune-hostinger
-          path: hostinger-package/
 
       - uses: actions/setup-java@v4
         with:
@@ -222,19 +210,19 @@ jobs:
         run: |
           ./gradlew --no-daemon :desktop:createDistributable
           app=desktop/build/compose/binaries/main/app
-          if [ -d "$app/OpenTune.app" ]; then "$app/OpenTune.app/Contents/MacOS/OpenTune" --self-check; else "$app/OpenTune/bin/OpenTune" --self-check; fi
+          if [ -d "$app/OpenTune-Arabic.app" ]; then "$app/OpenTune-Arabic.app/Contents/MacOS/OpenTune-Arabic" --self-check; else "$app/OpenTune-Arabic/bin/OpenTune-Arabic" --self-check; fi
       # One file that runs on any Linux after chmod +x, wrapped around the app image just checked.
       - name: AppImage
         if: runner.os == 'Linux'
-        run: desktop/packaging/appimage.sh desktop/build/compose/binaries/main/app/OpenTune desktop/build/compose/binaries/main/appimage/OpenTune-x86_64.AppImage
-      # Unzip anywhere and run OpenTune.exe: the app image, zipped.
+        run: desktop/packaging/appimage.sh desktop/build/compose/binaries/main/app/OpenTune-Arabic desktop/build/compose/binaries/main/appimage/OpenTune-Arabic-x86_64.AppImage
+      # Unzip anywhere and run OpenTune-Arabic.exe: the app image, zipped.
       - name: Portable zip
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           ./gradlew --no-daemon :desktop:createDistributable
           New-Item -ItemType Directory -Force desktop/build/compose/binaries/main/portable | Out-Null
-          Compress-Archive -Path desktop/build/compose/binaries/main/app/OpenTune -DestinationPath desktop/build/compose/binaries/main/portable/OpenTune-windows-x64-portable.zip
+          Compress-Archive -Path desktop/build/compose/binaries/main/app/OpenTune-Arabic -DestinationPath desktop/build/compose/binaries/main/portable/OpenTune-Arabic-windows-x64-portable.zip
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.os }}
@@ -261,7 +249,6 @@ jobs:
       - run: python scripts/check-distribution.py
       - run: python scripts/check-social-preview.py
       - run: node --test scripts/check-spotify-callback.cjs
-      - run: python scripts/prepare-usage-assets.py
       - run: python scripts/check-app-controls.py
       - run: python scripts/check-website.py
       - run: python scripts/check-room-invite.py

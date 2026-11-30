@@ -1,6 +1,6 @@
 # Fonts and player appearance
 
-These options are local to each Android/TV installation and are not controlled by the remote dashboard.
+These options are local to each Android/TV installation.
 
 - **Settings → Look and feel → Fonts & readability:** System sans (new default), Outfit, Serif, Monospace, and an imported font. Medium text is the default; Regular and Bold remain available. Headings and lyrics keep their stronger emphasis.
 - **Import a font file:** choose a TrueType `.ttf` or OpenType `.otf` file, up to 8 MB. Android validates it before it becomes active. OpenTune copies it into private storage, so deleting the original document does not break the font. Replacing/removing it removes the old private copy. A missing restored file falls back to System sans.

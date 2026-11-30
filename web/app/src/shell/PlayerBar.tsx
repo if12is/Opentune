@@ -22,6 +22,7 @@ import { Lcd } from './Lcd';
 import { useControlling } from '@/connect/connect';
 import { meant } from '@/connect/session';
 import { RemoteLcd } from '@/connect/RemoteLcd';
+import { t } from '@/i18n';
 
 // A soft fill on hover and a little give when pressed, as the full player's buttons have.
 const feedback = 'transition-[background-color,opacity,scale] duration-150 ease-out enabled:hover:bg-quinary enabled:active:scale-90';
@@ -34,8 +35,8 @@ const action = `grid h-7 w-6 place-items-center rounded-[4px] ${feedback} text-p
 const fading = `${action} group-data-volume-open/actions:pointer-events-none group-data-volume-open/actions:opacity-0`;
 
 const slider = [
-  'absolute top-1/2 right-[33px] mx-0 mb-0 -mt-2 block h-4 w-24 cursor-pointer appearance-none bg-transparent',
-  'pointer-events-none translate-x-2 opacity-0 transition-[opacity,translate]',
+  'absolute top-1/2 end-[33px] mx-0 mb-0 -mt-2 block h-4 w-24 cursor-pointer appearance-none bg-transparent',
+  'pointer-events-none translate-x-[calc(8px*var(--ot-dir,1))] opacity-0 transition-[opacity,translate]',
   'data-open:pointer-events-auto data-open:translate-none data-open:opacity-100',
   '[&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:rounded-[2px] [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--systemPrimary)_var(--fill),var(--systemQuaternary)_var(--fill))]',
   '[&::-moz-range-track]:h-1 [&::-moz-range-track]:rounded-[2px] [&::-moz-range-track]:bg-[linear-gradient(to_right,var(--systemPrimary)_var(--fill),var(--systemQuaternary)_var(--fill))]',
@@ -63,7 +64,8 @@ function VolumeControl({ open, onOpen }: { open: boolean; onOpen: () => void }) 
         max={1}
         step={0.01}
         value={level}
-        aria-label="Volume"
+        aria-label={t('Volume')}
+        dir="ltr"
         tabIndex={open ? 0 : -1}
         style={{ '--fill': `${level * 100}%` } as React.CSSProperties}
         onChange={(e) => setVolume(Number(e.currentTarget.value))}
@@ -71,7 +73,7 @@ function VolumeControl({ open, onOpen }: { open: boolean; onOpen: () => void }) 
       />
       <button
         className={action}
-        aria-label={muted ? 'Unmute' : 'Mute'}
+        aria-label={muted ? t('Unmute') : t('Mute')}
         aria-pressed={muted}
         onClick={toggleMute}
         onPointerEnter={onOpen}
@@ -111,39 +113,42 @@ export function PlayerBar() {
     // (translate, on the compositor) rather than the row's padding growing under it.
     <div
       data-shift="bar"
-      className="group/bar pointer-events-none absolute right-0 bottom-(--player-bottom-offset) left-(--web-navigation-width) z-[calc(var(--z-web-chrome)-1)] flex justify-center px-5 max-sm:hidden"
+      className="group/bar pointer-events-none absolute end-0 bottom-(--player-bottom-offset) start-(--web-navigation-width) z-[calc(var(--z-web-chrome)-1)] flex justify-center px-5 max-sm:hidden"
       data-panel-open={sidePanel !== null}
     >
       <div
         ref={glass}
         data-player-origin
-        className="glass-pill group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(668px,100%)] grid-cols-[184px_minmax(180px,427px)_minmax(57px,auto)] items-center rounded-pill px-4 transition-[translate] duration-(--duration-panel) ease-(--ot-ease-emph) group-data-[panel-open=true]/bar:w-[min(668px,100%-var(--side-panel-width)-20px)] group-data-[panel-open=true]/bar:-translate-x-[calc((var(--side-panel-width)+20px)/2)]"
+        className="glass-pill group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(668px,100%)] grid-cols-[184px_minmax(180px,427px)_minmax(57px,auto)] items-center rounded-pill px-4 transition-[translate] duration-(--duration-panel) ease-(--ot-ease-emph) group-data-[panel-open=true]/bar:w-[min(668px,100%-var(--side-panel-width)-20px)] group-data-[panel-open=true]/bar:translate-x-[calc(var(--ot-dir,1)*(var(--side-panel-width)+20px)/-2)]"
         role="region"
-        aria-label="Player"
+        aria-label={t('Player')}
       >
-        <div className="flex items-center justify-between pr-2">
-          <button className={toggle} aria-label="Shuffle" aria-pressed={shuffle} onClick={toggleShuffle}>
+        <div className="pe-2">
+         {/* Transport keeps its left-to-right order in Arabic too, as the seek bar does. */}
+         <div className="flex items-center justify-between" dir="ltr">
+          <button className={toggle} aria-label={t('Shuffle')} aria-pressed={shuffle} onClick={toggleShuffle}>
             <ShuffleIcon size={28} />
           </button>
           <div className="flex items-center gap-1.5">
-            <button className={transport} disabled={!hasTrack} aria-label="Previous" onClick={previous}>
+            <button className={transport} disabled={!hasTrack} aria-label={t('Previous')} onClick={previous}>
               <BackwardIcon size={26} />
             </button>
-            <button className={transport} disabled={!hasTrack} aria-label={playing ? 'Pause' : 'Play'} onClick={togglePlay}>
+            <button className={transport} disabled={!hasTrack} aria-label={playing ? t('Pause') : t('Play')} onClick={togglePlay}>
               {playing ? <PauseIcon size={28} /> : <PlayIcon size={28} />}
             </button>
-            <button className={transport} disabled={!hasTrack || !hasNext} aria-label="Next" onClick={next}>
+            <button className={transport} disabled={!hasTrack || !hasNext} aria-label={t('Next')} onClick={next}>
               <ForwardIcon size={26} />
             </button>
           </div>
           <button
             className={toggle}
-            aria-label={repeat === 'one' ? 'Repeat one' : repeat === 'all' ? 'Repeat all' : 'Repeat'}
+            aria-label={repeat === 'one' ? t('Repeat one') : repeat === 'all' ? t('Repeat all') : t('Repeat')}
             aria-pressed={repeat !== 'off'}
             onClick={cycleRepeat}
           >
             {repeat === 'one' ? <RepeatOneIcon size={28} /> : <RepeatIcon size={28} />}
           </button>
+         </div>
         </div>
 
         <div className="h-full min-w-0 px-4">
@@ -162,7 +167,7 @@ export function PlayerBar() {
           {hasLyrics && (
             <button
               className={fading}
-              aria-label="Lyrics"
+              aria-label={t('Lyrics')}
               aria-pressed={sidePanel === 'lyrics'}
               onClick={() => toggleSidePanel('lyrics')}
             >
@@ -171,7 +176,7 @@ export function PlayerBar() {
           )}
           <button
             className={fading}
-            aria-label="Up Next"
+            aria-label={t('Up Next')}
             aria-pressed={sidePanel === 'up-next'}
             onClick={() => toggleSidePanel('up-next')}
           >
@@ -179,7 +184,7 @@ export function PlayerBar() {
           </button>
           <button
             className={`${fading} ${remote ? 'text-key' : ''}`}
-            aria-label="Devices"
+            aria-label={t('Devices')}
             aria-pressed={sidePanel === 'devices'}
             onClick={() => toggleSidePanel('devices')}
           >

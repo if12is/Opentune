@@ -26,7 +26,7 @@ export function FindInList({ query, onQuery, label }: { query: string; onQuery: 
   const input = useRef<HTMLInputElement>(null);
   return (
     <div className="relative flex w-[min(260px,100%)] items-center">
-      <Search size={14} strokeWidth={2.4} className="pointer-events-none absolute left-2.5 text-secondary" aria-hidden="true" />
+      <Search size={14} strokeWidth={2.4} className="pointer-events-none absolute start-2.5 text-secondary" aria-hidden="true" />
       <input
         ref={input}
         type="search"
@@ -42,11 +42,11 @@ export function FindInList({ query, onQuery, label }: { query: string; onQuery: 
         aria-label={label}
         spellCheck={false}
         autoComplete="off"
-        className="h-8 w-full rounded-pill border border-search-border bg-quinary pr-7 pl-7 type-callout text-primary transition-[background-color,border-color] placeholder:text-tertiary focus:border-key focus:bg-page focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+        className="h-8 w-full rounded-pill border border-search-border bg-quinary pe-7 ps-7 type-callout text-primary transition-[background-color,border-color] placeholder:text-tertiary focus:border-key focus:bg-page focus:outline-none [&::-webkit-search-cancel-button]:hidden"
       />
       {query && (
         <button
-          className="absolute right-2 grid size-4 place-items-center rounded-full bg-tertiary text-page"
+          className="absolute end-2 grid size-4 place-items-center rounded-full bg-tertiary text-page"
           aria-label="Clear search"
           onClick={() => {
             onQuery('');

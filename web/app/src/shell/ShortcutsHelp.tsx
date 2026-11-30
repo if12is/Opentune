@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { t } from '@/i18n';
 
 const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const mod = mac ? '⌘' : 'Ctrl';
@@ -49,13 +50,13 @@ export function ShortcutsHelp() {
         className="flex max-h-[min(640px,calc(100vh-32px))] w-[min(420px,100%)] animate-zoom flex-col rounded-[14px] bg-page shadow-glass"
         role="dialog"
         aria-modal="true"
-        aria-label="Keyboard shortcuts"
+        aria-label={t('Keyboard shortcuts')}
       >
         <header className="flex items-center justify-between px-5 pt-[18px] pb-2">
-          <h2 className="type-title-2-emphasized">Keyboard Shortcuts</h2>
+          <h2 className="type-title-2-emphasized">{t('Keyboard Shortcuts')}</h2>
           <button
             className="grid size-[30px] place-items-center rounded-full bg-quaternary text-secondary transition-colors duration-150 hover:text-primary"
-            aria-label="Close"
+            aria-label={t('Close')}
             onClick={() => setOpen(false)}
             autoFocus
           >
@@ -65,8 +66,8 @@ export function ShortcutsHelp() {
         <dl className="overflow-y-auto px-5 pb-5">
           {SHORTCUTS.map(([what, keys]) => (
             <div key={what} className="flex items-center justify-between gap-4 border-b-[0.5px] border-divider py-2 last:border-0">
-              <dt className="type-body text-primary">{what}</dt>
-              <dd className="flex gap-1">
+              <dt className="type-body text-primary">{t(what)}</dt>
+              <dd className="flex gap-1" dir="ltr">
                 {keys.map((k) => (
                   <kbd key={k} className="min-w-6 rounded-[6px] bg-quaternary px-1.5 py-0.5 text-center type-callout-emphasized text-secondary">
                     {k}

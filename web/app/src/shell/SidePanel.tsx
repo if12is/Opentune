@@ -6,6 +6,7 @@ import { useControlling } from '@/connect/connect';
 import { DevicesPanel } from '@/connect/DevicesPanel';
 import { RemoteUpNext } from '@/connect/RemoteUpNext';
 import { UpNext } from './UpNext';
+import { t } from '@/i18n';
 
 // am-lyrics is large; it loads the first time the panel opens (prompt §3).
 const LyricsPanel = lazyRecovering(() => import('./LyricsPanel').then((m) => ({ default: m.LyricsPanel })));
@@ -39,8 +40,8 @@ export function SidePanel() {
 
   return (
     <aside
-      className={`absolute inset-y-0 right-0 z-(--z-web-chrome) flex w-(--side-panel-width) flex-col glass-material shadow-glass max-sm:w-full ${leaving ? 'pointer-events-none animate-slide-out' : 'animate-slide-in'}`}
-      aria-label={shown === 'up-next' ? 'Up Next' : shown === 'devices' ? 'Devices' : 'Lyrics'}
+      className={`absolute inset-y-0 end-0 z-(--z-web-chrome) flex w-(--side-panel-width) flex-col glass-material shadow-glass max-sm:w-full ${leaving ? 'pointer-events-none animate-slide-out' : 'animate-slide-in'}`}
+      aria-label={shown === 'up-next' ? t('Up Next') : shown === 'devices' ? t('Devices') : t('Lyrics')}
       aria-hidden={leaving || undefined}
       onAnimationEnd={(e) => {
         if (leaving && e.target === e.currentTarget) setShown(null);

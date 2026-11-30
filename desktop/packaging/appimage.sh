@@ -13,23 +13,23 @@ here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-appdir="$work/OpenTune.AppDir"
+appdir="$work/OpenTune-Arabic.AppDir"
 mkdir -p "$appdir"
 cp -a "$app" "$appdir/opentune"
 
 cat > "$appdir/AppRun" <<'EOF'
 #!/bin/sh
 here=$(dirname "$(readlink -f "$0")")
-exec "$here/opentune/bin/OpenTune" "$@"
+exec "$here/opentune/bin/OpenTune-Arabic" "$@"
 EOF
 chmod +x "$appdir/AppRun"
 
 cat > "$appdir/opentune.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
-Name=OpenTune
-Comment=A music player for YouTube Music
-Exec=OpenTune
+Name=OpenTune Arabic
+Comment=A music player for YouTube Music, with full Arabic and RTL support
+Exec=OpenTune-Arabic
 Icon=opentune
 Categories=AudioVideo;Audio;Player;
 Terminal=false

@@ -1,10 +1,10 @@
-# Installing OpenTune
+# Installing OpenTune Arabic
 
 How to get OpenTune onto each kind of device. Back to the [README](../README.md).
 
 ## Android phones and tablets
 
-1. Open the [latest release](https://github.com/justshivv/Opentune/releases/latest)
+1. Open the [latest release](https://github.com/if12is/Opentune/releases/latest)
    and download the APK for your phone. `arm64-v8a` fits almost every phone
    from the last several years; `universal` runs on anything.
 2. Open the file and allow your browser or file manager to install apps
@@ -29,10 +29,10 @@ OpenTune's native iOS build is an `.ipa`. It is not currently on the App Store o
    **Sources → Add source (+)** and paste this exact URL:
 
    ```text
-   https://justshivv.github.io/Opentune/ios/source.json
+   https://if12is.github.io/Opentune/ios/source.json
    ```
 
-3. Open the new OpenTune source, choose **OpenTune**, and tap **Install**. Let the
+3. Open the new OpenTune source, choose **OpenTune Arabic**, and tap **Install**. Let the
    installer sign the app with your Apple ID. Enter Apple credentials only into the
    installer you chose, never into an OpenTune issue, chat or website form.
 4. If iOS asks, enable **Settings → Privacy & Security → Developer Mode**, restart,
@@ -46,7 +46,7 @@ OpenTune's native iOS build is an `.ipa`. It is not currently on the App Store o
 
 **Alternative: install the IPA with a computer**
 
-1. Download [OpenTune-iOS.ipa](https://github.com/justshivv/Opentune/releases/download/ios/OpenTune-iOS.ipa)
+1. Download [OpenTune-Arabic-iOS.ipa](https://github.com/if12is/Opentune/releases/download/ios/OpenTune-Arabic-iOS.ipa)
    and install [Sideloadly](https://sideloadly.io) on your PC or Mac.
 2. Connect and unlock your iPhone/iPad, tap **Trust this computer**, choose that device
    in Sideloadly, select the IPA, then follow its signing/install instructions.
@@ -64,7 +64,7 @@ OpenTune's native iOS build is an `.ipa`. It is not currently on the App Store o
 - **Signing/device limit error**: free Apple accounts have signing and active-app limits.
   Follow your installer's guidance to deactivate another app or wait for a signing slot.
 
-Without sideloading, you can also open the [web player](https://justshivv.github.io/Opentune/player/)
+Without sideloading, you can also open the [web player](https://if12is.github.io/Opentune/player/)
 from Safari and choose **Share → Add to Home Screen**. This installs the web app,
 not the native IPA. Safari on iOS cannot run our Chrome/Firefox session extension,
 so extension-dependent playback and account features are unavailable there.
@@ -81,8 +81,8 @@ lyrics from LRCLIB only.
 ## Android TV
 
 OpenTune for TV is a separate app, made for the remote and a screen across
-the room. Install `OpenTune-TV-<version>.apk` from the
-[releases](https://github.com/justshivv/Opentune/releases) page; it shows
+the room. Install `OpenTune-Arabic-TV-<version>.apk` from the
+[releases](https://github.com/if12is/Opentune/releases) page; it shows
 up in the TV's row of apps. The phone APK doesn't run as a TV app.
 
 Typing a password with a remote is no fun, so you sign the TV in from
@@ -112,7 +112,7 @@ load a preview package in developer mode. Your library stays in that
 browser.
 
 Open it at
-[justshivv.github.io/Opentune/player](https://justshivv.github.io/Opentune/player/).
+[if12is.github.io/Opentune/player](https://if12is.github.io/Opentune/player/).
 
 It's a preview, so not everything from the Android app is there. Audio
 add-ons work for direct FLAC over CORS-enabled media, and the audio stays

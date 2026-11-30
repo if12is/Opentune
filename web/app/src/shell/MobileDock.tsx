@@ -5,6 +5,7 @@ import { sizedArtwork } from '@/lib/artwork';
 import { usePlayer } from '@/state/player';
 import { useUi } from '@/state/ui';
 import { useLiquidGlass } from '@/lib/liquidGlass';
+import { t } from '@/i18n';
 const TABS = [[Home, '/home', 'Home'], [Compass, '/new', 'Explore'], [Library, '/library/playlists', 'Library'], [Search, '/search', 'Search'], [Settings, '/settings', 'Settings']] as const;
 
 export function MobileDock() {
@@ -18,17 +19,17 @@ export function MobileDock() {
   const dock = useLiquidGlass<HTMLElement>(22, 22);
   const tab = TABS.findIndex(([, to]) => pathname.startsWith(to.replace(/\/playlists$/, '')));
   return <div className="ot-mobile-dock">
-    {track && <section ref={mini} className="ot-mini glass-pill" aria-label="Mini player" data-player-origin>
-      <button className="ot-mini-track" onClick={() => useUi.getState().setFullScreen(true)} aria-label={`Open player: ${track.title}`}>
+    {track && <section ref={mini} className="ot-mini glass-pill" aria-label={t('Mini player')} data-player-origin>
+      <button className="ot-mini-track" onClick={() => useUi.getState().setFullScreen(true)} aria-label={t('Open player: {title}', { title: track.title })}>
         {track.artworkUrl && <img src={sizedArtwork(track.artworkUrl, 96)} alt="" data-cover-origin />}
-        <span key={track.videoId} className="ot-swap-in"><strong>{track.title}</strong><small>{error ?? track.artist}</small></span>
+        <span key={track.videoId} className="ot-swap-in"><strong dir="auto">{track.title}</strong><small dir="auto">{error ?? track.artist}</small></span>
       </button>
-      <button className="ot-press" aria-label={playing ? 'Pause' : 'Play'} onClick={togglePlay}>{playing ? <PauseIcon size={26} /> : <PlayIcon size={26} />}</button>
-      <button className="ot-press" aria-label="Next" onClick={next}><ForwardIcon size={24} /></button>
+      <button className="ot-press" aria-label={playing ? t('Pause') : t('Play')} onClick={togglePlay}>{playing ? <PauseIcon size={26} /> : <PlayIcon size={26} />}</button>
+      <button className="ot-press" aria-label={t('Next')} onClick={next}><ForwardIcon size={24} /></button>
     </section>}
-    <nav ref={dock} className="ot-bottom-nav glass-pill" aria-label="Main navigation">
+    <nav ref={dock} className="ot-bottom-nav glass-pill" aria-label={t('Main navigation')}>
       <span className="ot-dock-pill" style={{ '--i': Math.max(0, tab) } as React.CSSProperties} data-none={tab < 0 || undefined} aria-hidden="true" />
-      {TABS.map(([Glyph, to, name]) => <NavLink key={to} to={to}><Glyph size={21} /><span>{name}</span></NavLink>)}
+      {TABS.map(([Glyph, to, name]) => <NavLink key={to} to={to}><Glyph size={21} /><span>{t(name)}</span></NavLink>)}
     </nav>
   </div>;
 }

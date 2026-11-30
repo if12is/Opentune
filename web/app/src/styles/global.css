@@ -11,6 +11,7 @@
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 @import './tokens.css' layer(base);
+@import './fonts.css';
 @import './opentune.css';
 @import './motion.css';
 
@@ -57,12 +58,12 @@
   }
   @keyframes slide-in {
     from {
-      transform: translateX(100%);
+      transform: translateX(calc(100% * var(--ot-dir, 1)));
     }
   }
   @keyframes slide-out {
     to {
-      transform: translateX(100%);
+      transform: translateX(calc(100% * var(--ot-dir, 1)));
     }
   }
   @keyframes fade {
@@ -276,8 +277,8 @@
     content: '';
     position: absolute;
     top: 0;
-    left: --value([length]);
-    right: 0;
+    inset-inline-start: --value([length]);
+    inset-inline-end: 0;
     border-top: 0.5px solid var(--labelDivider);
   }
 }

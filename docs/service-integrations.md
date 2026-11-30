@@ -29,7 +29,7 @@ identity is used now.
 To set it up once:
 
 1. At [discord.com/developers/applications](https://discord.com/developers/applications),
-   create an application named **OpenTune** and give it the OpenTune icon
+   create an application named **OpenTune Arabic** and give it the OpenTune icon
    (`docs/logo.png`).
 2. Copy its **Application ID** (a 17 to 20 digit number; it isn't a secret).
 3. In the repository's **Settings → Secrets and variables → Actions → Variables**,

@@ -76,7 +76,7 @@ jobs:
         id: ipa
         working-directory: ios
         run: |
-          file="OpenTune-iOS-v${{ steps.version.outputs.name }}-unsigned.ipa"
+          file="OpenTune-Arabic-iOS-v${{ steps.version.outputs.name }}-unsigned.ipa"
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/OpenTune.app Payload/
           zip -qry "$file" Payload
@@ -85,7 +85,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: OpenTune-iOS-unsigned
+          name: OpenTune-Arabic-iOS-unsigned
           path: ${{ steps.ipa.outputs.file }}
 
       - name: Publish for sideloading
@@ -93,12 +93,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp "${{ steps.ipa.outputs.file }}" OpenTune-iOS.ipa
-          title="OpenTune for iPhone v${{ steps.version.outputs.name }}"
-          notes="Unsigned build for SideStore, AltStore or Sideloadly, built from ${GITHUB_SHA::7}. In SideStore or AltStore, add the source https://justshivv.github.io/Opentune/ios/source.json to install OpenTune and get its updates on the phone."
+          cp "${{ steps.ipa.outputs.file }}" OpenTune-Arabic-iOS.ipa
+          title="OpenTune Arabic for iPhone v${{ steps.version.outputs.name }}"
+          notes="Unsigned build for SideStore, AltStore or Sideloadly, built from ${GITHUB_SHA::7}. In SideStore or AltStore, add the source https://if12is.github.io/Opentune/ios/source.json to install OpenTune Arabic and get its updates on the phone."
           if gh release view ios > /dev/null 2>&1; then
             gh release edit ios --title "$title" --notes "$notes" --prerelease
           else
             gh release create ios --target "$GITHUB_SHA" --prerelease --title "$title" --notes "$notes"
           fi
-          gh release upload ios OpenTune-iOS.ipa --clobber
+          gh release upload ios OpenTune-Arabic-iOS.ipa --clobber

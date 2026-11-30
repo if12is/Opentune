@@ -13,7 +13,7 @@ const secondary = 'flex-none rounded-pill bg-quaternary px-4 py-2 type-body-emph
 const field = 'min-w-0 flex-1 rounded-[12px] border-0 bg-quaternary px-3 py-2.5 type-body text-primary';
 // A device, as in the player's Devices panel: its icon on a tile, its name over what it's doing,
 // the playing mark at the end. A click moves the music there.
-const deviceRow = 'relative grid w-full grid-cols-[40px_minmax(0,1fr)_24px] items-center gap-x-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-quaternary hairline-[68px]';
+const deviceRow = 'relative grid w-full grid-cols-[40px_minmax(0,1fr)_24px] items-center gap-x-3 px-4 py-3 text-start transition-colors duration-150 hover:bg-quaternary hairline-[68px]';
 const deviceTile = 'grid size-10 place-items-center rounded-[10px] bg-quaternary text-secondary';
 
 /**

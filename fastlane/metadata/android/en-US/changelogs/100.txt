@@ -1,0 +1,5 @@
+• First OpenTune Arabic release
+• Full Arabic translation, with right-to-left fixes across the whole app
+• Choose from 4 Arabic fonts; IBM Plex Sans Arabic is the default
+• Bilingual website and web player (Arabic and English)
+• New package ID (com.opentune.arabic), so it installs beside the original app

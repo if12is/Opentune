@@ -36,7 +36,7 @@ function RemoteRow({
       <div className="relative size-10">
         <Artwork src={track.thumb ?? null} displayWidth={40} radius="var(--radius-artwork-small)" />
         <button
-          className="absolute -top-1.5 -left-1.5 hidden size-[22px] place-items-center rounded-full bg-thick-material text-primary shadow-[0_1px_3px_#0004] [backdrop-filter:blur(10px)] group-hover/row:grid [@media(hover:none)]:grid"
+          className="absolute -top-1.5 -start-1.5 hidden size-[22px] place-items-center rounded-full bg-thick-material text-primary shadow-[0_1px_3px_#0004] [backdrop-filter:blur(10px)] group-hover/row:grid [@media(hover:none)]:grid"
           aria-label={`Remove ${track.title}`}
           onClick={() => removeQueuedRemote(at, track)}
         >
@@ -52,7 +52,7 @@ function RemoteRow({
           {track.length ?? ''}
         </span>
         <button
-          className="absolute inset-y-0 right-0 my-auto hidden size-7 place-items-center rounded-full text-key group-hover/row:grid data-open:grid [@media(hover:none)]:grid"
+          className="absolute inset-y-0 end-0 my-auto hidden size-7 place-items-center rounded-full text-key group-hover/row:grid data-open:grid [@media(hover:none)]:grid"
           aria-label={`More options for ${track.title}`}
           aria-haspopup="menu"
           data-open={anchor !== null || undefined}

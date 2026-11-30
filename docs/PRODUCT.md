@@ -6,7 +6,7 @@ brand
 
 ## Users
 
-People who listen to a lot of music on Android and want the YouTube Music catalogue without ads, sign-in or a subscription. Many arrive from GitHub, Reddit, Telegram or a friend's link on a phone, often in India, and decide within a minute whether to install an APK from outside the Play Store. A smaller group comes for the TV app, the desktop app, the browser player or the early iPhone build. The project owner also uses the site's private usage dashboard to follow installs and plays.
+People who listen to a lot of music on Android and want the YouTube Music catalogue without ads, sign-in or a subscription. Many arrive from GitHub, social media or a friend's link on a phone, often Arabic-speaking, and decide within a minute whether to install an APK from outside the Play Store. A smaller group comes for the TV app, the desktop app, the browser player or the early iPhone build. The site is bilingual (Arabic first, English second) and right-to-left aware.
 
 ## Product Purpose
 

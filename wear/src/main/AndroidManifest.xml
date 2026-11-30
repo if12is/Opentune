@@ -8,7 +8,7 @@
 
     <application
         android:name=".WearApp"
-        android:label="OpenTune"
+        android:label="OpenTune Arabic"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:supportsRtl="true"

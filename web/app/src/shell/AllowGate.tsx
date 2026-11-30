@@ -340,7 +340,7 @@ function useConnectingHint(waiting: boolean): boolean {
 }
 
 const noteClass =
-  'fixed bottom-[calc(var(--player-pill-height,64px)+var(--player-bottom-offset,16px)+12px)] left-1/2 z-(--z-modal) flex max-w-[min(520px,calc(100vw-32px))] -translate-x-1/2 animate-fade items-center gap-3 rounded-[14px] bg-thick-material px-4 py-2.5 type-callout text-secondary shadow-glass [backdrop-filter:saturate(2.2)_blur(32px)]';
+  'fixed bottom-[calc(var(--player-pill-height,64px)+var(--player-bottom-offset,16px)+12px)] start-1/2 z-(--z-modal) flex max-w-[min(520px,calc(100vw-32px))] -translate-x-1/2 animate-fade items-center gap-3 rounded-[14px] bg-thick-material px-4 py-2.5 type-callout text-secondary shadow-glass [backdrop-filter:saturate(2.2)_blur(32px)]';
 
 /** A returning visitor's extension is taking a moment: said quietly, nothing is blocked. */
 function ConnectingHint() {

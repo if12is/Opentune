@@ -155,7 +155,7 @@ object UpdateCheck {
     internal fun fromPage(finalUrl: String, abis: List<String>): Release? {
         val version = TAG_IN_URL.find(finalUrl.substringBefore('?'))?.groupValues?.get(1) ?: return null
         val abi = abis.firstOrNull { it in BUILT_FOR } ?: "universal"
-        val name = "OpenTune-v$version-$abi.apk"
+        val name = "OpenTune-Arabic-v$version-$abi.apk"
         return Release(
             version = version,
             page = "$RELEASES_PAGE/tag/v$version",
@@ -296,7 +296,8 @@ object UpdateCheck {
                 bytes = (o["size"] as? JsonPrimitive)?.longOrNull ?: 0,
             )
         }
-        val apks = assets.filter { it.name.endsWith(".apk") }
+        // The TV app ("OpenTune-Arabic-TV-v….apk") is a separate APK and never the phone's update.
+        val apks = assets.filter { it.name.endsWith(".apk") && it.name.startsWith("OpenTune-Arabic-") && !it.name.startsWith("OpenTune-Arabic-TV-") }
         val apk = abis.firstNotNullOfOrNull { abi -> apks.firstOrNull { it.name.endsWith("-$abi.apk") } }
             ?: apks.firstOrNull { it.name.endsWith("-universal.apk") }
         return Release(
