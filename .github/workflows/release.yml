@@ -16,7 +16,15 @@ name: Release
 on:
   push:
     tags: ["v*"]
-    branches: [main]
+    branches: [main, "release/**"]
+  # Build and publish an older or specific commit from the Actions tab:
+  # Run workflow, then give the commit (e.g. the one that set versionName 1.0.0).
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit, branch or tag to release (its versionName becomes the tag)"
+        required: true
+        default: main
 
 permissions:
   contents: write
@@ -36,7 +44,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] && [ "$GITHUB_REF_TYPE" = "tag" ]; then
             tag="$GITHUB_REF_NAME"
           else
             tag="v$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -n 1)"
@@ -131,13 +140,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
-        # From main this also creates the tag, on the commit that was built.
+          SHA: ${{ steps.version.outputs.sha }}
+        # Creates the tag on the commit that was built. An older version released
+        # after a newer one is not marked as the latest release.
         run: |
-          if [ -f "docs/releases/${TAG#v}.md" ]; then
-            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "OpenTune Arabic $TAG" --notes-file "docs/releases/${TAG#v}.md"
-          else
-            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "OpenTune Arabic $TAG" --generate-notes
-          fi
+          newest="$(gh release list --limit 100 --json tagName --jq '.[].tagName' | sort -V | tail -n 1)"
+          latest=true
+          if [ -n "$newest" ] && [ "$(printf '%s\n%s\n' "$newest" "$TAG" | sort -V | tail -n 1)" != "$TAG" ]; then latest=false; fi
+          notes=(--generate-notes)
+          [ -f "docs/releases/${TAG#v}.md" ] && notes=(--notes-file "docs/releases/${TAG#v}.md")
+          gh release create "$TAG" dist/* --target "$SHA" --title "OpenTune Arabic $TAG" --latest="$latest" "${notes[@]}"
 
       - name: Remove signing material
         if: always()
