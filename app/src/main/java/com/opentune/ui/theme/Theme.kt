@@ -260,25 +260,6 @@ fun ArabicFont.family(): FontFamily = when (this) {
     ArabicFont.NOTO_KUFI_ARABIC -> NotoKufiFamily
 }
 
-/** True while the app's words are in Arabic. */
-val isArabicUi: Boolean get() = com.opentune.i18n.Tr.language == "ar"
-
-/**
- * Arabic joins its letters, so it takes no letter spacing, and its marks reach further
- * above and below the line than Latin does, so lines get more room (centred, untrimmed).
- */
-fun TextStyle.forArabicUi(): TextStyle {
-    if (!isArabicUi) return this
-    return copy(
-        letterSpacing = 0.sp,
-        lineHeight = if (lineHeight.isSp) lineHeight * 1.15f else lineHeight,
-        lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
-            androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center,
-            androidx.compose.ui.text.style.LineHeightStyle.Trim.None,
-        ),
-    )
-}
-
 /** Large, heavy lyric lines, read at a glance from arm's length. */
 val LyricsTextStyle = TextStyle(
     fontFamily = Outfit,

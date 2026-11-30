@@ -221,4 +221,5 @@ export const arShell: Record<string, string> = {
   "In about:debugging, choose Load Temporary Add-on and select manifest.json in the new folder.": "في about:debugging اختر «تحميل إضافة مؤقتة» وحدّد manifest.json في المجلد الجديد.",
   "Come back to this page: the version above updates on its own.": "عُد إلى هذه الصفحة: سيتحدّث الإصدار أعلاه تلقائيًا.",
   "OpenTune Arabic · Web player": "OpenTune Arabic · مشغّل الويب",
+  "Pause {title}": "إيقاف {title} مؤقتًا",
 };

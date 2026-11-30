@@ -5,6 +5,9 @@
 package com.opentune.i18n
 
 object Tr {
+    /** The desktop is in English. */
+    val language: String = "en"
+
     fun t(english: String): String = english
 
     /** [template] with `{0}`, `{1}`… replaced by [args] in order. */

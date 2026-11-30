@@ -91,6 +91,8 @@ val sharedFromApp = listOf(
     "com/opentune/ui/components/Motion.kt",
     // Text and Icon as the shared files call them, translated through Tr (a desktop stand-in in src/shim).
     "com/opentune/ui/theme/AppText.kt",
+    // Right-to-left helpers the shared player and text files call.
+    "com/opentune/ui/theme/Bidi.kt",
 )
 
 /** core's BuildConfig, for the shared files that read it, with this build's version. */

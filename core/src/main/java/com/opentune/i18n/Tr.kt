@@ -85,9 +85,26 @@ object Tr {
         val text = context.assets.open("i18n/$tag.json").bufferedReader().use { it.readText() }
         val json = JSONObject(text)
         HashMap<String, String>(json.length() * 2).apply {
-            json.keys().forEach { key -> json.optString(key).takeIf { it.isNotEmpty() }?.let { put(key, it) } }
+            val rtl = tag in RTL_TAGS
+            json.keys().forEach { key ->
+                json.optString(key).takeIf { it.isNotEmpty() }?.let { put(key, if (rtl) isolateLatin(it) else it) }
+            }
         }
     }.onFailure { Log.w("Tr", "No translations for $tag", it) }.getOrDefault(emptyMap())
+
+    private val RTL_TAGS = setOf("ar", "fa", "ur")
+
+    private const val LRM = '\u200E'
+    private const val LATIN_TOKEN = "[A-Za-z0-9{}](?:[A-Za-z0-9{}.,:%+\\-'/&]*[A-Za-z0-9{}%])?"
+    private val LATIN_RUN = Regex("$LATIN_TOKEN(?: $LATIN_TOKEN)+")
+
+    /**
+     * Keeps "5 dB" or "Spotify Connect" reading left to right inside right-to-left text: the space
+     * between a number and Latin letters otherwise lets the bidi algorithm swap them ("dB 5").
+     * A left-to-right mark on each side makes the run its own direction.
+     */
+    internal fun isolateLatin(text: String): String =
+        LATIN_RUN.replace(text) { m -> if (m.value.any { it in 'A'..'Z' || it in 'a'..'z' }) "$LRM${m.value}$LRM" else m.value }
 
     /** For tests: translations given directly. */
     internal fun useTable(tag: String, entries: Map<String, String>) { table = entries; language = tag }

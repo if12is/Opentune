@@ -202,7 +202,7 @@ export function Sidebar() {
             {/* The wave alone, no tile: white on dark, it follows the label colour so it stays visible in light.
                 Folded, it stays as the rail's mark, and turns into the unfold button under the pointer. */}
             <LogoMark size={26} bare className="ot-side-mark flex-none text-primary" />
-            <span className="ot-side-wordmark-text type-[700_19px/24px] tracking-[-0.01em]">OpenTune Arabic</span>
+            <span className="ot-side-wordmark-text type-[700_17px/22px] tracking-[-0.01em]">OpenTune Arabic</span>
           </PrefetchLink>
           {/* Folds the sidebar to a rail of icons and back. Phones have the drawer instead. */}
           <button

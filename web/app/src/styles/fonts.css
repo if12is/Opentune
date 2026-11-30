@@ -33,3 +33,10 @@
 /* User content (titles, names) and numbers keep their own direction inside an RTL page. */
 bdi, [dir='ltr'].ot-num, .ot-num { unicode-bidi: isolate; }
 .ot-ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* The mini player's play and next keep their left-to-right order in a right-to-left page. */
+:root[dir='rtl'] .ot-mini > button:nth-child(2) { order: 3; }
+:root[dir='rtl'] .ot-mini > button:nth-child(3) { order: 2; }
+
+/* Content that sets its own direction (dir="auto") still lines up with the page: its alignment follows the page's direction. */
+[dir='auto'] { text-align: match-parent; }
