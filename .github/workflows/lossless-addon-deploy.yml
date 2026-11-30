@@ -102,7 +102,15 @@ jobs:
       - name: Verify deployed manifests and access controls
         env:
           ADDON_URL: ${{ steps.worker.outputs.url }}
-        run: node services/lossless-addon/verify-deployment.mjs
+        # A brand-new workers.dev address can take several minutes before its TLS certificate is served,
+        # so the check is retried for up to ~15 minutes before it is called a failure.
+        run: |
+          for attempt in $(seq 1 15); do
+            if node services/lossless-addon/verify-deployment.mjs; then exit 0; fi
+            echo "Attempt $attempt did not pass; waiting 60s"
+            sleep 60
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
