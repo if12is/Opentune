@@ -1,0 +1,34 @@
+name: Lossless add-on
+on:
+  push:
+    paths:
+      - 'services/lossless-addon/**'
+      - '.github/workflows/lossless-addon.yml'
+  pull_request:
+    paths:
+      - 'services/lossless-addon/**'
+      - '.github/workflows/lossless-addon.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lossless-addon-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test services/lossless-addon/*.test.mjs
+      - name: Check real Cloudflare crypto runtime
+        env:
+          ATTESTATION_TEST_FIXTURE: ${{ runner.temp }}/attestation-test-fixture.json
+          RUNTIME_MODULES: ${{ runner.temp }}/worker-runtime/node_modules
+        run: |
+          node services/lossless-addon/attestation.test.mjs
+          npm install --prefix "$RUNNER_TEMP/worker-runtime" --no-save miniflare@4 esbuild
+          node services/lossless-addon/check-worker-runtime.mjs

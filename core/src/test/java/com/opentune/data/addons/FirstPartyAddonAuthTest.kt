@@ -23,13 +23,11 @@ class FirstPartyAddonAuthTest {
         // No Context, AndroidKeyStore, network or token setup is needed for public sources.
     }
 
-    @Test fun bothOfOpenTunesServersNeedProof() {
-        for (origin in FirstPartyAddonAuth.ORIGINS) {
-            assertTrue(origin, FirstPartyAddonAuth.protects("$origin/netease/search?q=hello".toHttpUrl()))
-            assertFalse(origin, FirstPartyAddonAuth.protects("$origin/netease/manifest.json".toHttpUrl()))
-        }
-        assertTrue(FirstPartyAddonAuth.protects("https://addon-opentune.rethinknow.in/archive/stream/x".toHttpUrl()))
-        assertTrue(FirstPartyAddonAuth.protects("https://opentune-lossless-addon.create-a-new-site-with-sites.workers.dev/archive/stream/x".toHttpUrl()))
-        assertFalse(FirstPartyAddonAuth.protects("https://other.rethinknow.in/archive/stream/x".toHttpUrl()))
+    @Test fun onlyTheForkServerNeedsProof() {
+        assertTrue(FirstPartyAddonAuth.protects("https://opentune-arabic-lossless.if12is.workers.dev/archive/stream/x".toHttpUrl()))
+        assertTrue(FirstPartyAddonAuth.protects("https://opentune-arabic-lossless.if12is.workers.dev/netease/search?q=hello".toHttpUrl()))
+        assertFalse(FirstPartyAddonAuth.protects("https://opentune-arabic-lossless.if12is.workers.dev/netease/manifest.json".toHttpUrl()))
+        assertFalse(FirstPartyAddonAuth.protects("https://opentune-lossless-addon.create-a-new-site-with-sites.workers.dev/archive/stream/x".toHttpUrl()))
+        assertFalse(FirstPartyAddonAuth.protects("https://other.if12is.workers.dev/archive/stream/x".toHttpUrl()))
     }
 }

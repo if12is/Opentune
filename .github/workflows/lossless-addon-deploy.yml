@@ -1,0 +1,83 @@
+name: Deploy lossless add-on
+# Deploys the OpenTune Arabic lossless add-on Worker to the fork owner's
+# Cloudflare account (secrets CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/lossless-addon/**'
+      - '.github/workflows/lossless-addon-deploy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lossless-addon-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test adapters
+        run: node --test services/lossless-addon/*.test.mjs
+      - name: Resolve the app signing certificate pin
+        shell: bash
+        env:
+          CERT_VAR: ${{ vars.SIGNING_CERT_SHA256 }}
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          # Normalise "6D:44:..." / upper-case into the lower-case hex the Worker expects.
+          digest="$(printf '%s' "${CERT_VAR:-}" | tr -d ': \n\r' | tr 'A-F' 'a-f')"
+          if [ -z "$digest" ]; then
+            test -n "$KEYSTORE_BASE64" && test -n "$KEYSTORE_PASSWORD" && test -n "$KEY_ALIAS"
+            trap 'rm -f "$RUNNER_TEMP/attestation.keystore" "$RUNNER_TEMP/app-public.der"' EXIT
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/attestation.keystore"
+            keytool -exportcert -keystore "$RUNNER_TEMP/attestation.keystore" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" -file "$RUNNER_TEMP/app-public.der"
+            digest="$(sha256sum "$RUNNER_TEMP/app-public.der" | cut -d' ' -f1)"
+          fi
+          if ! printf '%s' "$digest" | grep -Eq '^[a-f0-9]{64}$'; then
+            echo '::error::SIGNING_CERT_SHA256 is not a SHA-256 digest.'
+            exit 1
+          fi
+          echo "APP_CERT_SHA256=$digest" >> "$GITHUB_ENV"
+      - name: Deploy Worker
+        id: worker
+        working-directory: services/lossless-addon
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo '::error::Cloudflare deployment credentials are not configured.'
+            exit 1
+          fi
+          npx --yes wrangler@4 deploy --var "APP_CERT_SHA256:$APP_CERT_SHA256" 2>&1 | tee "$RUNNER_TEMP/lossless-deploy.log"
+          node --input-type=module <<'JS'
+          import { readFileSync, appendFileSync } from 'node:fs';
+          const log = readFileSync(`${process.env.RUNNER_TEMP}/lossless-deploy.log`, 'utf8');
+          const url = log.match(/https:\/\/opentune-arabic-lossless\.[a-z0-9-]+\.workers\.dev\b/i)?.[0];
+          if (!url) throw new Error('Deployment did not report a workers.dev URL');
+          appendFileSync(process.env.GITHUB_OUTPUT, `url=${url}\n`);
+          for (const source of ['monochrome', 'archive', 'musopen', 'netease']) {
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${source}: ${url}/${source}/manifest.json\n\n`);
+          }
+          JS
+      - name: Verify deployed manifests and access controls
+        env:
+          ADDON_URL: ${{ steps.worker.outputs.url }}
+        run: node services/lossless-addon/verify-deployment.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lossless-deployment-report
+          path: lossless-deployment-report.json
+          if-no-files-found: ignore

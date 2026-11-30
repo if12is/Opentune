@@ -7,14 +7,23 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
+ * OpenTune Arabic's official lossless sources, served by the fork's own Cloudflare Worker
+ * (services/lossless-addon). They are built in, so they appear in Settings -> Audio -> Audio add-ons
+ * on first launch without pasting any URL. Monochrome is served but deliberately not offered.
  * Public owner-curated catalog. URLs are hidden in UI, not confidential network credentials.
  * Read each time the app comes to the front (at most every [EVERY_MS]), so a source the
  * owner turns off stops being asked within minutes on every phone that's in use.
  */
 object CommunityAddons {
-    private const val CONFIG = "https://if12is.github.io/Opentune/usage-config.json"
-    /** Hosts a published catalog may live on. None in the fork, so the owner-curated catalog is off until one is named here. */
-    private val CATALOG_HOSTS = emptySet<String>()
+    /** id, name, path on [FirstPartyAddonAuth.ORIGIN]. */
+    internal val OFFICIAL = listOf(
+        Triple("archive", "Internet Archive (FLAC)", "/archive/"),
+        Triple("musopen", "Musopen Classical (FLAC)", "/musopen/"),
+        Triple("netease", "NetEase (FLAC)", "/netease/"),
+    )
+    internal fun officialCatalog(): JSONObject = JSONObject().put("sources", org.json.JSONArray().apply {
+        OFFICIAL.forEach { (id, name, path) -> put(JSONObject().put("id", id).put("name", name).put("url", FirstPartyAddonAuth.ORIGIN + path).put("enabled", true)) }
+    })
     private val mutex = Mutex()
     private var lastCheck = 0L
     private const val EVERY_MS = 10 * 60_000L
@@ -27,12 +36,7 @@ object CommunityAddons {
                 val managed = com.opentune.data.config.RemoteConfig.current.sources
                 val document = if (managed != null) JSONObject().put("sources", org.json.JSONArray().apply {
                     managed.forEach { put(JSONObject().put("id", it.id).put("name", it.name).put("url", it.url).put("enabled", it.enabled)) }
-                }) else {
-                    val config = JSONObject(AddonHttp.bytes(CONFIG, 8192, false).toString(Charsets.UTF_8))
-                    val base = AddonProtocol.url(config.getString("apiBase"))
-                    require(base.host in CATALOG_HOSTS)
-                    JSONObject(AddonHttp.bytes(base.newBuilder().encodedPath("/v1/addons").build().toString(), 65536, false).toString(Charsets.UTF_8))
-                }
+                }) else officialCatalog()
                 val sources = document.getJSONArray("sources")
                 require(sources.length() <= 20)
                 val incoming = mutableListOf<AudioAddon>()
