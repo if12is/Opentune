@@ -70,7 +70,7 @@ function Artists({ artists }: { artists: ArtistRef[] }) {
         const href = artistHref(artist.id);
         return (
           <span key={`${artist.name}-${i}`}>
-            {i > 0 && ', '}
+            {i > 0 && t(', ')}
             {href ? (
               <PrefetchLink to={href} className={link}>
                 {artist.name}
@@ -146,7 +146,7 @@ function Row({ track, variant, position, fallbackArtwork, onPlayRow }: RowProps)
             className={`absolute inset-0 grid place-items-center rounded-artwork-sm opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 group-data-unavailable/row:hidden ${
               variant === 'playlist' ? 'bg-lockup-hover text-white' : 'text-primary'
             }`}
-            aria-label={playing ? `Pause ${track.title}` : `Play ${track.title}`}
+            aria-label={playing ? t('Pause {title}', { title: track.title }) : t('Play {title}', { title: track.title })}
             onClick={onPlay}
             disabled={!!unavailable}
           >
@@ -157,11 +157,11 @@ function Row({ track, variant, position, fallbackArtwork, onPlayRow }: RowProps)
           className={`flex min-w-0 flex-col ${dimmed} group-data-[unavailable=matching]/row:animate-matching motion-reduce:group-data-[unavailable=matching]/row:animate-none`}
         >
           <div className="flex min-w-0 items-center">
-            <span className="truncate type-body text-primary">{track.title}</span>
+            <span className="truncate type-body text-primary" dir="auto">{track.title}</span>
             {track.explicit && <ExplicitBadge />}
           </div>
           {variant === 'album' && track.artists.length > 0 && (
-            <div className="truncate type-callout">
+            <div className="truncate type-callout" dir="auto">
               <Artists artists={track.artists} />
             </div>
           )}
@@ -170,12 +170,12 @@ function Row({ track, variant, position, fallbackArtwork, onPlayRow }: RowProps)
       {variant === 'playlist' && (
         <>
           <div className={`${secondary} ${dimmed}`}>
-            <span className="truncate type-body">
+            <span className="truncate type-body" dir="auto">
               <Artists artists={track.artists} />
             </span>
           </div>
           <div className={`${tertiary} ${dimmed}`}>
-            <span className="truncate type-body">
+            <span className="truncate type-body" dir="auto">
               {track.album &&
                 (albumHref(track.album.id) ? (
                   <PrefetchLink to={albumHref(track.album.id)!} className={link}>

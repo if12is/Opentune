@@ -115,17 +115,17 @@ export function DetailHeader({ info, onPlay, onShuffle, canPlay, extra, motion, 
           )}
         </div>
         <div className="ot-detail-text flex flex-col pt-[37px] [grid-area:headings] max-md:items-center max-md:pt-5">
-          <h1 ref={title} className="flex items-center type-large-title-emphasized leading-[30px] max-md:justify-center">
+          <h1 ref={title} dir="auto" className="flex items-center type-large-title-emphasized leading-[30px] max-md:justify-center">
             {info.title}
             {info.explicit && <ExplicitBadge size={16} />}
           </h1>
           {info.artists.length > 0 && (
-            <div className="type-large-title leading-[30px] text-primary">
+            <div className="type-large-title leading-[30px] text-primary" dir="auto">
               {info.artists.map((artist, i) => {
                 const href = artistHref(artist.id);
                 return (
                   <span key={`${artist.name}-${i}`}>
-                    {i > 0 && ', '}
+                    {i > 0 && t(', ')}
                     {href ? (
                       <PrefetchLink to={href} className="ot-link">
                         {artist.name}
@@ -138,11 +138,11 @@ export function DetailHeader({ info, onPlay, onShuffle, canPlay, extra, motion, 
               })}
             </div>
           )}
-          <div className="mt-1 type-callout-emphasized text-secondary">{[info.subtitle, info.meta].filter(Boolean).join(' · ')}</div>
+          <div className="mt-1 type-callout-emphasized text-secondary"><bdi>{[info.subtitle, info.meta].filter(Boolean).join(' · ')}</bdi></div>
         </div>
         {info.description && (
           <div className="mt-4 flex max-w-[440px] items-end self-start type-body-tall text-secondary [grid-area:description] max-md:mt-5">
-            <p className={expanded ? 'min-w-0' : 'min-w-0 line-clamp-3'}>
+            <p dir="auto" className={expanded ? 'min-w-0' : 'min-w-0 line-clamp-3'}>
               {info.description}
             </p>
             {!expanded && info.description.length > 180 && (

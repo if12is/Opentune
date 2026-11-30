@@ -51,9 +51,9 @@ export default function AlbumPage() {
         source={context.source}
       />
       <footer className={detailFooter}>
-        <p>{data.subtitle}</p>
-        <p>{data.meta}</p>
-        {artists && <p>{artists}</p>}
+        <p><bdi>{data.subtitle}</bdi></p>
+        <p><bdi>{data.meta}</bdi></p>
+        {artists && <p dir="auto">{artists}</p>}
       </footer>
       {data.more.length > 0 && (
         // "More By" and friends sit on the alternate shelf background (report §3, section--alternate).

@@ -422,4 +422,6 @@ export const arPages: Record<string, string> = {
   "Loading": "جارٍ التحميل",
   "Show current track": "عرض المقطع الحالي",
   "Show everything": "عرض كل شيء",
+  "your Spotify playlists": "قوائم سبوتيفاي الخاصة بك",
+  "Accounts": "الحسابات",
 };

@@ -180,7 +180,7 @@ export function SearchField({ initial, onSearch }: { initial: string; onSearch: 
                     />
                   </div>
                   <div className="flex min-w-0 flex-col">
-                    <span className="truncate type-body">{option.item.title}</span>
+                    <span className="truncate type-body" dir="auto">{option.item.title}</span>
                     <span className="mt-px truncate type-callout text-secondary group-data-active/option:text-white">{option.item.subtitle || kindLabel(option.item.kind)}</span>
                   </div>
                 </>

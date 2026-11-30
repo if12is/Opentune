@@ -90,7 +90,7 @@ export default function AudioAddonsPage() {
       <form className={`${settingsUi.group} p-4`} onSubmit={e => { e.preventDefault(); add(); }}>
         <label htmlFor="addon-url" className="sr-only">{t('Source URL')}</label>
         <div className="flex flex-wrap gap-2">
-          <input id="addon-url" type="url" required value={url} onChange={e => setUrl(e.target.value)} placeholder={t('https://your-addon.example/manifest.json')} className="ot-field min-w-0 flex-[1_1_240px]" />
+          <input id="addon-url" type="url" dir="ltr" required value={url} onChange={e => setUrl(e.target.value)} placeholder={t('https://your-addon.example/manifest.json')} className="ot-field min-w-0 flex-[1_1_240px]" />
           <button className="ot-allow !mt-0 flex-none !px-5 !py-2 disabled:opacity-50" disabled={busy || !url}>{busy ? t('Checking…') : t('Add')}</button>
         </div>
         <p className="mt-3 type-callout text-secondary">

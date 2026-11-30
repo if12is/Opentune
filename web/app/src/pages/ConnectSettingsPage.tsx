@@ -75,6 +75,7 @@ export default function ConnectSettingsPage() {
             <input
               className={`${field} max-w-60`}
               aria-label={t('This browser’s name')}
+              dir="auto"
               value={name}
               maxLength={40}
               onChange={(e) => setName(e.currentTarget.value)}

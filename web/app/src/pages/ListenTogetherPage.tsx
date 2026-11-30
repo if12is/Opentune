@@ -56,7 +56,7 @@ function StartOrJoin({ invite }: { invite: string | null }) {
       </p>
       <section className={`${settingsUi.group} p-4`}>
         <label className="mb-1.5 block type-callout-emphasized text-secondary" htmlFor="together-name">{t('Your name')}</label>
-        <input id="together-name" className={`${field} w-full`} value={name} maxLength={30} placeholder={t('How others see you')} onChange={(e) => setName(e.currentTarget.value)} />
+        <input id="together-name" className={`${field} w-full`} dir="auto" value={name} maxLength={30} placeholder={t('How others see you')} onChange={(e) => setName(e.currentTarget.value)} />
       </section>
       {invite ? (
         <section className={`${settingsUi.group} mt-4 flex flex-col items-center gap-3 p-6 text-center`}>
@@ -192,7 +192,7 @@ function Chat({ view }: { view: RoomView }) {
           )}
         </ol>
         <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); say(text); setText(''); }}>
-          <input className={field} value={text} maxLength={300} placeholder={t('Say something')} aria-label={t('Message')} onChange={(e) => setText(e.currentTarget.value)} />
+          <input className={field} dir="auto" value={text} maxLength={300} placeholder={t('Say something')} aria-label={t('Message')} onChange={(e) => setText(e.currentTarget.value)} />
           <button className={primary} aria-label={t('Send')} disabled={!text.trim()}><Send size={16} className="rtl:-scale-x-100" /></button>
         </form>
       </section>

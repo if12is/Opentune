@@ -28,7 +28,7 @@ function Byline({ item }: { item: MusicItem }) {
         const href = artistHref(artist.id);
         return (
           <span key={`${artist.name}-${i}`}>
-            {i > 0 && ', '}
+            {i > 0 && t(', ')}
             {href ? (
               <PrefetchLink to={href} className="ot-link">
                 {artist.name}
@@ -94,7 +94,7 @@ export function SquareLockup({ item, width = 220 }: { item: MusicItem; width?: n
     <div className={`${lockup} group/card`} onContextMenu={playable ? context.onContextMenu : collection.onContextMenu}>
       <LockupArtwork item={item} width={width} aspect={1} />
       <div className={caption}>
-        <div className={title}>
+        <div className={title} dir="auto">
           {href ? (
             <PrefetchLink to={href} className="ot-link">
               {item.title}
@@ -105,7 +105,7 @@ export function SquareLockup({ item, width = 220 }: { item: MusicItem; width?: n
           {item.explicit && <ExplicitBadge />}
           {playable && <TrackMenu track={item} className={cardMenu} />}
         </div>
-        <div className={subtitle}>
+        <div className={subtitle} dir="auto">
           <Byline item={item} />
         </div>
       </div>
@@ -122,12 +122,12 @@ export function VideoLockup({ item, width = 300 }: { item: MusicItem; width?: nu
     <div className={`${lockup} group/card`} onContextMenu={context.onContextMenu}>
       <LockupArtwork item={item} width={width} aspect={16 / 9} />
       <div className={caption}>
-        <div className={title}>
+        <div className={title} dir="auto">
           <span>{item.title}</span>
           {item.explicit && <ExplicitBadge />}
           <TrackMenu track={item} className={cardMenu} />
         </div>
-        <div className={subtitle}>{item.subtitle}</div>
+        <div className={subtitle} dir="auto">{item.subtitle}</div>
       </div>
       {context.menu}
     </div>
