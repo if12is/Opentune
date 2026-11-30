@@ -129,6 +129,7 @@ internal object Addons {
     /** Where the website says the owner's server is; the catalog is only ever read from one of these. */
     /** OpenTune Arabic's built-in lossless sources, from the fork's own Cloudflare Worker (services/lossless-addon). */
     internal val BUILT_IN: List<Published> = listOf(
+        Published("monochrome", "Monochrome (FLAC)", "${AddonPairing.OFFICIAL}/monochrome/manifest.json", true),
         Published("archive", "Internet Archive (FLAC)", "${AddonPairing.OFFICIAL}/archive/manifest.json", true),
         Published("musopen", "Musopen Classical (FLAC)", "${AddonPairing.OFFICIAL}/musopen/manifest.json", true),
         Published("netease", "NetEase (FLAC)", "${AddonPairing.OFFICIAL}/netease/manifest.json", true),

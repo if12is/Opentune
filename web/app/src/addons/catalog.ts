@@ -13,21 +13,22 @@ const REFRESH_MS = 15 * 60_000;
 
 export type Published = { id: string; name: string; url: string; enabled?: boolean };
 
-/** The publisher's own servers. Their /monochrome/ manifest, and the root one that aliases it, are no longer offered. */
+/** The publisher's own servers. The root manifest only aliases /monochrome/, so it is not offered twice. */
 const OWN_HOSTS = [...CATALOG_HOSTS, new URL(OFFICIAL_ADDON).hostname];
 
-/** OpenTune Arabic's built-in lossless sources (Monochrome is served by the Worker but deliberately not offered). Used when no catalog is configured. */
+/** OpenTune Arabic's built-in lossless sources (Monochrome first). Used when no catalog is configured. */
 export const BUILT_IN: Published[] = [
+  { id: 'monochrome', name: 'Monochrome (FLAC)', url: `${OFFICIAL_ADDON}/monochrome/manifest.json` },
   { id: 'archive', name: 'Internet Archive (FLAC)', url: `${OFFICIAL_ADDON}/archive/manifest.json` },
   { id: 'musopen', name: 'Musopen Classical (FLAC)', url: `${OFFICIAL_ADDON}/musopen/manifest.json` },
   { id: 'netease', name: 'NetEase (FLAC)', url: `${OFFICIAL_ADDON}/netease/manifest.json` },
 ];
 
-/** A Monochrome source saved before it was removed: dropped from the list, so songs play from the others. */
+/** The root manifest, an alias of /monochrome/: dropped from the list so the same source isn't shown twice. */
 export function isRetiredSource(url: string): boolean {
   try {
     const u = new URL(url);
-    return u.protocol === 'https:' && OWN_HOSTS.includes(u.hostname) && (u.pathname === '/monochrome/manifest.json' || u.pathname === '/manifest.json');
+    return u.protocol === 'https:' && OWN_HOSTS.includes(u.hostname) && u.pathname === '/manifest.json';
   } catch {
     return false;
   }

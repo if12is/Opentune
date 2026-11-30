@@ -9,7 +9,7 @@ import org.json.JSONObject
 /**
  * OpenTune Arabic's official lossless sources, served by the fork's own Cloudflare Worker
  * (services/lossless-addon). They are built in, so they appear in Settings -> Audio -> Audio add-ons
- * on first launch without pasting any URL. Monochrome is served but deliberately not offered.
+ * on first launch without pasting any URL. Monochrome comes first: the widest catalogue of the four.
  * Public owner-curated catalog. URLs are hidden in UI, not confidential network credentials.
  * Read each time the app comes to the front (at most every [EVERY_MS]), so a source the
  * owner turns off stops being asked within minutes on every phone that's in use.
@@ -17,6 +17,7 @@ import org.json.JSONObject
 object CommunityAddons {
     /** id, name, path on [FirstPartyAddonAuth.ORIGIN]. */
     internal val OFFICIAL = listOf(
+        Triple("monochrome", "Monochrome (FLAC)", "/monochrome/"),
         Triple("archive", "Internet Archive (FLAC)", "/archive/"),
         Triple("musopen", "Musopen Classical (FLAC)", "/musopen/"),
         Triple("netease", "NetEase (FLAC)", "/netease/"),

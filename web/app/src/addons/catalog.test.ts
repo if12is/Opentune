@@ -5,14 +5,15 @@ import { isRetiredSource, mergeCatalog, publishedOf } from './catalog';
 
 describe('published sources', () => {
   const mine = { id: 'm1', name: 'Mine', url: 'https://mine.example/manifest.json', enabled: true };
-  it('drops the retired Monochrome sources and keeps the rest of OpenTune’s and the listener’s own', () => {
-    for (const url of ['https://addon.example.test/monochrome/manifest.json', 'https://addon.example.test/manifest.json',
-      'https://lossless.example.test/monochrome/manifest.json']) expect(isRetiredSource(url)).toBe(true);
-    for (const url of ['https://addon.example.test/archive/manifest.json', 'https://other.example/monochrome/manifest.json', 'not a url'])
+  it('drops only the root alias of Monochrome and keeps the rest of OpenTune’s and the listener’s own', () => {
+    for (const url of ['https://addon.example.test/manifest.json', 'https://lossless.example.test/manifest.json']) expect(isRetiredSource(url)).toBe(true);
+    for (const url of ['https://addon.example.test/monochrome/manifest.json', 'https://addon.example.test/archive/manifest.json', 'https://other.example/manifest.json', 'not a url'])
       expect(isRetiredSource(url)).toBe(false);
     const saved = { id: 'admin:mono', name: 'Monochrome', url: 'https://addon.example.test/monochrome/manifest.json', enabled: true, admin: true };
     const merged = mergeCatalog([saved, mine], [{ id: 'mono', name: 'Monochrome', url: saved.url }, { id: 'arc', name: 'Archive', url: 'https://addon.example.test/archive/manifest.json' }]);
-    expect(merged.map((s) => s.id)).toEqual(['m1', 'admin:arc']);
+    expect(merged.map((s) => s.id)).toEqual(['admin:mono', 'm1', 'admin:arc']);
+    const withRoot = mergeCatalog([mine], [{ id: 'root', name: 'Alias', url: 'https://addon.example.test/manifest.json' }]);
+    expect(withRoot.map((s) => s.id)).toEqual(['m1']);
   });
   it('applies owner pauses without changing personal sources or the listener switch', () => {
     const source = { id: 'a', name: 'A', url: 'https://a.example/manifest.json', enabled: false };
