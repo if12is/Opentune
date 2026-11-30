@@ -47,6 +47,28 @@ jobs:
             exit 1
           fi
           echo "APP_CERT_SHA256=$digest" >> "$GITHUB_ENV"
+      # The Worker's address is <worker>.<account subdomain>.workers.dev. An account has to register its
+      # subdomain once; if it never did, register `if12is` (the name the app is built for) before deploying.
+      - name: Make sure the account has its workers.dev subdomain
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WANT: if12is
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          current="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | python3 -c 'import json,sys; print((json.load(sys.stdin).get("result") or {}).get("subdomain") or "")')"
+          if [ -z "$current" ]; then
+            echo "No workers.dev subdomain yet; registering $WANT"
+            curl -fsS -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data "{\"subdomain\":\"$WANT\"}" "$api" > /dev/null
+            current="$WANT"
+          fi
+          echo "workers.dev subdomain: $current"
+          if [ "$current" != "$WANT" ]; then
+            echo "::error::The account's workers.dev subdomain is '$current', but the apps are built for '$WANT' (see FirstPartyAddonAuth.kt, web verification.ts, desktop Addons.kt)."
+            exit 1
+          fi
       - name: Deploy Worker
         id: worker
         working-directory: services/lossless-addon

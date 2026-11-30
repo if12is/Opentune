@@ -1,0 +1,2 @@
+• Monochrome is back as a built-in lossless source, first in the list
+• The lossless server now sets itself up on Cloudflare, so the built-in sources answer
