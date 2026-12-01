@@ -1,0 +1,4 @@
+• Signal path dialog fully in Arabic, with the rail and rows reading correctly right to left
+• "How it was chosen" redesigned: each source shows a status pill and a translated reason
+• Website on phones: top bar plus a bottom tab bar, like an app
+• Browser extension pages in Arabic
