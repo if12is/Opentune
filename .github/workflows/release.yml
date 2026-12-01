@@ -103,7 +103,14 @@ jobs:
           OPENTUNE_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
           OPENTUNE_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           OPENTUNE_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
+        # Robolectric downloads Android jars from Maven while the tests run; a network hiccup there
+        # fails a test that has nothing wrong with it, so the build is tried up to three times.
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon testDebugUnitTest assembleRelease; then exit 0; fi
+            echo "Build attempt $attempt failed"
+          done
+          exit 1
 
       - name: Verify APK signing identity and version
         if: steps.version.outputs.skip != 'true'
