@@ -63,7 +63,7 @@ class SignalPathScreenshotTest {
         compose.mainClock.advanceTimeBy(800)
         compose.onNodeWithText("Audio Format Details").assertIsDisplayed()
         compose.onNodeWithText("HI-RES LOSSLESS").assertIsDisplayed()
-        compose.onNodeWithText("24-bit • 44.1 kHz").assertIsDisplayed()
+        compose.onNodeWithText("\u200E24-bit\u200E • 44.1 kHz").assertIsDisplayed()
         val sheet = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
         val image = android.graphics.Bitmap.createBitmap(sheet.width, sheet.height, android.graphics.Bitmap.Config.ARGB_8888)
         sheet.draw(android.graphics.Canvas(image))

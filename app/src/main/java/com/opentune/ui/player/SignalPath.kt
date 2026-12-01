@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
+import com.opentune.ui.theme.isArabicUi
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -109,6 +110,7 @@ fun SignalPathDialog(format: AudioFormatInfo?, onDismiss: () -> Unit, song: com.
     val trackRate = pipe.outputSampleRateHz ?: rate
     val resampled = trackRate != null && mixerRate != null && trackRate != mixerRate
 
+    val tr = com.opentune.i18n.Tr
     val dspStages = buildList {
         if (eq.enabled) add("Equalizer")
         if (sound.bassBoost > 0) add("Bass boost")
@@ -117,7 +119,8 @@ fun SignalPathDialog(format: AudioFormatInfo?, onDismiss: () -> Unit, song: com.
         else if (sound.eightD != com.opentune.data.settings.EightD.OFF) add("8D")
         if (pb.clarity) add("Clarity")
         if (eq.balance != 0f) add("Balance")
-    }
+    }.map(tr::t)
+    val pcmFormat = if (pb.floatOutput) "Float32" else tr.t("16-bit PCM")
 
     val stages = listOf(
         Stage(
@@ -125,12 +128,12 @@ fun SignalPathDialog(format: AudioFormatInfo?, onDismiss: () -> Unit, song: com.
             emptyList(),
             content = {
                 TrackInfo(
-                    source = source?.provider?.removePrefix("YouTube · ") ?: "Waiting for the stream",
+                    source = source?.provider?.let { tr.t(it).removePrefix("YouTube \u00B7 ") } ?: tr.t("Waiting for the stream"),
                     specs = listOfNotNull(
                         codec,
-                        if (isLossless) bits?.let { "$it-bit" } else null,
+                        if (isLossless) bits?.let { "\u200E$it-bit\u200E" } else null,
                         rate?.let(::khz),
-                        kbps?.takeIf { it > 0 }?.let { com.opentune.i18n.Tr.f("{0} kbps", it) },
+                        kbps?.takeIf { it > 0 }?.let { tr.f("{0} kbps", it) },
                         channels?.let(::channelLabel),
                     ),
                     pcmKbps = pcmKbps,
@@ -141,53 +144,53 @@ fun SignalPathDialog(format: AudioFormatInfo?, onDismiss: () -> Unit, song: com.
         Stage(
             Icons.Rounded.Memory, "Decoder",
             listOfNotNull(
-                "Decoder Name" to (pipe.decoderName ?: if (pipe.offload) "Hardware offload" else "Starting…"),
+                "Decoder Name" to (pipe.decoderName ?: tr.t(if (pipe.offload) "Hardware offload" else "Starting…")),
                 pipe.decoderOutput?.let { "Format" to it },
             ),
         ),
         Stage(
             Icons.Rounded.Tune, "Resampler",
             listOf(
-                "I/O Rate" to (if (trackRate != null) "${khz(trackRate)} → ${khz(mixerRate ?: trackRate)}" else "Unknown"),
-                "Type" to if (resampled) "Android mixer resampler" else "None",
-                "Cutoff" to "—",
-                "Quality" to if (resampled) "Resampled" else "Passthrough",
+                "I/O Rate" to (if (trackRate != null) tr.f("{0} \u2192 {1}", khz(trackRate), khz(mixerRate ?: trackRate)) else tr.t("Unknown")),
+                "Type" to tr.t(if (resampled) "Android mixer resampler" else "None"),
+                "Cutoff" to "\u2014",
+                "Quality" to tr.t(if (resampled) "Resampled" else "Passthrough"),
             ),
         ),
         Stage(
             Icons.Rounded.GraphicEq, "DSP",
             listOfNotNull(
-                "PCM Format" to if (pb.floatOutput) "Float32" else "16-bit PCM",
-                "Effects" to (if (dspStages.isEmpty()) "Bypassed" else dspStages.joinToString(", ")),
-                "Tempo" to (if (sound.speed == 1f && sound.pitch == 1f) "1.00x" else "%.2fx speed, %.2fx pitch".format(Locale.ROOT, sound.speed, sound.pitch)),
+                "PCM Format" to pcmFormat,
+                "Effects" to (if (dspStages.isEmpty()) tr.t("Bypassed") else dspStages.joinToString(if (isArabicUi) "\u060C " else ", ")),
+                "Tempo" to (if (sound.speed == 1f && sound.pitch == 1f) "1.00x" else tr.f("{0}x speed, {1}x pitch", String.format(Locale.ROOT, "%.2f", sound.speed), String.format(Locale.ROOT, "%.2f", sound.pitch))),
                 "Loudness" to when {
-                    !pb.loudnessNormalization -> "Off"
-                    lossless != null -> "Not measured for this master"
-                    speakerHold && (gain ?: 0f) > 0.05f -> "%+.1f dB, phone speaker".format(Locale.ROOT, gain)
-                    speakerHold -> "Full level on the phone speaker"
-                    gain == null -> "Measuring"
-                    else -> "%+.1f dB".format(Locale.ROOT, gain)
+                    !pb.loudnessNormalization -> tr.t("Off")
+                    lossless != null -> tr.t("Not measured for this master")
+                    speakerHold && (gain ?: 0f) > 0.05f -> tr.f("{0} dB, phone speaker", String.format(Locale.ROOT, "%+.1f", gain))
+                    speakerHold -> tr.t("Full level on the phone speaker")
+                    gain == null -> tr.t("Measuring")
+                    else -> tr.f("{0} dB", String.format(Locale.ROOT, "%+.1f", gain))
                 },
-                "Dither" to if (pb.floatOutput) "Bypassed (float)" else "TPDF, noise shaped",
-                "System effects" to if (pb.systemEffects) "Open" else "Closed",
-                pipe.bufferMs?.let { ms -> "Buffer" to com.opentune.i18n.Tr.f("{0} ms", ms) + (pipe.bufferFrames?.let { com.opentune.i18n.Tr.f(" ({0} frames)", it) } ?: "") },
+                "Dither" to tr.t(if (pb.floatOutput) "Bypassed (float)" else "TPDF, noise shaped"),
+                "System effects" to tr.t(if (pb.systemEffects) "Open" else "Closed"),
+                pipe.bufferMs?.let { ms -> "Buffer" to (pipe.bufferFrames?.let { tr.f("{0} ms ({1} frames)", ms, it) } ?: tr.f("{0} ms", ms)) },
             ),
         ),
         Stage(
             if (route == OutputRoute.PHONE) Icons.Rounded.Speaker else route.icon,
             "Output",
             listOfNotNull(
-                "Device" to device,
-                "AudioTrack" to listOfNotNull(pipe.outputEncoding ?: if (pb.floatOutput) "Float32" else "16-bit PCM", trackRate?.let(::khz)).joinToString(" / "),
-                mixerRate?.let { "System" to com.opentune.i18n.Tr.f("AudioFlinger mixer, {0}", khz(it)) },
+                "Device" to tr.t(device),
+                "AudioTrack" to listOfNotNull(pipe.outputEncoding?.let(tr::t) ?: pcmFormat, trackRate?.let(::khz)).joinToString(" / "),
+                mixerRate?.let { "System" to tr.f("AudioFlinger mixer, {0}", khz(it)) },
                 when (val bp = bitPerfect) {
-                    is BitPerfectUsb.Status.Active -> "Bit-perfect" to com.opentune.i18n.Tr.f("{0}, {1} {2}-bit", bp.device, khz(bp.sampleRate), bp.bits)
-                    is BitPerfectUsb.Status.NoMatch -> "Bit-perfect" to com.opentune.i18n.Tr.f("DAC lacks {0}", khz(bp.sampleRate))
-                    BitPerfectUsb.Status.NoDac -> "Bit-perfect" to "Waiting for a USB DAC"
-                    BitPerfectUsb.Status.Unsupported -> "Bit-perfect" to "Needs Android 14"
+                    is BitPerfectUsb.Status.Active -> "Bit-perfect" to tr.f("{0}, {1} {2}-bit", bp.device, khz(bp.sampleRate), bp.bits)
+                    is BitPerfectUsb.Status.NoMatch -> "Bit-perfect" to tr.f("DAC lacks {0}", khz(bp.sampleRate))
+                    BitPerfectUsb.Status.NoDac -> "Bit-perfect" to tr.t("Waiting for a USB DAC")
+                    BitPerfectUsb.Status.Unsupported -> "Bit-perfect" to tr.t("Needs Android 14")
                     BitPerfectUsb.Status.Off -> null
                 },
-                if (volume != null && maxVolume != null) "Volume" to com.opentune.i18n.Tr.f("{0} of {1}", volume, maxVolume) else null,
+                if (volume != null && maxVolume != null) "Volume" to tr.f("{0} of {1}", volume, maxVolume) else null,
             ),
         ),
     )
@@ -220,34 +223,10 @@ private data class Stage(
     val content: (@Composable () -> Unit)? = null,
 )
 
-/** What one source said about the song: who, what, and how it went. */
-internal data class SourceAnswer(val who: String?, val said: String, val outcome: Outcome) {
-    enum class Outcome { CHOSEN, NONE, TROUBLE }
-}
-
-/**
- * The lines of a "picked" report as answers: "Qobuz: no matching recording"
- * is Qobuz saying no; a line with no name before a colon stands on its own.
- * The add-ons' summary line is named as theirs.
- */
-internal fun sourceAnswers(detail: String): List<SourceAnswer> = detail.lines().map { it.trim() }.filter { it.isNotEmpty() }.map { line ->
-    val m = Regex("""^([^:]{1,40}):\s+(.+)$""").find(line)
-    val who = m?.groupValues?.get(1)?.let { if (it == "FLAC") "Add-ons" else it }
-    val said = m?.groupValues?.get(2) ?: line
-    val lower = said.lowercase(Locale.ROOT)
-    val outcome = when {
-        listOf("verified", "selected", "picked", "higher quality", "switched").any { it in lower } && "no verified" !in lower -> SourceAnswer.Outcome.CHOSEN
-        listOf("rate limit", "http", "timed out", "time out", "error", "didn't answer", "did not answer", "couldn't", "failed", "unreachable", "refused")
-            .any { it in lower } -> SourceAnswer.Outcome.TROUBLE
-        else -> SourceAnswer.Outcome.NONE
-    }
-    SourceAnswer(who, said.replaceFirstChar { it.uppercase() }, outcome)
-}
-
 /**
  * Track info, laid out to scan: the source large, the format as small chips,
- * then what each source answered when the stream was picked, one per row with
- * a dot for how it went.
+ * then what each source answered when the stream was picked, one row each with
+ * a status pill for how it went and its reason underneath.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -288,27 +267,55 @@ private fun TrackInfo(source: String, specs: List<String>, pcmKbps: Long?, picke
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
                     .background(colors.onSurface.copy(alpha = 0.05f))
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+                    .border(1.dp, colors.outlineVariant.copy(alpha = 0.4f), androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
             ) {
-                answers.forEach { a ->
-                    Row(verticalAlignment = Alignment.Top) {
-                        val dot = when (a.outcome) {
-                            SourceAnswer.Outcome.CHOSEN -> Color(0xFF4ADE80)
-                            SourceAnswer.Outcome.TROUBLE -> Color(0xFFFBBF24)
-                            SourceAnswer.Outcome.NONE -> colors.onSurfaceVariant.copy(alpha = 0.6f)
-                        }
-                        Box(Modifier.padding(top = 6.dp).size(8.dp).clip(CircleShape).background(dot))
-                        Column(Modifier.padding(start = 10.dp)) {
-                            if (a.who != null) Text(a.who, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-                            Text(a.said, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                        }
-                    }
+                answers.forEachIndexed { i, a ->
+                    if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = colors.outlineVariant.copy(alpha = 0.35f))
+                    SourceRow(a)
                 }
             }
         }
+    }
+}
+
+/** One source: its name with a pill for how it went, and the reason under it, wrapping as far as it needs. */
+@Composable
+private fun SourceRow(a: SourceAnswer) {
+    val colors = MaterialTheme.colorScheme
+    val tone = when (a.outcome) {
+        SourceAnswer.Outcome.CHOSEN -> Color(0xFF4ADE80)
+        SourceAnswer.Outcome.TROUBLE -> Color(0xFFFBBF24)
+        SourceAnswer.Outcome.NONE -> colors.onSurface.copy(alpha = 0.7f)
+    }
+    val status = when (a.outcome) {
+        SourceAnswer.Outcome.CHOSEN -> "Used"
+        SourceAnswer.Outcome.TROUBLE -> "Problem"
+        SourceAnswer.Outcome.NONE -> "No match"
+    }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(3.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                a.who?.let(SourceReport::name) ?: a.reason(),
+                Modifier.weight(1f),
+                style = if (a.who != null) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodySmall,
+                fontWeight = if (a.who != null) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (a.who != null) colors.onSurface else colors.onSurfaceVariant,
+            )
+            Row(
+                Modifier
+                    .padding(start = 8.dp)
+                    .clip(CircleShape)
+                    .background(tone.copy(alpha = 0.16f))
+                    .padding(horizontal = 9.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(6.dp).clip(CircleShape).background(tone))
+                Text(status, Modifier.padding(start = 5.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = tone, maxLines = 1)
+            }
+        }
+        if (a.who != null) Text(a.reason(), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
     }
 }
 
@@ -359,7 +366,7 @@ private fun Timeline(stages: List<Stage>) {
             .onPlaced { box[0] = it }
             .drawWithContent {
                 val centres = stages.indices.map { nodeY[it] ?: return@drawWithContent drawContent() }
-                val cx = RAIL_WIDTH.toPx() / 2f
+                val cx = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - RAIL_WIDTH.toPx() / 2f else RAIL_WIDTH.toPx() / 2f
                 val r = NODE_SIZE.toPx() / 2f
                 // The rail, stopping at each ring.
                 for (i in 0 until centres.lastIndex) {
@@ -506,7 +513,7 @@ private fun StageRow(stage: Stage, last: Boolean, reportNodeY: (LayoutCoordinate
             }
             Column(Modifier.padding(start = 10.dp, top = 20.dp, bottom = 16.dp)) {
                 Text(
-                    stage.title.uppercase(Locale.ROOT),
+                    com.opentune.i18n.Tr.t(stage.title).uppercase(Locale.ROOT),
                     style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 1.sp),
                     fontWeight = FontWeight.SemiBold,
                     color = colors.onSurfaceVariant,
@@ -514,10 +521,12 @@ private fun StageRow(stage: Stage, last: Boolean, reportNodeY: (LayoutCoordinate
                 )
                 stage.content?.invoke()
                 stage.rows.forEach { (label, value) ->
+                    // Label, colon and value as one run of text, each in its own language: the label and its
+                    // colon are translated together, and the value's Latin figures are kept left to right.
                     Text(
                         buildAnnotatedString {
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = colors.onSurface)) { append("$label: ") }
-                            withStyle(SpanStyle(color = colors.onSurface.copy(alpha = 0.92f))) { append(value) }
+                            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = colors.onSurface)) { append(com.opentune.i18n.Tr.t(label) + (if (isArabicUi) "\u200F: " else ": ")) }
+                            withStyle(SpanStyle(color = colors.onSurface.copy(alpha = 0.92f))) { append(com.opentune.i18n.Tr.isolate(value)) }
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(vertical = 2.dp),

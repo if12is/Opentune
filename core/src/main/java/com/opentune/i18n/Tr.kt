@@ -95,6 +95,15 @@ object Tr {
     /** [template] in the current language, with `{0}`, `{1}`… replaced by [args] in order. */
     fun f(template: String, vararg args: Any?): String = fill(t(template), args)
 
+    /**
+     * [template] filled but left in English, for text that is kept and read by code (a lookup's
+     * report) and translated only when shown, so what it says never depends on the language it was written in.
+     */
+    fun en(template: String, vararg args: Any?): String = fill(template, args)
+
+    /** Text built from already translated pieces, with its Latin runs kept left to right in a right-to-left language. */
+    fun isolate(text: String): String = if (language in RTL_TAGS && text.length >= 3 && ' ' in text) isolateLatin(text) else text
+
     internal fun fill(text: String, args: Array<out Any?>): String {
         if (args.isEmpty() || '{' !in text) return text
         val out = StringBuilder(text.length + 16)

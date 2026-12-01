@@ -14,6 +14,22 @@
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
+  // The phone tab bar marks the section in view. Sub-sections count towards their parent.
+  const tabs = [...document.querySelectorAll("#tabbar a[data-sec]")];
+  if (tabs.length && "IntersectionObserver" in window) {
+    const PARENT = { screens: "features", install: "download" };
+    const seen = new Set();
+    const mark = (id) => tabs.forEach((a) => { if (a.dataset.sec === id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { const id = PARENT[e.target.id] || e.target.id; if (e.isIntersecting) seen.add(e.target.id); else seen.delete(e.target.id); });
+      // The last section in page order that currently crosses the reading line wins.
+      const order = [...document.querySelectorAll("main > section[id]")].map((s) => s.id);
+      const cur = order.filter((id) => seen.has(id)).pop();
+      mark(cur ? PARENT[cur] || cur : "");
+    }, { rootMargin: "-35% 0px -60% 0px" });
+    document.querySelectorAll("main > section[id]").forEach((s) => io.observe(s));
+  }
+
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const safe = (u) => (/^https:\/\//.test(u || "") ? u : RELEASES_PAGE);
   const ltr = (s) => '<bdi dir="ltr">' + esc(s) + "</bdi>";

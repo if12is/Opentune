@@ -16,6 +16,7 @@ import { LYRIC_ORIGINS, patternOf } from '../../lib/lyricHosts';
 import { POPUP_CHANNEL, type PlayersRequest } from '../../lib/popupMessages';
 import type { PlayerContact } from '../../lib/players';
 import { isPlayerUrl, matchPatternsFor } from '../../lib/site';
+import { t, translatePage } from '../../lib/i18n';
 
 declare const __SITE_ORIGINS__: string[];
 
@@ -38,7 +39,7 @@ async function call<M extends BridgeMethod>(method: M, params: ParamsOf<M>): Pro
     method,
     params,
   })) as BridgeResponse<M> | undefined;
-  if (!response) throw new Error('The extension’s background didn’t answer.');
+  if (!response) throw new Error(t('The extension’s background didn’t answer.'));
   if (!response.ok) throw new Error(response.error.message);
   return response.result;
 }
@@ -77,7 +78,7 @@ function button(text: string, onClick: () => Promise<unknown>, options: { title?
     onClick()
       .catch((error: unknown) => {
         action.title = error instanceof Error ? error.message : String(error);
-        action.textContent = 'Failed, retry';
+        action.textContent = t('Failed, retry');
       })
       .finally(() => (action.disabled = false));
   };
@@ -98,7 +99,7 @@ function avatarOf(url: string | null | undefined, service: string): HTMLElement 
   return image;
 }
 
-const checking = (name: string) => row(initial(name), who(name, 'Checking…'));
+const checking = (name: string) => row(initial(name), who(name, t('Checking…')));
 
 // ---- Player tab ------------------------------------------------------------------
 
@@ -131,10 +132,6 @@ async function openPlayer(): Promise<void> {
   window.close();
 }
 
-function plural(n: number, one: string, many: string): string {
-  return `${n} ${n === 1 ? one : many}`;
-}
-
 async function renderPlayer(): Promise<void> {
   const list = document.getElementById('player')!;
   const open = document.getElementById('open') as HTMLButtonElement;
@@ -148,24 +145,24 @@ async function renderPlayer(): Promise<void> {
   const best = connected[0] ?? players[0];
 
   if (!best) {
-    list.replaceChildren(row(el('span', 'light'), who('Not open', 'Open the player to start listening.')));
-    open.textContent = 'Open player';
+    list.replaceChildren(row(el('span', 'light'), who(t('Not open'), t('Open the player to start listening.'))));
+    open.textContent = t('Open player');
     open.onclick = () => void openPlayer();
     return;
   }
-  open.textContent = 'Show player';
+  open.textContent = t('Show player');
   open.onclick = () => void showTab(best.tab);
   if (connected.length) {
-    const where = players.length > 1 ? `Open in ${plural(players.length, 'tab', 'tabs')}` : 'Open in a tab';
-    list.replaceChildren(row(el('span', 'light ok'), who('Connected', where), button('Show', () => showTab(best.tab), { quiet: true })));
+    const where = players.length > 1 ? t('Open in {n} tabs', { n: players.length }) : t('Open in a tab');
+    list.replaceChildren(row(el('span', 'light ok'), who(t('Connected'), where), button(t('Show'), () => showTab(best.tab), { quiet: true })));
     return;
   }
   // Open, but it hasn't reached this extension: from before an update, or still loading.
   list.replaceChildren(
     row(
       el('span', 'light warn'),
-      who('Open, not connected', 'Reload the tab if this doesn’t change.'),
-      button('Reload', async () => {
+      who(t('Open, not connected'), t('Reload the tab if this doesn’t change.')),
+      button(t('Reload'), async () => {
         await browser.tabs.reload(best.tab.id!);
         setTimeout(() => void renderPlayer(), 2500);
       }),
@@ -179,18 +176,18 @@ async function renderPlayer(): Promise<void> {
 function youtubeRows(state: YtAuthState | null): HTMLLIElement[] {
   if (!state) return [checking('YouTube Music')];
   if (!state.browserSignedIn) {
-    const link = el('a', 'action', 'Sign in');
+    const link = el('a', 'action', t('Sign in'));
     link.href = 'https://music.youtube.com/';
     link.target = '_blank';
     link.rel = 'noreferrer';
-    return [row(avatarOf(null, 'YouTube Music'), who('YouTube Music', 'Signed out in this browser'), link)];
+    return [row(avatarOf(null, 'YouTube Music'), who('YouTube Music', t('Signed out in this browser')), link)];
   }
   if (!state.connected) {
     return [
       row(
         avatarOf(null, 'YouTube Music'),
-        who('YouTube Music', 'Not used by OpenTune Arabic'),
-        button('Connect', () => call('yt.setConnected', { connected: true }).then(setYoutube)),
+        who('YouTube Music', t('Not used by OpenTune Arabic')),
+        button(t('Connect'), () => call('yt.setConnected', { connected: true }).then(setYoutube)),
       ),
     ];
   }
@@ -199,8 +196,8 @@ function youtubeRows(state: YtAuthState | null): HTMLLIElement[] {
     const rows = [
       row(
         avatarOf(null, 'YouTube Music'),
-        who('YouTube Music', 'Couldn’t read your account', state.problem),
-        button('Retry', () => call('yt.authState', { refresh: true }).then(setYoutube)),
+        who('YouTube Music', t('Couldn’t read your account'), state.problem),
+        button(t('Retry'), () => call('yt.authState', { refresh: true }).then(setYoutube)),
       ),
     ];
     if (state.problem) rows.push(el('li', 'problem', state.problem));
@@ -211,9 +208,9 @@ function youtubeRows(state: YtAuthState | null): HTMLLIElement[] {
     row(
       avatarOf(state.active.avatarUrl, 'YouTube Music'),
       who(state.active.name, `YouTube Music · ${detail}`),
-      button('Disconnect', () => call('yt.setConnected', { connected: false }).then(setYoutube), {
+      button(t('Disconnect'), () => call('yt.setConnected', { connected: false }).then(setYoutube), {
         quiet: true,
-        title: 'Stop using this account in OpenTune Arabic. You stay signed in to YouTube.',
+        title: t('Stop using this account in OpenTune Arabic. You stay signed in to YouTube.'),
       }),
     ),
   ];
@@ -223,28 +220,28 @@ function youtubeRows(state: YtAuthState | null): HTMLLIElement[] {
 function spotifyRow(state: SpotifyAuthState | null): HTMLLIElement {
   if (!state) return checking('Spotify');
   if (!state.browserSignedIn) {
-    return row(avatarOf(null, 'Spotify'), who('Spotify', 'Signed out in this browser'), button('Sign in', () => call('spotify.signIn', {})));
+    return row(avatarOf(null, 'Spotify'), who('Spotify', t('Signed out in this browser')), button(t('Sign in'), () => call('spotify.signIn', {})));
   }
   if (!state.connected) {
     return row(
       avatarOf(null, 'Spotify'),
-      who('Spotify', 'Not used by OpenTune Arabic'),
-      button('Connect', () => call('spotify.setConnected', { connected: true }).then(setSpotify)),
+      who('Spotify', t('Not used by OpenTune Arabic')),
+      button(t('Connect'), () => call('spotify.setConnected', { connected: true }).then(setSpotify)),
     );
   }
   if (!state.signedIn) {
     return row(
       avatarOf(null, 'Spotify'),
-      who('Spotify', 'Couldn’t read your account', state.problem),
-      button('Retry', () => call('spotify.authState', { refresh: true }).then(setSpotify)),
+      who('Spotify', t('Couldn’t read your account'), state.problem),
+      button(t('Retry'), () => call('spotify.authState', { refresh: true }).then(setSpotify)),
     );
   }
   return row(
     avatarOf(state.user?.avatarUrl, 'Spotify'),
     who(state.user?.name ?? 'Spotify', 'Spotify'),
-    button('Disconnect', () => call('spotify.setConnected', { connected: false }).then(setSpotify), {
+    button(t('Disconnect'), () => call('spotify.setConnected', { connected: false }).then(setSpotify), {
       quiet: true,
-      title: 'Stop using this account in OpenTune Arabic. You stay signed in to Spotify.',
+      title: t('Stop using this account in OpenTune Arabic. You stay signed in to Spotify.'),
     }),
   );
 }
@@ -256,24 +253,24 @@ function discordRow(state: DiscordState | null): HTMLLIElement | null {
   if (!state.connected || !state.user) {
     return row(
       avatarOf(null, 'Discord'),
-      who('Discord', 'Not connected'),
-      button('Connect', () => call('discord.connect', {}).then(() => window.close())),
+      who('Discord', t('Not connected')),
+      button(t('Connect'), () => call('discord.connect', {}).then(() => window.close())),
     );
   }
   const detail =
     state.gateway === 'ready'
-      ? 'Showing what you play'
+      ? t('Showing what you play')
       : state.gateway === 'connecting'
-        ? 'Connecting…'
+        ? t('Connecting…')
         : state.gateway === 'error'
-          ? (state.problem ?? 'Couldn’t connect')
+          ? (state.problem ?? t('Couldn’t connect'))
           : state.enabled
-            ? 'On, waiting for a song'
-            : 'Presence off';
+            ? t('On, waiting for a song')
+            : t('Presence off');
   return row(
     avatarOf(state.user.avatarUrl, 'Discord'),
     who(state.user.name, `Discord · ${detail}`),
-    button('Disconnect', () => call('discord.disconnect', {}).then(setDiscord), { quiet: true, title: 'Forget this Discord account.' }),
+    button(t('Disconnect'), () => call('discord.disconnect', {}).then(setDiscord), { quiet: true, title: t('Forget this Discord account.') }),
   );
 }
 
@@ -286,7 +283,7 @@ let youtubeFailed: string | null = null;
 function renderAccounts(): void {
   const discord = discordRow(discordStateNow);
   const youtube = youtubeFailed
-    ? [row(avatarOf(null, 'YouTube Music'), who('YouTube Music', 'Couldn’t read the session', youtubeFailed))]
+    ? [row(avatarOf(null, 'YouTube Music'), who('YouTube Music', t('Couldn’t read the session'), youtubeFailed))]
     : youtubeRows(youtubeState);
   accounts.replaceChildren(...youtube, spotifyRow(spotifyState), ...(discord ? [discord] : []));
 }
@@ -312,13 +309,13 @@ function hostRow(origin: string, onRemoved: () => void): HTMLLIElement {
   item.append(
     el('span', 'host', new URL(origin).host),
     button(
-      'Remove',
+      t('Remove'),
       async () => {
         const removed = await browser.permissions.remove({ origins: [patternOf(origin)] });
-        if (!removed) throw new Error('The browser kept this permission.');
+        if (!removed) throw new Error(t('The browser kept this permission.'));
         onRemoved();
       },
-      { quiet: true, title: `Stop OpenTune Arabic reaching ${new URL(origin).host}. The player asks again if it needs it.` },
+      { quiet: true, title: t('Stop OpenTune Arabic reaching {host}. The player asks again if it needs it.', { host: new URL(origin).host }) },
     ),
   );
   return item;
@@ -331,9 +328,9 @@ async function renderGrants(): Promise<void> {
   const grants = sortGrants(granted, REQUIRED_HOSTS, LYRIC_ORIGINS, [DISCORD_PATTERN]);
   const refresh = () => void renderGrants();
 
-  document.getElementById('lyrics-count')!.textContent = `${grants.lyrics.length} of ${LYRIC_ORIGINS.length} allowed`;
+  document.getElementById('lyrics-count')!.textContent = t('{n} of {total} allowed', { n: grants.lyrics.length, total: LYRIC_ORIGINS.length });
   if (grants.lyrics.length) lyrics.replaceChildren(...grants.lyrics.map((o) => hostRow(o, refresh)));
-  else lyrics.replaceChildren(el('li', 'empty', 'None allowed. The player asks when it needs one.'));
+  else lyrics.replaceChildren(el('li', 'empty', t('None allowed. The player asks when it needs one.')));
 
   document.getElementById('addons-section')!.hidden = !grants.addons.length;
   addons.replaceChildren(...grants.addons.map((o) => hostRow(o, refresh)));
@@ -348,14 +345,14 @@ async function renderAccess(): Promise<void> {
   const notice = el('div', 'notice');
   const text = el('p', '');
   text.append(
-    el('strong', '', 'OpenTune Arabic can’t reach every site it needs'),
-    'Without it, YouTube Music, sign-in or the player connection may not work.',
+    el('strong', '', t('OpenTune Arabic can’t reach every site it needs')),
+    t('Without it, YouTube Music, sign-in or the player connection may not work.'),
   );
   notice.append(
     text,
-    button('Allow access', async () => {
+    button(t('Allow access'), async () => {
       const granted = await browser.permissions.request({ origins: missing });
-      if (!granted) throw new Error('Not allowed.');
+      if (!granted) throw new Error(t('Not allowed.'));
       await renderAccess();
     }),
   );
@@ -372,7 +369,7 @@ renderAccounts();
 void renderPlayer();
 void renderAccess();
 void renderGrants().catch(() => {
-  document.getElementById('lyrics')!.replaceChildren(el('li', 'empty', 'Couldn’t read the permissions.'));
+  document.getElementById('lyrics')!.replaceChildren(el('li', 'empty', t('Couldn’t read the permissions.')));
 });
 call('yt.authState', {})
   .then(setYoutube)
@@ -388,3 +385,4 @@ browser.permissions.onAdded.addListener(() => void renderGrants());
 browser.permissions.onRemoved.addListener(() => void renderGrants());
 
 mountUpdates(document.getElementById('updates')!);
+translatePage();

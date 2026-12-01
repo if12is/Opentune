@@ -124,7 +124,7 @@ object ExternalStreams {
     fun swapFailed(videoId: String, why: List<String> = emptyList()) {
         val picked = reports[videoId]?.substringBefore("\nCouldn't switch") ?: return
         val reasons = if (why.isEmpty()) "" else why.joinToString("\n", prefix = "\n")
-        report(videoId, com.opentune.i18n.Tr.f("{0}\nCouldn't switch to it: its stream didn't load after a few tries.{1}\nThe current stream keeps playing; Upgrade quality tries again.", picked, reasons))
+        report(videoId, com.opentune.i18n.Tr.en("{0}\nCouldn't switch to it: its stream didn't load after a few tries.{1}\nThe current stream keeps playing; Upgrade quality tries again.", picked, reasons))
     }
 
     /** The switch went through after all (a later try, or a better file): the note that it hadn't is taken off. */
@@ -278,7 +278,7 @@ object ExternalStreams {
                     fun score(x: Rendition) = com.opentune.data.addons.AddonResolver.qualityScore(x.bits, x.sampleRate)
                     if (chosen == null || score(r) > score(chosen)) {
                         remember(videoId, r)
-                        report(videoId, (reports[videoId]?.let { "$it\n" } ?: "") + com.opentune.i18n.Tr.f("{0}: answered later with higher quality", later.provider))
+                        report(videoId, (reports[videoId]?.let { "$it\n" } ?: "") + com.opentune.i18n.Tr.en("{0}: answered later with higher quality", later.provider))
                         _improved.tryEmit(videoId)
                     }
                 }
@@ -296,7 +296,7 @@ object ExternalStreams {
             if (losslessSearched.size > 512) losslessSearched.clear()
             losslessSearched += videoId
         }
-        if (earlier != null && earlier === held && fresh == null) detail += com.opentune.i18n.Tr.f("{0}: verified FLAC, found earlier and available for playback", earlier.provider)
+        if (earlier != null && earlier === held && fresh == null) detail += com.opentune.i18n.Tr.en("{0}: verified FLAC, found earlier and available for playback", earlier.provider)
         if (allowed(true)) detail += if (track == null && earlier == null) "FLAC: no verified matching stream available" else "Verified FLAC available; the track info above shows the source currently playing"
         val askedSaavn = !losslessOnly && track == null && earlier == null && allowed(false) && !saavnMissed && (beforePlayback || StreamResolver.worthExternalUpgrade(videoId, 320))
         val saavn = if (askedSaavn) JioSaavnSource.resolve(song, duration, report = { detail += it }) else null
@@ -372,7 +372,7 @@ object ExternalStreams {
         saavnMissUntil.remove(videoId)
         saavnReports.remove(videoId)
         remember(videoId, rendition)
-        report(videoId, com.opentune.i18n.Tr.f("{0}: picked in Search", stream.provider))
+        report(videoId, com.opentune.i18n.Tr.en("{0}: picked in Search", stream.provider))
         return rendition
     }
 

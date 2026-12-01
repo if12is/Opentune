@@ -1,3 +1,4 @@
+import { t, translatePage } from '../../lib/i18n';
 import '../popup/style.css';
 import '../grant/style.css';
 import { connectFromTab, DISCORD_ORIGINS } from '../../lib/discord';
@@ -9,28 +10,30 @@ const button = document.getElementById('connect') as HTMLButtonElement;
 
 // Opened by discord.allowAccess, for signing in with the phone: only discord.com is asked for
 // here, as the phone hands the session over itself and no tab is read.
+translatePage();
+
 const forPhone = new URLSearchParams(location.search).get('for') === 'phone';
 if (forPhone) {
   document.querySelector('main > p:not(.warning)')!.textContent =
-    'To show what you play, the extension talks to Discord with the session your phone hands it. Allow it to reach discord.com, then go back to OpenTune Arabic and scan the code with your phone.';
-  button.textContent = 'Allow discord.com';
+    t('To show what you play, the extension talks to Discord with the session your phone hands it. Allow it to reach discord.com, then go back to OpenTune Arabic and scan the code with your phone.');
+  button.textContent = t('Allow discord.com');
 }
 
 button.addEventListener('click', async () => {
   const granted = await browser.permissions.request({ origins: DISCORD_ORIGINS }).catch(() => false);
   if (!granted) {
-    status.textContent = 'Not allowed. Discord stays off.';
+    status.textContent = t('Not allowed. Discord stays off.');
     return;
   }
   if (forPhone) {
-    status.textContent = 'Allowed. Go back to OpenTune Arabic and make the code.';
+    status.textContent = t('Allowed. Go back to OpenTune Arabic and make the code.');
     setTimeout(() => window.close(), 1500);
     return;
   }
   button.disabled = true;
   try {
     const state = await connectFromTab((message) => (status.textContent = message));
-    status.textContent = `Connected as ${state.user?.name ?? 'your account'}. You can close this tab.`;
+    status.textContent = t('Connected as {name}. You can close this tab.', { name: state.user?.name ?? t('your account') });
     setTimeout(() => window.close(), 1500);
   } catch (error) {
     status.textContent = error instanceof Error ? error.message : String(error);

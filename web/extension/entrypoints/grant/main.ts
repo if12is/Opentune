@@ -1,6 +1,7 @@
 import { publicHttps } from '@opentune/shared/addons';
 import { isReservedHost } from '../../lib/hostPolicy';
 import { LYRIC_ORIGINS } from '../../lib/lyricHosts';
+import { t, translatePage } from '../../lib/i18n';
 import '../popup/style.css';
 import './style.css';
 
@@ -32,11 +33,13 @@ const origins = [
   ),
 ].slice(0, 40);
 
+translatePage();
+
 if (addons) {
-  document.title = 'OpenTune Arabic: audio add-ons';
-  document.querySelector('h1')!.textContent = origins.length > 1 ? 'Allow audio add-ons' : 'Allow this audio add-on';
+  document.title = t('OpenTune Arabic: audio add-ons');
+  document.querySelector('h1')!.textContent = origins.length > 1 ? t('Allow audio add-ons') : t('Allow this audio add-on');
   document.getElementById('why')!.textContent =
-    'These add-ons don’t let web pages ask them directly, so the OpenTune Arabic web player asks through the extension. Your browser will ask you to confirm.';
+    t('These add-ons don’t let web pages ask them directly, so the OpenTune Arabic web player asks through the extension. Your browser will ask you to confirm.');
 }
 
 const list = document.getElementById('hosts')!;
@@ -52,20 +55,20 @@ const patterns = origins.map((o) => `${o}/*`);
 
 if (!origins.length) {
   allow.hidden = true;
-  status.textContent = 'Nothing to allow here. Go back to OpenTune Arabic and try again.';
+  status.textContent = t('Nothing to allow here. Go back to OpenTune Arabic and try again.');
 } else {
   void browser.permissions.contains({ origins: patterns }).then((has) => {
     if (!has) return;
     allow.hidden = true;
-    status.textContent = 'Already allowed. You can close this tab.';
+    status.textContent = t('Already allowed. You can close this tab.');
   });
 }
 
 allow.addEventListener('click', async () => {
   const granted = await browser.permissions.request({ origins: patterns }).catch(() => false);
   status.textContent = granted
-    ? 'Done. You can close this tab and go back to OpenTune Arabic. You can remove access any time from the OpenTune Arabic toolbar button.'
-    : 'Not allowed. Those sources stay off.';
+    ? t('Done. You can close this tab and go back to OpenTune Arabic. You can remove access any time from the OpenTune Arabic toolbar button.')
+    : t('Not allowed. Those sources stay off.');
   if (granted) {
     allow.hidden = true;
     setTimeout(() => window.close(), 2500);

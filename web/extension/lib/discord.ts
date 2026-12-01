@@ -1,5 +1,6 @@
 import type { DiscordNowPlaying, DiscordPresenceOptions, DiscordState } from '@opentune/shared/bridge';
 import { installDiscordFetchRule } from './rules';
+import { t } from './i18n';
 
 declare const __DISCORD_PRESENCE__: boolean;
 declare const __DISCORD_APP_ID__: string;
@@ -656,9 +657,9 @@ export async function connectFromTab(onProgress: (message: string) => void): Pro
   };
   if (!tab?.id) {
     await openFresh();
-    onProgress('Sign in to Discord in the tab that opened. This page will notice.');
+    onProgress(t('Sign in to Discord in the tab that opened. This page will notice.'));
   } else {
-    onProgress('Reading your Discord session…');
+    onProgress(t('Reading your Discord session…'));
     if (tab.discarded || tab.status === 'unloaded') await browser.tabs.reload(tab.id).catch(() => undefined);
   }
 
@@ -669,7 +670,7 @@ export async function connectFromTab(onProgress: (message: string) => void): Pro
       const [result] = await browser.scripting.executeScript({ target: { tabId: tab!.id! }, func: readToken, world: 'MAIN' });
       const token = typeof result?.result === 'string' ? result.result : '';
       if (token) {
-        onProgress('Checking the session with Discord…');
+        onProgress(t('Checking the session with Discord…'));
         const user = await userInfo(token);
         await browser.storage.local.set({ [ACCOUNT_KEY]: { token, user } satisfies Account, [ENABLED_KEY]: true });
         gatewayProblem = null;
@@ -685,17 +686,17 @@ export async function connectFromTab(onProgress: (message: string) => void): Pro
     const waited = Date.now() - started;
     if (!opened && waited > 6_000) {
       await openFresh();
-      onProgress('Opened Discord in a new tab to read your session there. Sign in if it asks.');
+      onProgress(t('Opened Discord in a new tab to read your session there. Sign in if it asks.'));
       continue;
     }
     if (waited > 15_000) {
-      onProgress(problem === 'signed out' ? 'Waiting for you to sign in to Discord in its tab…' : `Still trying to read the Discord tab (${problem}).`);
+      onProgress(problem === 'signed out' ? t('Waiting for you to sign in to Discord in its tab…') : t('Still trying to read the Discord tab ({problem}).', { problem }));
     }
     await sleep(1000);
   }
   throw new Error(
     problem === 'signed out'
-      ? 'Discord shows as signed out in its tab. Sign in at discord.com, then press Connect again.'
-      : `Couldn’t read your Discord session (${problem}). Reload discord.com and press Connect again.`,
+      ? t('Discord shows as signed out in its tab. Sign in at discord.com, then press Connect again.')
+      : t('Couldn’t read your Discord session ({problem}). Reload discord.com and press Connect again.', { problem }),
   );
 }

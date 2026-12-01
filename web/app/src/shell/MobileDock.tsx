@@ -17,7 +17,9 @@ export function MobileDock() {
   const { pathname } = useLocation();
   const mini = useLiquidGlass<HTMLElement>(20, 20);
   const dock = useLiquidGlass<HTMLElement>(22, 22);
-  const tab = TABS.findIndex(([, to]) => pathname.startsWith(to.replace(/\/playlists$/, '')));
+  // The extension page and room invitations sit under Settings (their breadcrumb says so).
+  const place = /^\/(extension|invite)(\/|$)/.test(pathname) ? '/settings' : pathname;
+  const tab = TABS.findIndex(([, to]) => place.startsWith(to.replace(/\/playlists$/, '')));
   return <div className="ot-mobile-dock">
     {track && <section ref={mini} className="ot-mini glass-pill" aria-label={t('Mini player')} data-player-origin>
       <button className="ot-mini-track" onClick={() => useUi.getState().setFullScreen(true)} aria-label={t('Open player: {title}', { title: track.title })}>

@@ -139,7 +139,7 @@ internal fun FormatDetailsDialog(song: Song?, format: AudioFormatInfo?, onDismis
             }
             DetailsCard("Audio specifications") {
                 DetailRow(Icons.Rounded.AudioFile, "Codec / Format", format?.codec ?: "—")
-                DetailRow(Icons.Rounded.GraphicEq, "Resolution", listOfNotNull(bits?.takeIf { lossless }?.let { "$it-bit" }, rate?.let(::kiloHertz)).joinToString(" • ").ifEmpty { "—" })
+                DetailRow(Icons.Rounded.GraphicEq, "Resolution", listOfNotNull(bits?.takeIf { lossless }?.let { "\u200E$it-bit\u200E" }, rate?.let(::kiloHertz)).joinToString(" • ").ifEmpty { "—" })
                 DetailRow(Icons.Rounded.Speed, "Bitrate", kbps?.takeIf { it > 0 }?.let { com.opentune.i18n.Tr.f("{0} kbps", it) } ?: "—")
                 DetailRow(Icons.Rounded.CheckCircle, "Channels", when (channels) {
                     null -> "—"
