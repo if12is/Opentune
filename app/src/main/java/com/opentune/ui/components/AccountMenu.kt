@@ -94,6 +94,7 @@ fun AccountMenu(nav: AccountMenuNav, anchor: androidx.compose.ui.geometry.Rect? 
         // The dialog's own dimming is left to this scrim, which fades with the card.
         val view = androidx.compose.ui.platform.LocalView.current
         androidx.compose.runtime.SideEffect { (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setDimAmount(0f) }
+        val rtlMenu = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
         Box(Modifier.fillMaxSize()) {
             AnimatedVisibility(shown, enter = fadeIn(tween(180)), exit = fadeOut(tween(160))) {
                 Box(
@@ -104,8 +105,8 @@ fun AccountMenu(nav: AccountMenuNav, anchor: androidx.compose.ui.geometry.Rect? 
             AnimatedVisibility(
                 shown,
                 modifier = Modifier.align(Alignment.TopEnd),
-                enter = if (calm) fadeIn(tween(120)) else fadeIn(tween(160)) + scaleIn(tween(240), initialScale = 0.86f, transformOrigin = TransformOrigin(1f, 0f)),
-                exit = if (calm) fadeOut(tween(100)) else fadeOut(tween(140)) + scaleOut(tween(160), targetScale = 0.92f, transformOrigin = TransformOrigin(1f, 0f)),
+                enter = if (calm) fadeIn(tween(120)) else fadeIn(tween(160)) + scaleIn(tween(240), initialScale = 0.86f, transformOrigin = TransformOrigin(if (rtlMenu) 0f else 1f, 0f)),
+                exit = if (calm) fadeOut(tween(100)) else fadeOut(tween(140)) + scaleOut(tween(160), targetScale = 0.92f, transformOrigin = TransformOrigin(if (rtlMenu) 0f else 1f, 0f)),
             ) {
                 BoxWithConstraints {
                     // From the button it was opened from: the card's top and its right edge are
@@ -113,7 +114,12 @@ fun AccountMenu(nav: AccountMenuNav, anchor: androidx.compose.ui.geometry.Rect? 
                     // button known, the card keeps the screen's top corner as before.
                     val density = androidx.compose.ui.platform.LocalDensity.current
                     val cardTop = anchor?.let { with(density) { it.top.toDp() } }
-                    val cardEnd = anchor?.let { (maxWidth - with(density) { it.right.toDp() }).coerceAtLeast(0.dp) }
+                    // The end edge follows the reading direction: in Arabic the button sits on the left,
+                    // so the card's end (its left side) lines up with the button's left edge.
+                    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+                    val cardEnd = anchor?.let {
+                        (if (rtl) with(density) { it.left.toDp() } else maxWidth - with(density) { it.right.toDp() }).coerceAtLeast(0.dp)
+                    }
                     // The card never outgrows the screen: its height is what is left under
                     // its top, with 64.dp kept clear at the bottom — a cap measured from
                     // the screen's top alone let it run past the bottom edge of a short

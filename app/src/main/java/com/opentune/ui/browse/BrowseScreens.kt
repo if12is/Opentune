@@ -685,6 +685,7 @@ internal fun ListSortMenu(
             val o = origin ?: return@Box
             val at = button.translate(-o.x, -o.y)
             // The panel grows a touch as it fades in, from the corner by the button.
+            val sortRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
             val grown = remember { androidx.compose.animation.core.Animatable(0.9f) }
             LaunchedEffect(Unit) { grown.animateTo(1f, androidx.compose.animation.core.tween(130)) }
             androidx.compose.ui.layout.Layout(
@@ -699,7 +700,7 @@ internal fun ListSortMenu(
                                 scaleX = grown.value
                                 scaleY = grown.value
                                 alpha = grown.value
-                                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)
+                                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (sortRtl) 0f else 1f, 0f)
                             }
                             .pointerInput(Unit) { detectTapGestures { } },
                     ) {
@@ -741,7 +742,7 @@ internal fun ListSortMenu(
                 // Under the button, its end edge lined up with the button's, kept
                 // inside the screen's margins; above the button when below has
                 // no room (a bar at the screen's foot).
-                val x = (at.right.roundToInt() - panel.width).coerceIn(margin, (w - margin - panel.width).coerceAtLeast(margin))
+                val x = (if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) at.left.roundToInt() else at.right.roundToInt() - panel.width).coerceIn(margin, (w - margin - panel.width).coerceAtLeast(margin))
                 var y = at.bottom.roundToInt() + gap
                 if (y + panel.height > h - margin) y = (at.top.roundToInt() - gap - panel.height).coerceAtLeast(margin)
                 layout(w, h) { panel.place(x, y) }
