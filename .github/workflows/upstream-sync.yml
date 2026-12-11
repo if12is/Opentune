@@ -1,17 +1,27 @@
 # Brings every new feature and fix from the original project (justshivv/Opentune) into
 # OpenTune Arabic, once a day or on demand (Actions > Upstream sync > Run workflow).
 #
-# 1. Merges upstream main into this fork's main. Where both sides changed the same lines,
-#    this fork's version wins (our Arabic, RTL, rebrand and version lines); everything
-#    else from upstream comes in.
-# 2. scripts/upstream-rebrand.py points new upstream links at this fork again and removes
-#    what the fork dropped on purpose (telemetry, upstream-only services and workflows).
-# 3. Runs the unit tests. A clean merge that passes goes straight to main; a merge with
-#    overlapping edits or failing tests opens a pull request for review instead.
+# 1. Merges upstream main into a branch (upstream-sync). A clean merge is kept as it is. When both
+#    sides edited the same lines, the merge is redone with this fork's side winning those hunks
+#    (our Arabic, RTL, brand and version lines); files upstream changed but the fork deleted stay
+#    deleted, and files only upstream deleted are dropped unless the fork changed them. The files
+#    that needed this are listed in the pull request.
+# 2. scripts/upstream-rebrand.py puts the fork's identity back: the app name (upstream calls it
+#    NepTune), links, package ids, and what the fork dropped on purpose (telemetry, upstream-only
+#    services and workflows). New Discord invites and the like are listed for a person.
+# 3. Runs the unit tests and the website, add-on and invite checks.
 #
-# Pull requests need Settings > Actions > General > "Allow GitHub Actions to create and
-# approve pull requests". Never use the "Sync fork > Discard commits" button on GitHub:
-# it throws away the whole Arabic edition.
+# Only a merge with no overlapping edits, no file touched by hand, no new upstream link to review
+# and passing tests goes straight to main. Everything else opens (or updates) a pull request, and
+# nothing is ever pushed to main when there were conflicts.
+#
+# Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests" must
+# be on for the pull request. GitHub refuses a push from the default token when the merge changes
+# .github/workflows; to let those through, add a repository secret UPSTREAM_SYNC_TOKEN (a personal
+# access token with the repo and workflow scopes). Without it the workflow files stay as they are
+# here, and the pull request says which upstream workflow changes were not applied.
+#
+# Never use the "Sync fork > Discard commits" button on GitHub: it throws away the whole Arabic edition.
 name: Upstream sync
 
 on:
@@ -30,26 +40,34 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
+    env:
+      SYNC_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
 
       - name: Fetch upstream
         id: fetch
         run: |
+          set -uo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config merge.renameLimit 20000
           git remote add upstream https://github.com/justshivv/Opentune.git
-          git fetch --no-tags upstream main
+          if ! git fetch --no-tags upstream main; then
+            echo "::error::Could not fetch upstream main."
+            exit 1
+          fi
           if git merge-base --is-ancestor upstream/main HEAD; then
             echo "Already up to date with upstream."
             echo "new=false" >> "$GITHUB_OUTPUT"
           else
             echo "new=true" >> "$GITHUB_OUTPUT"
-            git log --oneline HEAD..upstream/main | head -n 50 > "$RUNNER_TEMP/upstream-commits.txt"
+            git log --oneline HEAD..upstream/main | head -n 60 > "$RUNNER_TEMP/upstream-commits.txt"
             echo "Upstream commits to bring in:"; cat "$RUNNER_TEMP/upstream-commits.txt"
           fi
 
@@ -58,33 +76,75 @@ jobs:
         if: steps.fetch.outputs.new == 'true'
         run: |
           set -uo pipefail
+          before="$(git rev-parse HEAD)"
+          echo "before=$before" >> "$GITHUB_OUTPUT"
           git checkout -B upstream-sync
-          conflicts=""
-          if ! git merge --no-edit --no-ff upstream/main -m "Merge upstream justshivv/Opentune"; then
-            conflicts="$(git diff --name-only --diff-filter=U)"
+          : > "$RUNNER_TEMP/conflicts.txt"
+          msg="Merge upstream justshivv/Opentune"
+          if git merge --no-edit --no-ff -m "$msg" upstream/main; then
+            echo "clean=true" >> "$GITHUB_OUTPUT"
+          else
+            # Remember what overlapped, then redo the merge with this fork's side winning those hunks.
+            git status --porcelain | grep -E '^(UU|AA|DU|UD|AU|UA|DD) ' > "$RUNNER_TEMP/conflicts.txt" || true
             git merge --abort
-            # Overlapping hunks keep this fork's side; the rest of upstream still merges.
-            git merge --no-edit --no-ff -X ours upstream/main -m "Merge upstream justshivv/Opentune (overlaps keep OpenTune Arabic)" || true
-            # Files upstream changed but this fork deleted stay deleted.
-            for f in $(git diff --name-only --diff-filter=U); do
-              if git cat-file -e "HEAD:$f" 2>/dev/null; then git checkout --ours -- "$f" && git add -- "$f"; else git rm -q -- "$f"; fi
-            done
-            git -c core.editor=true commit --no-edit || true
+            git merge --no-edit --no-ff -X ours -m "$msg (overlapping edits keep OpenTune Arabic)" upstream/main || true
+            # What -X ours leaves undecided: files only one side added, deleted or changed.
+            while read -r code path; do
+              [ -z "${path:-}" ] && continue
+              case "$code" in
+                DU) git rm -q -- "$path" ;;                                   # fork deleted it, upstream changed it: stays deleted
+                UD) git add -- "$path" ;;                                     # upstream deleted it, the fork changed it: keep the fork's
+                AU) git add -- "$path" ;;                                     # added by the fork
+                UA) git checkout --theirs -- "$path" && git add -- "$path" ;; # added by upstream (the rebrand drops what the fork doesn't want)
+                AA|UU)
+                  if git checkout --ours -- "$path" 2>/dev/null; then git add -- "$path"; else git rm -q -- "$path"; fi ;;
+                DD) git rm -q -- "$path" 2>/dev/null || true ;;
+              esac
+            done < <(git status --porcelain | grep -E '^(UU|AA|DU|UD|AU|UA|DD) ')
+            if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+              echo "::error::Files are still unmerged:"; git diff --name-only --diff-filter=U
+              exit 1
+            fi
+            git -c core.editor=true commit --no-edit
+            echo "clean=false" >> "$GITHUB_OUTPUT"
           fi
-          printf '%s\n' "$conflicts" > "$RUNNER_TEMP/conflicts.txt"
-          [ -n "$conflicts" ] && echo "clean=false" >> "$GITHUB_OUTPUT" || echo "clean=true" >> "$GITHUB_OUTPUT"
+
+      # GitHub refuses a push that changes .github/workflows from the default token. Without
+      # UPSTREAM_SYNC_TOKEN the fork's own workflow files are put back and the difference is listed.
+      - name: Workflow files
+        id: workflows
+        if: steps.fetch.outputs.new == 'true'
+        env:
+          BEFORE: ${{ steps.merge.outputs.before }}
+        run: |
+          set -uo pipefail
+          : > "$RUNNER_TEMP/workflows.txt"
+          if [ -z "${SYNC_TOKEN:-}" ] && [ -n "$(git diff --name-only "$BEFORE" HEAD -- .github/workflows)" ]; then
+            git diff --name-status "$BEFORE" HEAD -- .github/workflows > "$RUNNER_TEMP/workflows.txt"
+            added="$(git diff --name-only --diff-filter=A "$BEFORE" HEAD -- .github/workflows)"
+            git checkout "$BEFORE" -- .github/workflows
+            # Workflow files upstream added are removed again.
+            for f in $added; do git rm -q -f -- "$f"; done
+            git diff --cached --quiet || git commit -qm "Keep this fork's workflow files (no UPSTREAM_SYNC_TOKEN to push changes to them)"
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Keep the OpenTune Arabic identity
         if: steps.fetch.outputs.new == 'true'
+        env:
+          BEFORE: ${{ steps.merge.outputs.before }}
         run: |
-          python3 scripts/upstream-rebrand.py > "$RUNNER_TEMP/rebrand.txt" || true
+          set -uo pipefail
+          python3 scripts/upstream-rebrand.py > "$RUNNER_TEMP/rebrand.txt" || echo "::warning::upstream-rebrand.py failed"
+          cp upstream-rebrand-report.txt "$RUNNER_TEMP/rebrand-report.txt" 2>/dev/null || true
           rm -f upstream-rebrand-report.txt
           git add -A
-          git diff --cached --quiet || git commit -qm "Re-apply OpenTune Arabic links after upstream merge"
-          # New upstream lines that bring back invites, workers or the original name.
-          git diff ORIG_HEAD..HEAD -U0 -- . ':!LICENSE' ':!THIRD_PARTY_NOTICES.md' 2>/dev/null \
-            | grep -E '^\+' | grep -iE 'discord\.gg/|discord\.com/invite|workers\.dev|justshivv' \
-            | grep -v 'Originally created by justshivv' | head -n 40 > "$RUNNER_TEMP/watch.txt" || true
+          git diff --cached --quiet || git commit -qm "Re-apply OpenTune Arabic identity after upstream merge"
+          # New upstream lines that bring back invites, workers, sponsorship links or the original name.
+          git diff "$BEFORE"..HEAD -U0 -- . ':!LICENSE' ':!THIRD_PARTY_NOTICES.md' ':!scripts/upstream-rebrand.py' 2>/dev/null \
+            | grep -E '^\+' | grep -iE 'discord\.gg/|discord\.com/invite|workers\.dev|justshivv|rethinknow|trendshift|neptune' \
+            | grep -v 'Originally created by justshivv' | head -n 60 > "$RUNNER_TEMP/watch.txt" || true
+          cat "$RUNNER_TEMP/rebrand.txt" || true
 
       - uses: actions/setup-java@v4
         if: steps.fetch.outputs.new == 'true'
@@ -97,48 +157,85 @@ jobs:
         with:
           packages: platform-tools platforms;android-37.0 build-tools;36.0.0 ndk;27.2.12479018 cmake;3.22.1
 
+      - uses: actions/setup-node@v4
+        if: steps.fetch.outputs.new == 'true'
+        with:
+          node-version: "24"
+
       - uses: gradle/actions/setup-gradle@v4
         if: steps.fetch.outputs.new == 'true'
 
-      - name: Unit tests on the merged code
+      - name: Tests on the merged code
         id: tests
         if: steps.fetch.outputs.new == 'true'
         run: |
-          if ./gradlew --no-daemon testDebugUnitTest :desktop:test; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+          set -uo pipefail
+          ok=true
+          # Unit tests don't need the TDLib libraries (an APK that ships does; CI builds those).
+          ./gradlew --no-daemon testDebugUnitTest :desktop:test :shared:jvmTest || ok=false
+          node --test services/lossless-addon/*.test.mjs examples/audio-addon/worker.test.mjs || ok=false
+          if [ "$ok" = true ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Website checks
+        id: site
+        if: steps.fetch.outputs.new == 'true'
+        run: |
+          set -uo pipefail
+          ok=true
+          pip install playwright==1.58.0 > /dev/null && python -m playwright install --with-deps chromium > /dev/null || ok=false
+          for check in check-distribution.py check-social-preview.py check-website.py check-room-invite.py; do
+            python3 "scripts/$check" || ok=false
+          done
+          if [ "$ok" = true ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
 
       - name: Publish
         if: steps.fetch.outputs.new == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
           CLEAN: ${{ steps.merge.outputs.clean }}
           TESTS_OK: ${{ steps.tests.outputs.ok }}
+          SITE_OK: ${{ steps.site.outputs.ok }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           body="$RUNNER_TEMP/body.md"
           {
             echo "Changes from [justshivv/Opentune](https://github.com/justshivv/Opentune) merged into OpenTune Arabic."
             echo
-            echo "**Upstream commits**"; echo '```'; cat "$RUNNER_TEMP/upstream-commits.txt"; echo '```'
+            echo "**Upstream commits** (newest 60)"; echo '```'; cat "$RUNNER_TEMP/upstream-commits.txt"; echo '```'
             if [ "$CLEAN" != "true" ]; then
               echo "**Files both sides edited** (this fork's lines were kept; check that no upstream fix was lost):"
               echo '```'; cat "$RUNNER_TEMP/conflicts.txt"; echo '```'
             fi
-            [ "$TESTS_OK" = "true" ] && echo "Unit tests: passed." || echo "**Unit tests: failed.** See this workflow run."
+            if [ -s "$RUNNER_TEMP/workflows.txt" ]; then
+              echo "**Upstream workflow changes that were not applied** (no UPSTREAM_SYNC_TOKEN secret):"
+              echo '```'; cat "$RUNNER_TEMP/workflows.txt"; echo '```'
+            fi
+            [ "$TESTS_OK" = "true" ] && echo "Unit and service tests: passed." || echo "**Unit or service tests: failed.** See this workflow run."
+            [ "$SITE_OK" = "true" ] && echo "Website checks: passed." || echo "**Website checks: failed.** See this workflow run."
             if [ -s "$RUNNER_TEMP/watch.txt" ]; then
-              echo; echo "**New upstream lines to check** (Discord invites, Workers, original name):"
+              echo; echo "**New upstream lines to check** (Discord invites, Workers, sponsorship links, the original name):"
               echo '```'; cat "$RUNNER_TEMP/watch.txt"; echo '```'
             fi
-            echo; echo "New English text from upstream may still need Arabic translations in core/src/main/assets/i18n/ar.json."
+            if [ -s "$RUNNER_TEMP/rebrand-report.txt" ]; then
+              echo; echo "**What the rebrand script did or flagged:**"
+              echo '```'; head -n 80 "$RUNNER_TEMP/rebrand-report.txt"; echo '```'
+            fi
+            echo; echo "Upstream's version numbers are not taken: the app, TV and watch keep this fork's version and package ids."
+            echo "New English text from upstream may still need Arabic translations in core/src/main/assets/i18n/ar.json, and new screens a right-to-left check."
           } > "$body"
           cat "$body" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$CLEAN" = "true" ] && [ "$TESTS_OK" = "true" ] && [ ! -s "$RUNNER_TEMP/watch.txt" ]; then
-            git push origin HEAD:main
-            echo "Merged straight into main." >> "$GITHUB_STEP_SUMMARY"
-          else
-            git push --force origin HEAD:upstream-sync
-            if [ -z "$(gh pr list --head upstream-sync --state open --json number --jq '.[].number')" ]; then
-              gh pr create --base main --head upstream-sync --title "Upstream sync: new changes from the original OpenTune" --body-file "$body"
-            else
-              gh pr edit upstream-sync --body-file "$body"
+          if [ "$CLEAN" = "true" ] && [ "$TESTS_OK" = "true" ] && [ "$SITE_OK" = "true" ] \
+             && [ ! -s "$RUNNER_TEMP/watch.txt" ] && [ ! -s "$RUNNER_TEMP/workflows.txt" ]; then
+            if git push origin HEAD:main; then
+              echo "Merged straight into main." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
             fi
+            echo "::warning::Pushing to main failed (protected branch?); opening a pull request instead."
+          fi
+          git push --force origin HEAD:upstream-sync || { echo "::error::Could not push the upstream-sync branch."; exit 1; }
+          if [ -z "$(gh pr list --head upstream-sync --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head upstream-sync --title "Upstream sync: new changes from the original OpenTune" --body-file "$body" \
+              || echo "::warning::Could not open the pull request; allow Actions to create pull requests in the repository settings. The branch upstream-sync is pushed."
+          else
+            gh pr edit upstream-sync --body-file "$body" || true
           fi

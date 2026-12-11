@@ -34,7 +34,7 @@ OpenTune's native iOS build is an `.ipa`. It is not currently on the App Store o
 
 3. Open the new OpenTune source, choose **OpenTune Arabic**, and tap **Install**. Let the
    installer sign the app with your Apple ID. Enter Apple credentials only into the
-   installer you chose, never into an OpenTune issue, chat or website form.
+   installer you chose, never into an OpenTune Arabic issue, chat or website form.
 4. If iOS asks, enable **Settings → Privacy & Security → Developer Mode**, restart,
    and confirm. If it reports an untrusted developer, open **Settings → General →
    VPN & Device Management**, select your developer profile and choose **Trust**.

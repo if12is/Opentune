@@ -25,7 +25,7 @@ for (const file of files) {
 /** Keys that reach t() through a variable (a list of labels, a table), so the scan above can't see them. */
 const DYNAMIC = [
   // Navigation and library sections
-  'Search', 'Home', 'New', 'Explore', 'Library', 'Settings', 'Recently Played', 'Artists', 'Albums', 'Songs', 'Made for You', 'All Playlists',
+  'Search', 'Home', 'New', 'Replay', 'Explore', 'Library', 'Settings', 'Recently Played', 'Artists', 'Albums', 'Songs', 'Made for You', 'All Playlists',
   // Settings sections, accents, player styles
   'Audio', 'Playback', 'Lyrics', 'Appearance', 'Accounts', 'Your Devices', 'Listen Together', 'About',
   'Red', 'Amber', 'Yellow', 'Green', 'Teal', 'Sky', 'Indigo', 'Purple', 'Pink', 'Brown',
@@ -41,7 +41,10 @@ const DYNAMIC = [
   'Song', 'Video', 'Album', 'Playlist', 'Spotify Playlist', 'Artist', 'Episode', 'Podcast',
   // Discord presence
   'Listening to', 'Playing', 'Watching', 'Competing in', 'Online', 'Idle', 'Do Not Disturb', 'Invisible',
+  // Settings another device offers (connect/sharedSettings.ts)
+  'theme', 'pure black', 'accent color', 'colors from artwork', 'player background', 'player style', 'animations', 'AutoPlay', 'crossfade', 'loudness normalization', 'lyrics',
   // Connect notices
+  "Your settings already match {0}’s",
   "{0} isn't answering", "Can't play this on {0}", 'Click in {0} first, then try again',
 ];
 

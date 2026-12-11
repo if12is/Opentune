@@ -75,6 +75,26 @@ class SourcesTest {
         assertTrue(merged[2].ownerOff)
     }
 
+    @Test fun theRetiredMonochromeSourcesAreDroppedAndOthersStay() {
+        assertTrue(Addons.retired("https://addon-opentune.rethinknow.in/monochrome/manifest.json"))
+        assertTrue(Addons.retired("https://addon-opentune.rethinknow.in/manifest.json"))
+        assertTrue(Addons.retired("https://opentune-lossless-addon.create-a-new-site-with-sites.workers.dev/monochrome/manifest.json"))
+        assertFalse(Addons.retired("https://addon-opentune.rethinknow.in/archive/manifest.json"))
+        assertFalse(Addons.retired("https://other.example/monochrome/manifest.json"))
+        val saved = Addons.Source("admin:mono", "Monochrome", "https://addon-opentune.rethinknow.in/monochrome/manifest.json", admin = true)
+        val mine = Addons.Source("mine", "Mine", "https://mine.example/manifest.json")
+        val published = listOf(Addons.Published("mono", "Monochrome", saved.url, true))
+        assertEquals(listOf("mine"), Addons.merge(listOf(saved, mine), published).map { it.id })
+        // As saved by the old "Use Monochrome" shortcut: gone when the list is read again.
+        val file = Files.createTempFile("sources", ".json").toFile()
+        file.writeText("""{"sources":[{"id":"short","name":"Monochrome","url":"${saved.url}"},{"id":"mine","name":"Mine","url":"${mine.url}"}]}""")
+        try {
+            Addons.useFile(file)
+            assertEquals(listOf("mine"), Addons.sources.value.map { it.id })
+            assertFalse(file.readText().contains("monochrome"))
+        } finally { file.delete() }
+    }
+
     @Test fun flacHeadersAreRead() {
         val bytes = javaClass.getResourceAsStream("/flac/sine-24-96k.flac")!!.readNBytes(4096)
         val (bits, rate, seconds) = Addons.flacInfo(bytes)!!

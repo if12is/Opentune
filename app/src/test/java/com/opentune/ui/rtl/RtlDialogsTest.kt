@@ -74,7 +74,7 @@ class RtlDialogsTest : RtlHarness() {
     @Test fun signalPath() = dlg("signal-path") { SignalPathDialog(null, {}, song) }
     @Test fun privacy() = dlg("privacy") { PrivacySheet(null, {}, {}) }
     @Test fun privateShare() = dlg("private-share") { PrivateShareDialog({}, {}, {}) }
-    @Test fun accountMenu() = dlg("account-menu") { AccountMenu(AccountMenuNav({}, {}, {}), {}) }
+    @Test fun accountMenu() = dlg("account-menu") { AccountMenu(AccountMenuNav({}, {}, {}), onDismiss = {}) }
     @Test fun invite() = dlg("invite") { InviteSheet(RoomCode.parse("K7QX-M2PA-9DTE")!!, true, {}) }
     @Test fun addSongs() { val id = seed(); dlg("add-songs") { AddSongsSheet(id, {}) } }
     @Test fun whatsNew() = dlg("whats-new") { WhatsNewSheet(WhatsNew.NOTES, WhatsNew.NOTES.first().first, {}) }

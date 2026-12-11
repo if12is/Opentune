@@ -8,7 +8,7 @@ import { t } from '@/i18n';
 export function MobileTopBar() {
   const setDrawerOpen = useUi((s) => s.setDrawerOpen);
   return (
-    <header className="hidden max-sm:absolute max-sm:inset-x-0 max-sm:top-0 max-sm:z-[calc(var(--z-web-chrome)-2)] max-sm:grid max-sm:h-(--mobile-top-bar-height) max-sm:grid-cols-[44px_1fr_44px] max-sm:items-center max-sm:px-3.5 max-sm:glass-material">
+    <header className="hidden max-sm:absolute max-sm:inset-x-0 max-sm:top-(--title-bar-height) max-sm:z-[calc(var(--z-web-chrome)-2)] max-sm:grid max-sm:h-(--mobile-top-bar-height) max-sm:grid-cols-[44px_1fr_44px] max-sm:items-center max-sm:px-3.5 max-sm:glass-material">
       <button className="grid size-11 place-items-center rounded-full" aria-label={t('Open menu')} onClick={() => setDrawerOpen(true)}>
         <Menu size={22} strokeWidth={2} />
       </button>

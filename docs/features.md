@@ -159,7 +159,10 @@ Everything OpenTune does, in detail. The short version is in the [README](../REA
   at launch, paused, without fetching anything until you press play.
 - **Home-screen widget.** Cover, title and artist, with previous,
   play/pause, next and like. Play on the widget, or on a Bluetooth headset,
-  starts the saved queue even after the app was closed.
+  starts the saved queue even after the app was closed. Styled ones too,
+  among them Glass, a pane over your wallpaper with a thick bright edge (a
+  widget can't blur what's behind it, so the wallpaper shows through clear),
+  and Frost, the same glass over the cover blurred.
 - **Like and shuffle in the notification.** Both sit in the media
   notification's extra buttons and in Android Auto, and stay in step with the
   app.
@@ -230,7 +233,9 @@ Everything OpenTune does, in detail. The short version is in the [README](../REA
   songs come from (played, liked, downloaded or all), how often and how
   lately they were played, liked, downloaded or lossless only, one artist,
   the order and how many. Save as playlist keeps a copy as it is now.
-- **Replay:** top songs, artists and albums from this device's history.
+- **Replay:** top songs, artists and albums from this device's history,
+  plus plays shared by your linked computer (Your devices › Share plays
+  between my devices). The desktop and web player have a Replay page too.
 - **Wrapped:** your listening as a quiet animated story. Each page is a
   flat field of colour with one large shape drifting slowly on it (a low
   sun, a wave, nested arcs, a grid of dots) under a fine film grain, with

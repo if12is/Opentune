@@ -40,7 +40,7 @@ export function SidePanel() {
 
   return (
     <aside
-      className={`absolute inset-y-0 end-0 z-(--z-web-chrome) flex w-(--side-panel-width) flex-col glass-material shadow-glass max-sm:w-full ${leaving ? 'pointer-events-none animate-slide-out' : 'animate-slide-in'}`}
+      className={`absolute inset-y-0 end-0 z-(--z-web-chrome) flex pt-(--title-bar-height) w-(--side-panel-width) flex-col glass-material shadow-glass max-sm:w-full ${leaving ? 'pointer-events-none animate-slide-out' : 'animate-slide-in'}`}
       aria-label={shown === 'up-next' ? t('Up Next') : shown === 'devices' ? t('Devices') : t('Lyrics')}
       aria-hidden={leaving || undefined}
       onAnimationEnd={(e) => {

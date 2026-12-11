@@ -63,6 +63,7 @@
 - كلمات متزامنة كلمة بكلمة تعمل دون اتصال أيضًا.
 - أكثر من 50,000 محطة راديو مباشرة، وبودكاست.
 - الاستماع معًا: شارك رمز غرفة ليسمع أصدقاؤك الأغنية نفسها.
+- Connect: شغّل على جهاز وتحكّم به من آخر، وفيديوهات موسيقية داخل المشغّل، وتوصيات تُختار على جهازك.
 - تنزيلات دون اتصال، وملفات الموسيقى على هاتفك، وخادمك الخاص (Subsonic).
 - إرسال إلى Chromecast والتلفاز ومكبرات الصوت، وAndroid Auto، وأداة على الشاشة الرئيسية.
 
@@ -144,6 +145,7 @@ checks for updates once a day and can update itself.
 - Live radio from more than 50,000 stations, nearest first.
 - Podcasts and audiobooks that pick up where you stopped.
 - Listen together: share a room code and friends hear the same song in step.
+- Connect: play on one device and control it from another; music videos in the player; recommendations picked on your device.
 
 **Your library**
 - Likes, playlists, smart playlists, daily mixes and Replay stories.

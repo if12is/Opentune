@@ -47,8 +47,12 @@ Optional:
 
 Either push a tag such as `v1.0.0`, or merge to `main` a commit that sets a new `versionName` (and `versionCode`) in `app/build.gradle.kts`. The Release workflow then:
 
-1. builds signed APKs and the TV APK, naming them `OpenTune-Arabic-<tag>-<abi>.apk` and `OpenTune-Arabic-TV-<tag>.apk`;
+1. builds TDLib once from pinned sources (the `TDLib (Android)` workflow, cached), then the signed APKs, the TV APK and the watch APK, naming them `OpenTune-Arabic-<tag>-<abi>.apk`, `OpenTune-Arabic-TV-<tag>.apk` and `OpenTune-Arabic-Wear-<tag>.apk`;
 2. creates the release **OpenTune Arabic <tag>** with notes from `docs/releases/<version>.md` and a `SHA256SUMS.txt`;
 3. skips quietly when that release already exists.
 
 The Desktop release, iOS and Website workflows follow and attach their files to the same release. Add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` and `docs/releases/<version>.md` before bumping the version.
+
+## 5. Optional: sign desktop updates
+
+The desktop app installs an update from inside the app only when the release's checksum list is signed with a key the app trusts (see [desktop-updates.md](desktop-updates.md)). To turn that on, run `scripts/release/new-desktop-update-key.sh` on your own computer, commit the public key it writes to `keys/desktop-update-ed25519.pem`, and paste the private key it prints into a repository secret named `DESKTOP_UPDATE_SIGNING_KEY`. Without the secret the desktop app just points to the release page.

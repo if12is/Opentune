@@ -50,7 +50,7 @@ class RtlPlayerTest : RtlHarness() {
     private fun state(lyrics: LyricsState = synced) = PlayerUiState(
         song = song, isPlaying = true, isSounding = true, isBuffering = false, hasNext = true, shuffle = false, repeatMode = Player.REPEAT_MODE_OFF,
         durationMs = 222_000, lyrics = lyrics, queue = songs, currentIndex = 0, upNext = listOf(1, 2, 3),
-        sound = SoundSettings(), theme = ThemeSettings(), ui = InterfaceSettings(liquidGlass = false, reduceAnimation = true), source = "قائمة الصباح",
+        sound = SoundSettings(), theme = ThemeSettings(), ui = InterfaceSettings(reduceAnimation = true), source = "قائمة الصباح",
     )
 
     private fun styled(name: String, ui: InterfaceSettings) {
@@ -67,14 +67,14 @@ class RtlPlayerTest : RtlHarness() {
     @Test fun playerStyles() {
         com.opentune.data.settings.PlayerStyle.entries.forEach { p ->
             compose.activityRule.scenario.recreate()
-            styled("player-style-${p.name.lowercase()}", InterfaceSettings(liquidGlass = false, reduceAnimation = true, playerStyle = p))
+            styled("player-style-${p.name.lowercase()}", InterfaceSettings(reduceAnimation = true, playerStyle = p))
         }
     }
 
     @Test fun controlStyles() {
         com.opentune.data.settings.ControlStyle.entries.forEach { c ->
             compose.activityRule.scenario.recreate()
-            styled("player-controls-${c.name.lowercase()}", InterfaceSettings(liquidGlass = false, reduceAnimation = true, controlStyle = c))
+            styled("player-controls-${c.name.lowercase()}", InterfaceSettings(reduceAnimation = true, controlStyle = c))
         }
     }
 

@@ -11,8 +11,8 @@ import org.json.JSONObject
  * (services/lossless-addon). They are built in, so they appear in Settings -> Audio -> Audio add-ons
  * on first launch without pasting any URL. Monochrome comes first: the widest catalogue of the four.
  * Public owner-curated catalog. URLs are hidden in UI, not confidential network credentials.
- * Read each time the app comes to the front (at most every [EVERY_MS]), so a source the
- * owner turns off stops being asked within minutes on every phone that's in use.
+ * Read once a day, or when Refresh is tapped (see [AddonRefresh]), so a source the owner turns
+ * off stops being asked within a day on every phone.
  */
 object CommunityAddons {
     /** id, name, path on [FirstPartyAddonAuth.ORIGIN]. */

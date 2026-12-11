@@ -60,6 +60,9 @@ class RtlMiscTest : RtlHarness() {
             .mapIndexed { i, n -> ExploreFeed.Artist("UC$i", n, "https://img/c${i % 6}") }
         show { WelcomeScreen({}, loadPopular = { artists }, loadSimilar = { emptyList() }) }
         compose.mainClock.advanceTimeBy(1_500)
+        save("welcome-0-language")
+        compose.onNodeWithText(Tr.t("Continue")).performClick()
+        compose.mainClock.advanceTimeBy(1_500)
         save("welcome-1-artists")
         compose.onNodeWithText("فيروز").performClick()
         compose.mainClock.advanceTimeBy(800)

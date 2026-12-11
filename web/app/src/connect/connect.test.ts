@@ -40,6 +40,19 @@ describe('messages, as the phone writes them', () => {
     expect(encode({ type: 'ack', from: 'a', seq: 1, at: 2, to: 'b', id: 'c' })).toBe('{"type":"ack","from":"a","seq":1,"at":2,"to":"b","id":"c"}');
   });
 
+  it('reads settings offered to a device', async () => {
+    const text = '{"type":"settings","from":"a","seq":1,"at":2,"to":"b","id":"c","name":"Pixel 8","settings":{"theme":{"mode":"DARK"}}}';
+    expect(decode(text)).toEqual({ type: 'settings', from: 'a', seq: 1, at: 2, to: 'b', id: 'c', name: 'Pixel 8', settings: { theme: { mode: 'DARK' } } });
+    expect(decode('{"type":"settings","from":"a","to":"b","id":"c","settings":{}}')).toBeNull();
+    // A whole settings document goes sealed as it is, well under a relay's limit.
+    const group = await ConnectGroup.generate();
+    const settings = { theme: { mode: 'DARK', seedColor: -1754827 }, playback: Object.fromEntries(Array.from({ length: 80 }, (_, i) => [`switch${i}`, true])) };
+    const msg: ConnectMsg = { type: 'settings', from: 'a', seq: 1, at: 2, to: 'b', id: 'c', name: 'Pixel 8', settings };
+    const sealed = await fit(msg, group);
+    expect(sealed.length).toBeLessThan(MAX_SEALED);
+    expect(decode((await group.open(sealed))!)).toEqual(msg);
+  });
+
   it('cuts a long queue to fit', async () => {
     const group = await ConnectGroup.generate();
     const long: CTrack = { id: 'dQw4w9WgXcQ', title: 'x'.repeat(300), artist: 'y'.repeat(300) };
@@ -99,11 +112,13 @@ function fakePlayer(playable = true, canMove = true) {
     previous: () => { s.calls.push('previous'); },
     seekTo: (ms) => { s.calls.push(`seek ${ms}`); s.pos = ms; },
     setVolume: (v) => { s.calls.push(`volume ${v}`); s.volume = v; },
-    setShuffle: (on) => { s.calls.push(`shuffle ${on}`); },
+    setShuffle: (on, smart) => { s.calls.push(smart ? `shuffle ${on} smart` : `shuffle ${on}`); },
+    setAutoplay: (on) => { s.calls.push(`autoplay ${on}`); },
     setRepeat: (mode) => { s.calls.push(`repeat ${mode}`); },
     needsTap: () => s.needsTap,
     playTrack: (t) => { s.track = t; s.playing = true; },
     addToQueue: (ts) => { s.queue = [...s.queue, ...ts]; },
+    playNext: (ts) => { s.calls.push(`playNext ${ts.length}`); s.queue = [...ts, ...s.queue]; },
     playQueued: (at, id) => {
       const i = s.queue[at]?.id === id ? at : s.queue.findIndex((t) => t.id === id);
       if (i < 0) return false;
@@ -224,9 +239,11 @@ describe('sessions', () => {
     await eventually('b controls a', () => b!.view?.activeId === 'a');
     b!.session.intercept('shuffle', 0, 1);
     b!.session.intercept('repeat', 0, 0, 'all');
-    b!.session.handle({ type: 'state', from: 'a', seq: Number.MAX_SAFE_INTEGER - 1, at: Date.now(), track: track('x'), playing: true });
+    b!.session.intercept('autoplay', 0, 0);
+    b!.session.handle({ type: 'state', from: 'a', seq: Number.MAX_SAFE_INTEGER - 1, at: Date.now(), track: track('x'), playing: true, autoplay: true });
     expect(b!.view!.devices[0]!.state?.shuffle).toBe(true);
     expect(b!.view!.devices[0]!.state?.repeat).toBe('all');
+    expect(b!.view!.devices[0]!.state?.autoplay).toBe(false);
     a!.session.stop(); b!.session.stop();
   });
 
@@ -237,6 +254,22 @@ describe('sessions', () => {
     b!.session.intercept('repeat', 0, 0, 'all');
     b!.session.intercept('shuffle', 0, 1);
     await eventually('a set', () => a!.s.calls.includes('repeat all') && a!.s.calls.includes('shuffle true'));
+    b!.session.intercept('shuffle', 0, 1, 'smart');
+    b!.session.intercept('autoplay', 0, 0);
+    await eventually('a set again', () => a!.s.calls.includes('shuffle true smart') && a!.s.calls.includes('autoplay false'));
+    a!.session.stop(); b!.session.stop();
+  });
+
+  it('plays what is started here on the device playing', async () => {
+    const [a, b] = await devices(['a', 'Phone'], ['b', 'Chrome']);
+    play(a!, track('x'));
+    await eventually('b controls a', () => b!.view?.activeId === 'a');
+    b!.session.playOn('a', [track('p'), track('q'), track('r')], 1);
+    expect(b!.view!.devices[0]!.state?.track?.id[0]).toBe('q');
+    await eventually('a plays q', () => a!.s.track?.id[0] === 'q' && a!.s.queue.map((t) => t.id[0]).join('') === 'r');
+    expect(b!.s.track).toBeNull();
+    b!.session.playNextOn('a', [track('n')]);
+    await eventually('n next on a', () => a!.s.queue[0]?.id[0] === 'n');
     a!.session.stop(); b!.session.stop();
   });
 
@@ -247,8 +280,12 @@ describe('sessions', () => {
     await eventually('b sees the queue', () => b!.view?.devices[0]?.state?.queue?.length === 3);
     b!.session.removeOn('a', 0, track('p'));
     await eventually('p gone', () => a!.s.queue.map((t) => t.id[0]).join('') === 'qr');
-    // b may still show p first; r is entry 2 there, and is found by its id.
-    b!.session.jumpOn('a', 2, track('r'));
+    // Taken out on b at once too: r is entry 1 there.
+    await eventually('b sees qr', () => b!.view?.devices[0]?.state?.queue?.map((t) => t.id[0]).join('') === 'qr');
+    b!.session.moveOn('a', 1, 0, track('r'));
+    expect(b!.view!.devices[0]!.state?.queue?.map((t) => t.id[0]).join('')).toBe('rq');
+    await eventually('r first on a', () => a!.s.queue.map((t) => t.id[0]).join('') === 'rq');
+    b!.session.jumpOn('a', 0, track('r'));
     await eventually('r plays', () => a!.s.track?.id[0] === 'r');
     a!.session.stop(); b!.session.stop();
   });
@@ -391,6 +428,39 @@ describe('sessions', () => {
     await eventually('a paused', () => !a!.s.playing);
     await eventually('both show b', () => a!.view?.activeId === 'b' && b!.view?.activeId === 'b');
     a!.session.stop(); b!.session.stop();
+  });
+
+  it('passes on settings offered to it, once, and answers them', async () => {
+    const group = await ConnectGroup.generate();
+    const transport = bus();
+    const heard: ConnectMsg[] = [];
+    const listener = transport({ kinds: [], '#t': [], since: 0 }, (e) => void group.open(e.content).then((p) => p && heard.push(decode(p)!)), () => {});
+    listener.start();
+    const { player } = fakePlayer();
+    let view: ConnectView | null = null;
+    const b = new ConnectSession(group, 'b', 'Chrome', 'web', player, (v) => { view = v; }, () => {}, fast, transport);
+    b.start();
+    await eventually('connected', () => (view?.relays ?? 0) > 0);
+    const offers: [string, string][] = [];
+    const offer = (seq: number, to = 'b', settings: object = { theme: {} }, name?: string): ConnectMsg => ({ type: 'settings', from: 'a', seq, at: 0, to, id: `s${seq}`, settings, ...(name ? { name } : {}) });
+    // No one here to ask: answered at once.
+    b.handle(offer(1, 'b', { theme: {} }, 'Pixel 8'));
+    b.handle(offer(1, 'b', { theme: {} }, 'Pixel 8'));
+    b.handle(offer(2, 'c'));
+    b.onSettings = (m, name) => offers.push([m.id, name]);
+    b.handle(offer(3, 'b', { theme: {} }, '  Pixel 8  '));
+    b.handle(offer(3, 'b', { theme: {} }, 'Pixel 8'));
+    b.handle(offer(4));
+    // Not a settings document.
+    b.handle(offer(5, 'b', [] as unknown as object));
+    expect(offers).toEqual([['s3', 'Pixel 8'], ['s4', '']]);
+    b.answer('a', 's3', true);
+    b.answer('a', 's4', false, 'declined');
+    const acks = () => heard.flatMap((m) => (m.type === 'ack' ? [[m.to, m.id, m.ok, m.reason]] : []));
+    await eventually('answered', () => acks().length === 4);
+    expect(acks()).toEqual(expect.arrayContaining([['a', 's1', false, 'unsupported'], ['a', 's5', false, 'unsupported'], ['a', 's3', true, undefined], ['a', 's4', false, 'declined']]));
+    b.stop();
+    listener.close();
   });
 
   it('ignores old and own messages', async () => {

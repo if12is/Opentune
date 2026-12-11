@@ -108,7 +108,7 @@ export default function HomePage() {
         switch (section.id) {
           case 'quick-picks': return <Fragment key={section.id}>
             <div className="ot-quick-title"><h2>{title(t('Quick picks'))}</h2><PrefetchLink className="ot-circle-button" to="/library/recent" aria-label={t('Listening history')}><Clock size={20} /></PrefetchLink></div>
-            {arranged.quick ? <Shelves shelves={[{ ...arranged.quick, title: title(t('Quick picks')) }]} /> : recent.length > 0 && <TrackShelf title={title(t('Quick picks'))} to="/library/recent" tracks={recent} source={RECENT_SOURCE} />}
+            {arranged.quick ? <Shelves shelves={[{ ...arranged.quick, title: title(t('Quick picks')) }]} /> : recent.length > 0 && <TrackShelf title={title(t('Quick picks'))} to="/library/recent" tracks={recent} source={RECENT_SOURCE} radio />}
           </Fragment>;
           case 'mixes': return <div className="ot-home-links" key={section.id}><PrefetchLink to="/library/made-for-you"><Sparkles size={18} />{title(t('Made for you'))}</PrefetchLink><PrefetchLink to="/library/playlists"><ListMusic size={18} />{t('Your playlists')}</PrefetchLink></div>;
           // Closed until a playlist is added that wasn't there when it was closed.

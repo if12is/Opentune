@@ -27,6 +27,10 @@ The test command downloads checksum-verified JSON fixtures from the pinned upstr
 
 For development run `pnpm dev` and `pnpm dev:ext`. The app uses a hash router so refreshing a nested route works on GitHub Pages. The production base is `/Opentune/player/`; set `OPENTUNE_WEB_BASE=/` for another root deployment and adjust extension allowed origins/paths deliberately.
 
+## Desktop app (Electron)
+
+`web/desktop` runs this same player in its own window for Windows, macOS and Linux, with the Electron main process doing the work the browser extension does (same bridge protocol), so the Arabic/English interface and RTL layout are the web player's own. Build it with `pnpm --filter @opentune/desktop dist`; see `desktop/README.md`. It is branded OpenTune Arabic (app id `io.github.if12is.opentune-arabic.desktop`, installers `OpenTune-Arabic-Desktop-<version>-<os>-<arch>`), its own native menus follow the system language, and its in-app update check reads this repository's GitHub releases. Without a signing key in the build (`keys/desktop-update-ed25519.pem`) it never installs an update by itself and only links the release page. Discord presence needs the listener's own application id unless the build sets `DISCORD_APP_ID`; Last.fm needs `LASTFM_API_KEY` and `LASTFM_API_SECRET` or the listener's own.
+
 ## Audio add-ons
 
 Settings → Audio sources accepts a service root or manifest URL. Users can enable, remove and reorder sources. Background lookup verifies title, performer, duration and FLAC STREAMINFO; the best measured result wins, with source order breaking ties. Failed upgrades restore normal YouTube playback at the previous position. Audio stays on the listener's connection; there is no hosted audio proxy.

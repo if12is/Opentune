@@ -1,4 +1,5 @@
 import type { DiscordPresenceOptions } from '@opentune/shared/bridge';
+import { isDesktop } from '@/desktop/desktop';
 import { APPLE_ORIGINS, useAppleAccess } from '@/data/apple/artistArt';
 import { useAppleSettings } from '@/data/apple/motionArt';
 import { useHostAccess } from '@/extension/useHostAccess';
@@ -68,7 +69,9 @@ export function AppleMusicToggles() {
  */
 const LYRIC_ONLY_ORIGINS = LYRIC_EXTENSION_ORIGINS.filter((o) => !APPLE_ORIGINS.includes(o));
 export function LyricSourcesAccess() {
-  return <HostAccessValue {...useHostAccess(LYRIC_ONLY_ORIGINS)} />;
+  const access = useHostAccess(LYRIC_ONLY_ORIGINS);
+  // The desktop app reaches every lyric provider it offers without asking.
+  return <HostAccessValue {...(isDesktop ? { access: 'granted' as const, request: () => undefined } : access)} />;
 }
 
 /** The Spotify row's words and button (SpotifyLibraryScreen's states). */
@@ -84,7 +87,7 @@ export function SpotifyIntegration() {
       ? { label: t('Connect'), run: () => connect.mutate(true) }
       : !signedIn
         ? { label: t('Retry'), run: () => retry.mutate() }
-        : { label: t('Disconnect'), run: () => connect.mutate(false) };
+        : { label: isDesktop ? t('Sign Out') : t('Disconnect'), run: () => connect.mutate(false) };
   return (
     <span className={settingsUi.value}>
       <span title={auth.auth.problem ?? undefined}>{spotifyText(auth)}</span>
@@ -99,7 +102,7 @@ function spotifyText(auth: SpotifyAuthStatus): string {
   if (auth.state === 'checking') return t('Checking…');
   if (auth.state === 'unavailable') return t('Not available in this version yet');
   const { browserSignedIn, connected, signedIn, user } = auth.auth;
-  if (!browserSignedIn) return t('Not signed in in this browser');
+  if (!browserSignedIn) return isDesktop ? t('Not signed in') : t('Not signed in in this browser');
   if (!connected) return t('Disconnected');
   return signedIn ? t('Signed in as {name}', { name: user?.name ?? t('your account') }) : t('Couldn’t read your account');
 }
@@ -267,7 +270,7 @@ export function DiscordSettings() {
         )}
       </section>
       <p className={settingsUi.footer}>
-        {t('This uses your Discord account’s own token, which Discord’s terms don’t allow. Button text can use {song_name}, {artist_name} and {album_name}, up to 32 characters: Discord drops a card with a longer label. A web address as the OpenTune Arabic button’s text makes the button open it.')}
+        {isDesktop ? '' : t('This uses your Discord account’s own token, which Discord’s terms don’t allow.') + ' '}{t('Button text can use {song_name}, {artist_name} and {album_name}, up to 32 characters: Discord drops a card with a longer label. A web address as the OpenTune Arabic button’s text makes the button open it.')}
       </p>
     </>
   );
