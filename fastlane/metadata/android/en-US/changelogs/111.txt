@@ -1,0 +1,3 @@
+• The account card opens beside your picture in Arabic, full width, instead of a one-letter column
+• Sort menus open on the right side in Arabic
+• Library pages keep their side spacing the right way round in Arabic

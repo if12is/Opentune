@@ -118,7 +118,9 @@ fun AccountMenu(nav: AccountMenuNav, anchor: androidx.compose.ui.geometry.Rect? 
                     // so the card's end (its left side) lines up with the button's left edge.
                     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
                     val cardEnd = anchor?.let {
-                        (if (rtl) with(density) { it.left.toDp() } else maxWidth - with(density) { it.right.toDp() }).coerceAtLeast(0.dp)
+                        // Never so far in that the card is squeezed narrow (a button on the far side of the reading direction).
+                        val room = (maxWidth - 16.dp - minOf(280.dp, maxWidth - 32.dp)).coerceAtLeast(16.dp)
+                        (if (rtl) with(density) { it.left.toDp() } else maxWidth - with(density) { it.right.toDp() }).coerceIn(0.dp, room)
                     }
                     // The card never outgrows the screen: its height is what is left under
                     // its top, with 64.dp kept clear at the bottom — a cap measured from
