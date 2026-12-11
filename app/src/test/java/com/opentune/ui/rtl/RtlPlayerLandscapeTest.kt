@@ -49,7 +49,7 @@ class RtlPlayerLandscapeTest : RtlHarness() {
         val state = PlayerUiState(
             song = song, isPlaying = true, isSounding = true, isBuffering = false, hasNext = true, shuffle = false, repeatMode = Player.REPEAT_MODE_OFF,
             durationMs = 222_000, lyrics = synced, queue = songs, currentIndex = 0, upNext = listOf(1, 2, 3),
-            sound = SoundSettings(), theme = ThemeSettings(), ui = InterfaceSettings(liquidGlass = false, reduceAnimation = true),
+            sound = SoundSettings(), theme = ThemeSettings(), ui = InterfaceSettings(reduceAnimation = true),
         )
         show(arabic) {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {

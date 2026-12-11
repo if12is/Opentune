@@ -41,7 +41,18 @@ object FirstPartyAddonAuth {
     class VerificationFailure(message: String, cause: Throwable? = null) : IOException(message, cause)
     /** OpenTune Arabic's own lossless add-on (a Cloudflare Worker, services/lossless-addon); browsers pair through it. */
     const val ORIGIN = "https://opentune-arabic-lossless.if12is.workers.dev"
+    /** Kept only so references compile; the fork has no second server of its own. */
+    const val WORKER_ORIGIN = ORIGIN
+    /** AerTune, a third-party lossless source. Used only to label it official in the UI; never receives device proofs here. */
+    const val AERTUNE_ORIGIN = "https://aertune.aerluc.workers.dev"
     val ORIGINS = listOf(ORIGIN)
+    /**
+     * Whether [base] is AerTune's own service, under whatever personal key or
+     * path the link carries: the one add-on the UI may call official. A name
+     * alone proves nothing (any manifest may claim it), the origin is the proof.
+     */
+    fun isAerTune(base: String): Boolean = runCatching { AddonProtocol.url(base) }.getOrNull()
+        ?.let { it.scheme == "https" && it.host == AERTUNE_ORIGIN.removePrefix("https://") } == true
     private val HOSTS = ORIGINS.map { it.removePrefix("https://") }.toSet()
     private const val ALIAS = "opentune.addon.attestation.v1"
     private fun aliasFor(@Suppress("UNUSED_PARAMETER") origin: String) = ALIAS
@@ -55,7 +66,7 @@ object FirstPartyAddonAuth {
     fun init(context: Context) { dir = context.noBackupFilesDir }
     private fun fileFor(@Suppress("UNUSED_PARAMETER") origin: String) = File(dir, "addon-device-session.json")
     fun protects(url: okhttp3.HttpUrl): Boolean = url.scheme == "https" && url.host in HOSTS && url.port == 443 &&
-        !url.encodedPath.endsWith("/manifest.json") && !url.encodedPath.endsWith("/health") && url.encodedPath != "/"
+            !url.encodedPath.endsWith("/manifest.json") && !url.encodedPath.endsWith("/health") && url.encodedPath != "/"
     private fun b64(bytes: ByteArray) = Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
     private fun sha(value: String) = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
     private fun sign(alias: String, value: String): String = Signature.getInstance("SHA256withECDSA").run {
@@ -147,15 +158,27 @@ object FirstPartyAddonAuth {
                 .header("X-OpenTune-Nonce", nonce).header("X-OpenTune-Signature", sign(alias, canonical)).build()
         }
     }
+    /** The first-party origin that answered a pairing's info, kept for its approval. */
+    private val pairingOrigins = mutableMapOf<String, String>()
+
     suspend fun pairingInfo(id: String): JSONObject {
         require(id.matches(Regex("[A-Za-z0-9_-]{43}")))
-        val request = authorize(Request.Builder().url("$ORIGIN/auth/web/info?id=$id").build())
-        return withContext(Dispatchers.IO) { call(request).also { check(it.optBoolean("ok")) { "Browser request has expired" } } }
+        // A pairing lives at exactly one first-party origin: ask each in
+        // turn until one knows it, and remember which for the approval.
+        var failure: Exception? = null
+        for (origin in ORIGINS) {
+            try {
+                val request = authorize(Request.Builder().url("$origin/auth/web/info?id=$id").build())
+                val info = withContext(Dispatchers.IO) { call(request) }
+                if (info.optBoolean("ok")) { pairingOrigins[id] = origin; return info }
+            } catch (e: Exception) { failure = e }
+        }
+        throw failure ?: IllegalStateException("Browser request has expired")
     }
     suspend fun approveBrowser(id: String) {
         require(id.matches(Regex("[A-Za-z0-9_-]{43}")))
         val body = JSONObject().put("id", id).toString()
-        val request = authorize(post(ORIGIN, "/auth/web/approve", body), body)
+        val request = authorize(post(pairingOrigins[id] ?: ORIGIN, "/auth/web/approve", body), body)
         withContext(Dispatchers.IO) { call(request).also { check(it.optBoolean("ok")) { "Browser approval failed" } } }
     }
 }

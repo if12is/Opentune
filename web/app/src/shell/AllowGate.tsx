@@ -6,6 +6,7 @@ import { currentBrowser, downloadsFor } from '@/extension/downloads';
 import { recheckExtension, useExtension } from '@/extension/useExtension';
 import { usePublishedExtension } from '@/extension/useExtensionUpdate';
 import { useHostAccess } from '@/extension/useHostAccess';
+import { isDesktop } from '@/desktop/desktop';
 import { isMobileBrowser } from '@/lib/platform';
 import { LYRIC_EXTENSION_ORIGINS } from '@/lyrics/http';
 import { t, tp } from '@/i18n';
@@ -79,25 +80,30 @@ export function useAllowGate(): { locked: boolean; gate: ReactNode } {
   // It answered on this browser before: while it wakes (or if it has stopped answering) the
   // player isn't put behind the setup popup, only a small note. A refusal still gets the popup.
   const quiet = !mobile && extension.state !== 'present' && !!extension.seenBefore && !refused;
-  const lyrics = useHostAccess(LYRIC_EXTENSION_ORIGINS, present ? extension.extension : null);
+  // The desktop app reaches its lyric providers without asking: only the add-on step is left.
+  const lyrics = useHostAccess(LYRIC_EXTENSION_ORIGINS, present && !isDesktop ? extension.extension : null);
   const addons = useAddonAccess(present);
   const [asked, setAsked] = useState<'lyrics' | 'addons' | null>(null);
   const [message, setHint] = useState('');
 
   const extensionStep: StepState = extension.state === 'checking' ? 'checking' : present ? 'done' : 'todo';
   // An extension too old to answer can't be asked either: it doesn't hold the player back.
-  const lyricsStep: StepState = !present
-    ? 'waiting'
-    : lyrics.access === 'checking'
-      ? 'checking'
-      : lyrics.access === 'needed'
-        ? 'todo'
-        : 'done';
+  // The desktop app reaches the lyric providers it offers without asking.
+  const lyricsStep: StepState = isDesktop
+    ? 'done'
+    : !present
+      ? 'waiting'
+      : lyrics.access === 'checking'
+        ? 'checking'
+        : lyrics.access === 'needed'
+          ? 'todo'
+          : 'done';
   const addonsStep: StepState = !present ? 'waiting' : !addons.checked ? 'checking' : addons.waiting.length ? 'todo' : 'done';
   const steps = [extensionStep, lyricsStep, addonsStep];
   const allDone = steps.every((s) => s === 'done');
   // Someone who has been through it before isn't shown it while the checks run, only if one fails.
-  const needed = mobile || quiet ? false : steps.includes('todo') || (!rememberedDone() && !allDone);
+  // In the desktop app the window is the player: the popup is only for add-on hosts still to allow.
+  const needed = isDesktop ? addonsStep === 'todo' : mobile || quiet ? false : steps.includes('todo') || (!rememberedDone() && !allDone);
 
   // Once open it stays open until "Start Listening", so the last step's tick is seen.
   const [open, setOpen] = useState(false);
@@ -105,7 +111,7 @@ export function useAllowGate(): { locked: boolean; gate: ReactNode } {
     if (needed) setOpen(true);
   }, [needed]);
   useEffect(() => {
-    if (mobile || !present) return;
+    if (mobile || isDesktop || !present) return;
     // Only a host that is no longer allowed undoes it; the extension being slow to answer doesn't.
     if (allDone) remember(true);
     else if (steps.includes('todo')) remember(false);
@@ -120,7 +126,8 @@ export function useAllowGate(): { locked: boolean; gate: ReactNode } {
   const allowAddons = useCallback(() => {
     setAsked('addons');
     void allowSources(addons.waiting)
-      .then(() => setHint(t('Press Allow in the extension tab that opened, then come back here.')))
+      // The desktop app asks in a dialog of its own and has the answer when this resolves.
+      .then(() => (isDesktop ? checkAccess().then(() => setHint('')) : setHint(t('Press Allow in the extension tab that opened, then come back here.'))))
       .catch((e: unknown) => setHint(e instanceof Error ? e.message : t('The extension couldn’t open its permission page.')));
   }, [addons.waiting]);
 
@@ -224,49 +231,59 @@ function GateDialog(props: GateProps) {
         data-allow-gate=""
       >
         <h2 id="allow-gate-title" className="type-title-2-emphasized">
-          {allDone ? t('You’re all set') : t('Set up the web player')}
+          {allDone ? t('You’re all set') : isDesktop ? t('Allow audio add-ons') : t('Set up the web player')}
         </h2>
         <p className="mt-1.5 type-body text-secondary text-pretty">
-          {allDone
-            ? t('The extension is connected and can reach your lyric providers and audio add-ons.')
-            : t('The OpenTune Arabic extension does the work a web page isn’t allowed to: playback, sign-in, lyrics from most providers and lossless add-ons. Finish these steps to start listening.')}
+          {isDesktop
+            ? allDone
+              ? t('OpenTune Arabic can reach your audio add-ons.')
+              : t('Your lossless sources are on hosts OpenTune Arabic hasn’t been allowed to reach yet. Allow them here or later in Settings.')
+            : allDone
+              ? t('The extension is connected and can reach your lyric providers and audio add-ons.')
+              : t('The OpenTune Arabic extension does the work a web page isn’t allowed to: playback, sign-in, lyrics from most providers and lossless add-ons. Finish these steps to start listening.')}
         </p>
 
         <ol className="mt-3 divide-y-[0.5px] divide-divider" aria-live="polite">
+          {!isDesktop && (
+            <Step
+              n={1}
+              title={t('Install the OpenTune Arabic extension')}
+              detail={
+                safari
+                  ? t('Safari can’t run it. Open OpenTune Arabic in Chrome, Edge, Brave or Firefox.')
+                  : props.refused
+                    ? props.refused.code === 'protocol'
+                      ? t('The installed extension is too old for this page. Download the new one below and install it over the old one.')
+                      : t('The installed extension didn’t accept this page: {message}', { message: props.refused.message })
+                    : t('This page notices it on its own once it’s loaded.')
+              }
+              state={extensionStep}
+              doneText={version ? t('Connected · v{version}', { version }) : t('Connected')}
+              action={<span>{t('Waiting…')}</span>}
+            />
+          )}
+          {!isDesktop && (
+            <Step
+              n={2}
+              title={t('Allow lyric providers')}
+              detail={t('Musixmatch, KuGou, Genius, Apple Music and PaxSenix don’t answer web pages directly, so the extension asks for them.')}
+              state={lyricsStep}
+              doneText={t('Allowed')}
+              action={
+                <button type="button" className={allowButton} onClick={props.onAllowLyrics}>
+                  {asked === 'lyrics' ? t('Ask Again') : t('Allow')}
+                </button>
+              }
+            />
+          )}
           <Step
-            n={1}
-            title={t('Install the OpenTune Arabic extension')}
-            detail={
-              safari
-                ? t('Safari can’t run it. Open OpenTune Arabic in Chrome, Edge, Brave or Firefox.')
-                : props.refused
-                  ? props.refused.code === 'protocol'
-                    ? t('The installed extension is too old for this page. Download the new one below and install it over the old one.')
-                    : t('The installed extension didn’t accept this page: {message}', { message: props.refused.message })
-                  : t('This page notices it on its own once it’s loaded.')
-            }
-            state={extensionStep}
-            doneText={version ? t('Connected · v{version}', { version }) : t('Connected')}
-            action={<span>{t('Waiting…')}</span>}
-          />
-          <Step
-            n={2}
-            title={t('Allow lyric providers')}
-            detail={t('Musixmatch, KuGou, Genius, Apple Music and PaxSenix don’t answer web pages directly, so the extension asks for them.')}
-            state={lyricsStep}
-            doneText={t('Allowed')}
-            action={
-              <button type="button" className={allowButton} onClick={props.onAllowLyrics}>
-                {asked === 'lyrics' ? t('Ask Again') : t('Allow')}
-              </button>
-            }
-          />
-          <Step
-            n={3}
+            n={isDesktop ? 1 : 3}
             title={t('Allow audio add-ons')}
             detail={
               addonsStep === 'todo'
-                ? tp('{n} lossless sources need the extension to reach their hosts.', addonCount)
+                ? isDesktop
+                  ? tp('{n} lossless sources need OpenTune Arabic to reach their hosts.', addonCount)
+                  : tp('{n} lossless sources need the extension to reach their hosts.', addonCount)
                 : t('Lossless sources whose hosts web pages can’t reach directly.')
             }
             state={addonsStep}
@@ -279,7 +296,7 @@ function GateDialog(props: GateProps) {
           />
         </ol>
 
-        {extensionStep === 'todo' && !safari && (
+        {extensionStep === 'todo' && !safari && !isDesktop && (
           <div className="mt-2 rounded-[14px] bg-quinary p-3">
             <div className="flex flex-wrap items-center gap-2">
               <a className={`${allowButton} inline-flex items-center gap-2`} href={here.href} download onClick={() => setChosen(here)}>
@@ -341,7 +358,7 @@ function useConnectingHint(waiting: boolean): boolean {
 }
 
 const noteClass =
-  'fixed bottom-[calc(var(--player-pill-height,64px)+var(--player-bottom-offset,16px)+12px)] start-1/2 z-(--z-modal) flex max-w-[min(520px,calc(100vw-32px))] -translate-x-1/2 animate-fade items-center gap-3 rounded-[14px] bg-thick-material px-4 py-2.5 type-callout text-secondary shadow-glass [backdrop-filter:saturate(2.2)_blur(32px)]';
+  'fixed bottom-[calc(var(--player-pill-height,64px)+var(--player-bottom-offset,16px)+12px)] left-1/2 z-(--z-modal) flex max-w-[min(520px,calc(100vw-32px))] -translate-x-1/2 animate-fade items-center gap-3 rounded-[14px] bg-thick-material px-4 py-2.5 type-callout text-secondary shadow-glass [backdrop-filter:saturate(2.2)_blur(32px)]';
 
 /** A returning visitor's extension is taking a moment: said quietly, nothing is blocked. */
 function ConnectingHint() {

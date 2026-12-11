@@ -15,6 +15,8 @@ import {
   Star,
   User,
 } from 'lucide-react';
+import { isDesktop } from '@/desktop/desktop';
+import { openPhoneSignIn } from '@/desktop/PhoneSignIn';
 import { useCallback, useState, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { Menu, MenuHeader, MenuItem, MenuSeparator, type MenuPoint } from '@/components/Menu';
@@ -26,6 +28,7 @@ import { usePlayer } from '@/state/player';
 import { albumHref, artistHref } from './links';
 import { toTrack } from './play';
 import { t } from '@/i18n';
+import { isTelegramSong } from '@/desktop/telegramMedia';
 
 const SIGN_IN_URL = 'https://accounts.google.com/ServiceLogin?service=youtube&continue=https://music.youtube.com/';
 
@@ -106,7 +109,8 @@ function PlaylistChoices({ videoId, onDone, onBack }: { videoId: string; onDone:
               trailing={<ArrowUpRight size={13} className="rtl:-scale-x-100" />}
               onSelect={() => {
                 onDone();
-                window.open(SIGN_IN_URL, '_blank', 'noreferrer');
+                if (isDesktop) openPhoneSignIn();
+                else window.open(SIGN_IN_URL, '_blank', 'noreferrer');
               }}
             >
               {t('Sign In')}
@@ -210,6 +214,8 @@ function TrackMenuItems({ track, onClose }: { track: Track; onClose: () => void 
     return <PlaylistChoices videoId={track.videoId} onDone={onClose} onBack={() => setView('main')} />;
   }
   const player = usePlayer.getState();
+  // A song from the listener's Telegram chats (desktop) is theirs alone: no radio, link or YouTube playlist.
+  const local = isTelegramSong(track.videoId);
   const artist = track.artists.find((a) => a.id) ?? null;
   const album = track.album?.id ? track.album : null;
   const go = (href: string | null) => {
@@ -238,7 +244,7 @@ function TrackMenuItems({ track, onClose }: { track: Track; onClose: () => void 
       >
         {t('Add to Queue')}
       </MenuItem>
-      <MenuItem
+      {!local && <MenuItem
         icon={<Radio size={15} />}
         onSelect={() => {
           onClose();
@@ -248,7 +254,7 @@ function TrackMenuItems({ track, onClose }: { track: Track; onClose: () => void 
         }}
       >
         {t('Start Radio')}
-      </MenuItem>
+      </MenuItem>}
       {(artist || album) && <MenuSeparator />}
       {artist && (
         <MenuItem icon={<User size={15} />} onSelect={() => go(artistHref(artist.id))}>
@@ -260,17 +266,21 @@ function TrackMenuItems({ track, onClose }: { track: Track; onClose: () => void 
           {t('Go to Album')}
         </MenuItem>
       )}
-      <MenuSeparator />
-      <MenuItem
-        icon={<Link2 size={15} />}
-        onSelect={() => {
-          onClose();
-          void copyLink(track);
-        }}
-      >
-        {t('Copy Link')}
-      </MenuItem>
-      <AccountItems track={track} onClose={onClose} onPlaylists={() => setView('playlists')} />
+      {!local && (
+        <>
+          <MenuSeparator />
+          <MenuItem
+            icon={<Link2 size={15} />}
+            onSelect={() => {
+              onClose();
+              void copyLink(track);
+            }}
+          >
+            {t('Copy Link')}
+          </MenuItem>
+          <AccountItems track={track} onClose={onClose} onPlaylists={() => setView('playlists')} />
+        </>
+      )}
     </>
   );
 }

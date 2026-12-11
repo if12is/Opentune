@@ -28,7 +28,7 @@ import okhttp3.Request
 object Updater {
     private const val TAG = "Updater"
 
-    /** Whether Android lets OpenTune install apps; if not, [allowInstallsIntent] opens the switch. */
+    /** Whether Android lets the app install apps; if not, [allowInstallsIntent] opens the switch. */
     fun canInstall(context: Context) = context.packageManager.canRequestPackageInstalls()
 
     fun allowInstallsIntent(context: Context) =

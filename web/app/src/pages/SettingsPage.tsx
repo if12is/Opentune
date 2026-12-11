@@ -3,12 +3,18 @@ import { socialLinks } from '@/config/protocol';
 import { Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { lazyRecovering } from '@/lib/staleBuild';
 import { MdOutlineExtension } from 'react-icons/md';
-import { SiApplemusic, SiDiscord, SiGithub, SiSpotify, SiYoutubemusic } from 'react-icons/si';
+import { SiApplemusic, SiDiscord, SiGithub, SiLastdotfm, SiSpotify, SiTelegram, SiYoutubemusic } from 'react-icons/si';
 import { PageHeader } from '@/components/PageHeader';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { LogoMark } from '@/components/icons/LogoMark';
 import { config } from '@/config';
 import { isMobileBrowser } from '@/lib/platform';
+import { DesktopCard } from '@/desktop/DesktopCard';
+import { isDesktop } from '@/desktop/desktop';
+import { useLastFm } from '@/desktop/lastfm';
+import { LastFmDetails, lastFmFooter, LastFmIntegration } from '@/desktop/LastFmSettings';
+import { telegramText, useHasTelegram, useTelegram } from '@/desktop/telegram';
+import { DesktopUpdateSection } from '@/desktop/UpdateSettings';
 import { useRemoteConfig } from '@/config/remote';
 import { useAddons } from '@/addons/client';
 import { useDiscord } from '@/extension/useDiscord';
@@ -26,12 +32,41 @@ import { t, tp } from '@/i18n';
 const LyricsSettings = lazyRecovering(() => import('@/shell/LyricsSettings').then((m) => ({ default: m.LyricsSettings })));
 
 /** An integration's coloured glyph, as on the Extension page. */
+/** Last.fm, in the desktop app: the main process holds the session and sends the scrobbles. */
+function LastFmSection() {
+  const state = useLastFm();
+  return (
+    <>
+      <section className={`${settingsUi.group} mt-3`}>
+        <div className={settingsUi.integration}>
+          <Glyph Icon={SiLastdotfm} color="#d51007" />
+          <span className={settingsUi.integrationName}>Last.fm</span>
+          <LastFmIntegration />
+        </div>
+        <LastFmDetails />
+      </section>
+      <p className={settingsUi.footer}>
+        {state?.problem && !state.waiting ? `${state.problem} ` : ''}
+        {lastFmFooter(state?.buildHasKeys ?? true)}
+      </p>
+    </>
+  );
+}
+
 function Glyph({ Icon, color, ink }: { Icon: ComponentType<{ size?: number }>; color: string; ink?: string }) {
   return (
     <span className={settingsUi.integrationIcon} style={{ backgroundColor: color, ...(ink && { color: ink }) }}>
       <Icon size={15} />
     </span>
   );
+}
+
+/** Telegram, in the desktop app with TDLib for this system: music from the listener's own chats. */
+function TelegramRow() {
+  const has = useHasTelegram();
+  const info = useTelegram();
+  if (!has) return null;
+  return <LinkRow to="/settings/telegram" icon={<Glyph Icon={SiTelegram} color="#2aabee" />} title={t('Telegram')} value={telegramText(info)} />;
 }
 
 /** A row that opens a page of its own. */
@@ -236,7 +271,7 @@ export default function SettingsPage() {
       <div className="ot-set-layout">
         <SectionNav current={current} />
         <div className="ot-set-content">
-          <ExtensionCard />
+          {isDesktop ? <DesktopCard /> : <ExtensionCard />}
 
           <Section id="audio" title={t('Audio')}>
             <section className={settingsUi.group}>
@@ -279,13 +314,15 @@ export default function SettingsPage() {
                 </span>
                 <ChevronRight size={16} className="text-tertiary rtl:-scale-x-100" />
               </button>
-              <div className={settingsUi.integrationPlain}>
-                <span className={settingsUi.rowText}>
-                  <span>{t('Access to lyric sites')}</span>
-                  <span className={settingsUi.rowDetail}>{t('KuGou, Musixmatch, Genius and others answer only the extension.')}</span>
-                </span>
-                {present ? <LyricSourcesAccess /> : <span className={settingsUi.value}>{t('Needs the extension')}</span>}
-              </div>
+              {!isDesktop && (
+                <div className={settingsUi.integrationPlain}>
+                  <span className={settingsUi.rowText}>
+                    <span>{t('Access to lyric sites')}</span>
+                    <span className={settingsUi.rowDetail}>{t('KuGou, Musixmatch, Genius and others answer only the extension.')}</span>
+                  </span>
+                  {present ? <LyricSourcesAccess /> : <span className={settingsUi.value}>{t('Needs the extension')}</span>}
+                </div>
+              )}
             </section>
           </Section>
 
@@ -305,14 +342,19 @@ export default function SettingsPage() {
                 <span className={settingsUi.integrationName}>{t('Spotify')}</span>
                 {present ? <SpotifyIntegration /> : <span className={settingsUi.value}>{t('Needs the extension')}</span>}
               </div>
+              {/* The desktop app has no extension. */}
               <LinkRow to="/settings/discord" icon={<Glyph Icon={SiDiscord} color="#5865f2" />} title={t('Discord')} value={discordText} />
-              <LinkRow
-                to="/extension"
-                icon={<Glyph Icon={MdOutlineExtension} color="#636366" />}
-                title={t('OpenTune Arabic Extension')}
-                value={present ? `v${extension.extension.info.version}` : t('Not installed')}
-              />
+              {isDesktop && <TelegramRow />}
+              {!isDesktop && (
+                <LinkRow
+                  to="/extension"
+                  icon={<Glyph Icon={MdOutlineExtension} color="#636366" />}
+                  title={t('OpenTune Arabic Extension')}
+                  value={present ? `v${extension.extension.info.version}` : t('Not installed')}
+                />
+              )}
             </section>
+            {isDesktop && <LastFmSection />}
             <section className={`${settingsUi.group} mt-3 empty:hidden`}>
               <Toggle
                 label={t('Share listening activity to YouTube')}
@@ -328,11 +370,14 @@ export default function SettingsPage() {
             </section>
             <h3 className={settingsUi.sectionHeader}>{t('Apple Music')}</h3>
             <section className={settingsUi.group}>
-              <div className={settingsUi.integration}>
-                <Glyph Icon={SiApplemusic} color="#fa2d48" />
-                <span className={settingsUi.integrationName}>{t('Access to Apple Music')}</span>
-                {present ? <AppleMusicIntegration /> : <span className={settingsUi.value}>{t('Needs the extension')}</span>}
-              </div>
+              {/* The desktop app reaches Apple Music's pages without asking, as it does the lyric sites. */}
+              {!isDesktop && (
+                <div className={settingsUi.integration}>
+                  <Glyph Icon={SiApplemusic} color="#fa2d48" />
+                  <span className={settingsUi.integrationName}>{t('Access to Apple Music')}</span>
+                  {present ? <AppleMusicIntegration /> : <span className={settingsUi.value}>{t('Needs the extension')}</span>}
+                </div>
+              )}
               <AppleMusicToggles />
             </section>
             <p className={settingsUi.footer}>{t('Animated covers and artist art from Apple Music’s public pages. No Apple Music account needed.')}</p>
@@ -361,7 +406,8 @@ export default function SettingsPage() {
           </Section>
 
           <Section id="about" title={t('About')}>
-            <section className={settingsUi.group}>
+            {isDesktop && <DesktopUpdateSection />}
+            <section className={`${settingsUi.group}${isDesktop ? ' mt-5' : ''}`}>
               <ExternalRow href={config.androidAppUrl} icon={<Glyph Icon={Smartphone} color="#2fa84f" />} title={t('OpenTune Arabic for Android')} value={t('Download')} />
               <ExternalRow href={links.tv} icon={<Glyph Icon={Tv} color="#3478f6" />} title={t('OpenTune Arabic on TV')} />
               <ExternalRow href={`${links.tv}addons/`} icon={<Glyph Icon={Wrench} color="#e5483a" />} title={t('Build an add-on')} />

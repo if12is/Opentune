@@ -30,13 +30,23 @@ permissions:
   contents: write
 
 jobs:
+  tdlib:
+    if: ${{ !contains(github.event.head_commit.message, '[skip deploy]') }}
+    uses: ./.github/workflows/tdlib.yml
+
   release:
     # Merge-only commits can keep validation running without publishing.
     if: ${{ !contains(github.event.head_commit.message, '[skip deploy]') }}
+    needs: tdlib
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      # TDLib, built from pinned sources and cached (tdlib.yml); the phone APK won't build without it.
+      - uses: actions/download-artifact@v4
+        with:
+          name: tdlib-android
+          path: third_party/tdlib/out
 
       # Which release this is, and whether it already exists (then the rest is skipped).
       - name: Version
@@ -107,7 +117,7 @@ jobs:
         # fails a test that has nothing wrong with it, so the build is tried up to three times.
         run: |
           for attempt in 1 2 3; do
-            if ./gradlew --no-daemon testDebugUnitTest assembleRelease; then exit 0; fi
+            if ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx6g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true" testDebugUnitTest assembleRelease; then exit 0; fi
             echo "Build attempt $attempt failed"
           done
           exit 1
@@ -119,7 +129,7 @@ jobs:
           EXPECTED_CERT_SHA256: ${{ vars.SIGNING_CERT_SHA256 }}
         run: |
           set -euo pipefail
-          for apk in app/build/outputs/apk/release/*.apk tv/build/outputs/apk/release/*.apk; do
+          for apk in app/build/outputs/apk/release/*.apk tv/build/outputs/apk/release/*.apk wear/build/outputs/apk/release/*.apk; do
             certificate="$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk")"
             if [ -n "${EXPECTED_CERT_SHA256:-}" ]; then
               printf '%s\n' "$certificate" | grep -iF "Signer #1 certificate SHA-256 digest: ${EXPECTED_CERT_SHA256}"
@@ -140,6 +150,8 @@ jobs:
           done
           # The TV app is its own APK, for Android TV and Google TV.
           cp tv/build/outputs/apk/release/tv-release.apk "dist/OpenTune-Arabic-TV-${TAG}.apk"
+          # The watch app, for Wear OS 3 and newer.
+          cp wear/build/outputs/apk/release/wear-release.apk "dist/OpenTune-Arabic-Wear-${TAG}.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
 
       - name: GitHub release

@@ -1,4 +1,4 @@
-import { Laptop, Smartphone } from 'lucide-react';
+import { Laptop, Smartphone, Tv, Watch } from 'lucide-react';
 import { meant, type Device } from './session';
 import { t } from '@/i18n';
 
@@ -11,4 +11,5 @@ export const doing = (d: Device): string | null => {
   return meant(s) ? what : t('Paused · {what}', { what });
 };
 
-export const DeviceIcon = ({ form, size = 20 }: { form: string; size?: number }) => (form === 'web' ? <Laptop size={size} /> : <Smartphone size={size} />);
+export const DeviceIcon = ({ form, size = 20 }: { form: string; size?: number }) =>
+  form === 'web' || form === 'desktop' ? <Laptop size={size} /> : form === 'watch' ? <Watch size={size} /> : form === 'tv' ? <Tv size={size} /> : <Smartphone size={size} />;

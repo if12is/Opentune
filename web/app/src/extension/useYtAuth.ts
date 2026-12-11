@@ -185,3 +185,15 @@ export function useSetConnected() {
     onSuccess: adopt,
   });
 }
+
+/** The desktop app: forgets the YouTube Music session on this computer (the phone stays signed in). */
+export function useDesktopSignOut() {
+  return useMutation({
+    mutationFn: async () => {
+      const extension = detected();
+      if (!extension) throw new Error(t('The desktop app is not answering'));
+      return extension.bridge.call('desktop.signOut', {});
+    },
+    onSuccess: adopt,
+  });
+}

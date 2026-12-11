@@ -2,7 +2,10 @@
  * English is the source language: `t('Some text')` returns its own key when there is no entry here, so this file holds
  * only what a key can't say by itself, the plural forms (`tp('key', n)` looks up `key|one`, `key|other`, ...).
  */
+import { enUpstream } from './en.upstream';
+
 export const en: Record<string, string> = {
+  ...enUpstream,
   "{n} seconds|one": "{n} second",
   "{n} seconds|other": "{n} seconds",
   "Pausing in {n} minutes|one": "Pausing in {n} minute",

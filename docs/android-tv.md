@@ -1,6 +1,6 @@
 # OpenTune for Android TV and Google TV
 
-OpenTune for TV is an app of its own (`tv/` in the repository), built for a remote
+The TV app, named OpenTune Arabic on the TV, is an app of its own (`tv/` in the repository), built for a remote
 and a screen across the room. It is not the phone app: the phone APK no longer
 shows up in a TV's apps row. Both run on the same shared code (`core/`), so
 YouTube Music, lyrics, the library, history and the player service behave the same.
@@ -22,17 +22,26 @@ beside the phone app on the same device without replacing it.
   seek bar, and the format line (Dolby Atmos, sample rate, bit depth, bitrate).
 - **Settings**: sign in, streaming quality, lossless, even loudness, autoplay, Automix.
 
+The design is kept light for TV hardware: no moving backgrounds or looping animation.
+Album pages and Now Playing take a still tint from the cover; every other page is plain.
+
 ## Using the remote
 
-- The arrows move the white focus ring. OK opens or plays.
-- The bar at the top has Home, Explore, Library, Now Playing, Search and Settings.
-  Down from it enters the page; Up from the first row comes back.
+- The arrows move the focus ring (blue, a little out from what it rings). OK opens or plays.
+- The bar at the top has Search, Home, Explore and Library at the left; what's playing
+  (OK opens Now Playing), Play/Pause and Settings at the right. Down from it enters the page;
+  Up from the first row comes back to the page's own tab.
+- A page takes the focus as it opens, on its first item. Coming back to a page with Back puts
+  the focus on the item you left from, scrolled as it was.
 - On Now Playing, focus starts on Play/Pause. Up reaches the seek bar, where
   Left and Right move ten seconds. The row of buttons holds shuffle, previous, play,
-  next, repeat, like, lyrics and queue.
+  next, repeat, like, lyrics and queue. Pressing Lyrics or Queue again puts that panel
+  away and the cover slides to the middle.
 - Play/Pause, Next, Previous, Fast-forward and Rewind keys work on the player, and in
   the background through the media session.
 - Back goes up one page, then to Home, and from Home leaves the app.
+- With the phone remote's cursor, a click moves the focus ring to what was clicked. Something
+  under the cursor gets a lighter fill but no ring, so only one thing ever wears the ring.
 
 ## Signing in
 
@@ -81,9 +90,11 @@ phone on the TV cuts it off at once.
 
 ## Verification
 
-Automated tests cover the pages (Library, Liked songs, Settings, the player's empty
-state, synced lyrics and the seek bar), focus moving along the top bar with the
-arrows and OK opening a tab, going back through pages, and the small rules behind
+Automated tests cover the pages (Home, Explore, Library, Liked songs, Settings, the
+player's empty state, synced lyrics and the seek bar), focus moving along the top bar with
+the arrows and OK opening a tab, a page taking the focus as it opens, Up from a page landing
+on its tab, Back putting the focus on the card it left from, Down from Play on an album
+reaching its first song, the Queue button opening the queue on the playing song, and the small rules behind
 them (time formatting, the format line, how a search is sorted into rows). For the
 phone remote they cover pairing and control over real sockets, the refusals (a code used
 twice, a removed phone, a wrong key, a replayed or oversized message), the trackpad's

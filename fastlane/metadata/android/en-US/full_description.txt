@@ -11,6 +11,9 @@
 <li>Cast to Chromecasts and DLNA TVs and speakers, without Google's libraries</li>
 <li>Name the song playing near you</li>
 <li>Listen together: friends join a room and hear the same song in step</li>
+<li>Connect: play on one device and control it from your phone, computer, TV or watch, with an encrypted link only your devices hold</li>
+<li>Music videos in the player, full screen or picture-in-picture; lyrics translated line by line</li>
+<li>Telegram and Amazon Music as sources, and recommendations picked on the phone from what you play</li>
 <li>SponsorBlock for music videos, Android Auto, a home-screen widget</li>
 </ul>
 
