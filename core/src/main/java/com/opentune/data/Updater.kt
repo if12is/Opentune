@@ -15,6 +15,8 @@ import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.Request
@@ -78,33 +80,20 @@ object Updater {
             target.delete()
         }
         val part = File(dir, apk.name + ".part")
-        val digest = MessageDigest.getInstance("SHA-256")
-        Http.client.newCall(Request.Builder().url(apk.url).build()).execute().use { r ->
-            if (!r.isSuccessful) throw IOException("GitHub answered ${r.code}")
-            val body = r.body ?: throw IOException("Empty download")
-            val total = body.contentLength().takeIf { it > 0 } ?: apk.bytes
-            body.byteStream().use { input ->
-                part.outputStream().use { out ->
-                    val buffer = ByteArray(64 * 1024)
-                    var done = 0L
-                    while (true) {
-                        ensureActive()
-                        val n = input.read(buffer)
-                        if (n < 0) break
-                        out.write(buffer, 0, n)
-                        digest.update(buffer, 0, n)
-                        done += n
-                        if (total > 0) onProgress((done.toFloat() / total).coerceIn(0f, 1f))
-                    }
-                }
-            }
+        val progress = Progress(onProgress)
+        val size = rangedSize(apk.url)
+        if (size != null && size >= PARALLEL_MIN_BYTES && (apk.bytes <= 0 || size == apk.bytes)) {
+            downloadInParts(apk.url, part, size, progress)
+        } else {
+            downloadWhole(apk.url, part, apk.bytes, progress)
         }
+        progress.done()
         // Cut short, with no checksum to catch it, it went to the installer and failed there.
         if (apk.bytes > 0 && part.length() != apk.bytes) {
             part.delete()
             throw IOException("The download stopped before the end; try again")
         }
-        val actual = digest.digest().hex()
+        val actual = sha256(part)
         release.sums?.let { sums ->
             val listed = listedSum(sums, apk.name)
             if (listed != null && !listed.equals(actual, ignoreCase = true)) {
@@ -114,6 +103,122 @@ object Updater {
         }
         if (!part.renameTo(target)) throw IOException("Couldn't save the download")
         target
+    }
+
+    /** Files smaller than this come in one request; the parts' own requests aren't worth it. */
+    private const val PARALLEL_MIN_BYTES = 4L * 1024 * 1024
+    /**
+     * GitHub's file servers give each connection a share of the bandwidth,
+     * often well below the phone's own on far-away networks. A few
+     * connections, each fetching its own part of the file, fill the line
+     * the way a browser or a download manager does.
+     */
+    private const val PARTS = 6
+    private const val PART_ATTEMPTS = 4
+
+    /** Reports progress at most every 1% or 150 ms, so the screen isn't redrawn for every few kilobytes. */
+    private class Progress(private val onProgress: (Float) -> Unit) {
+        val done = java.util.concurrent.atomic.AtomicLong()
+        @Volatile var total = 0L
+        private var lastShown = -1f
+        private var lastAt = 0L
+        fun add(n: Int) {
+            val now = done.addAndGet(n.toLong())
+            val t = total
+            if (t <= 0) return
+            val p = (now.toFloat() / t).coerceIn(0f, 1f)
+            val clock = System.nanoTime()
+            synchronized(this) {
+                if (p - lastShown < 0.01f && clock - lastAt < 150_000_000L) return
+                lastShown = p
+                lastAt = clock
+                onProgress(p)
+            }
+        }
+        fun done() = onProgress(1f)
+    }
+
+    /**
+     * The file's size if its server hands out parts of it (Range
+     * requests), else null. Asks for its first byte only.
+     */
+    private fun rangedSize(url: String): Long? = runCatching {
+        Http.client.newCall(Request.Builder().url(url).header("Range", "bytes=0-0").build()).execute().use { r ->
+            if (r.code != 206) return@use null
+            r.header("Content-Range")?.substringAfterLast('/')?.trim()?.toLongOrNull()?.takeIf { it > 0 }
+        }
+    }.getOrNull()
+
+    /** The whole file in one request, as before parts were possible. */
+    private suspend fun downloadWhole(url: String, part: File, expected: Long, progress: Progress) = withContext(Dispatchers.IO) {
+        Http.client.newCall(Request.Builder().url(url).build()).execute().use { r ->
+            if (!r.isSuccessful) throw IOException("GitHub answered ${r.code}")
+            val body = r.body ?: throw IOException("Empty download")
+            progress.total = body.contentLength().takeIf { it > 0 } ?: expected
+            body.byteStream().use { input ->
+                part.outputStream().use { out ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        ensureActive()
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        out.write(buffer, 0, n)
+                        progress.add(n)
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * [size] bytes in [PARTS] parts fetched side by side, each written at
+     * its own place in [part]. A part that breaks off picks up where it
+     * stopped, up to [PART_ATTEMPTS] times.
+     */
+    private suspend fun downloadInParts(url: String, part: File, size: Long, progress: Progress) = withContext(Dispatchers.IO) {
+        progress.total = size
+        java.io.RandomAccessFile(part, "rw").use { it.setLength(size) }
+        val step = (size + PARTS - 1) / PARTS
+        kotlinx.coroutines.coroutineScope {
+            (0 until PARTS).map { i ->
+                val from = i * step
+                val to = minOf(size, from + step) - 1
+                async(Dispatchers.IO) { if (from <= to) fetchRange(url, part, from, to, progress) }
+            }.awaitAll()
+        }
+    }
+
+    private suspend fun fetchRange(url: String, file: File, from: Long, to: Long, progress: Progress) = withContext(Dispatchers.IO) {
+        var at = from
+        var attempt = 0
+        java.io.RandomAccessFile(file, "rw").use { out ->
+            while (at <= to) {
+                ensureActive()
+                try {
+                    Http.client.newCall(Request.Builder().url(url).header("Range", "bytes=$at-$to").build()).execute().use { r ->
+                        if (r.code != 206) throw IOException("GitHub answered ${r.code}")
+                        val body = r.body ?: throw IOException("Empty download")
+                        body.byteStream().use { input ->
+                            out.seek(at)
+                            val buffer = ByteArray(64 * 1024)
+                            while (at <= to) {
+                                ensureActive()
+                                val n = input.read(buffer, 0, minOf(buffer.size.toLong(), to - at + 1).toInt())
+                                if (n < 0) break
+                                out.write(buffer, 0, n)
+                                at += n
+                                progress.add(n)
+                            }
+                        }
+                    }
+                    if (at <= to) throw IOException("The download stopped before the end; try again")
+                } catch (e: IOException) {
+                    if (++attempt >= PART_ATTEMPTS) throw e
+                    Log.w(TAG, "Part $from-$to broke off at $at, trying again: ${e.message}")
+                    kotlinx.coroutines.delay(1000L * attempt)
+                }
+            }
+        }
     }
 
     private fun listedSum(sums: UpdateCheck.Asset, fileName: String): String? =

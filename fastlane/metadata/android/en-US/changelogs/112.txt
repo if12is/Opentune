@@ -1,0 +1,2 @@
+• Updates download in several parts at once, at your connection's full speed instead of a slow trickle
+• A download that breaks off picks up where it stopped instead of starting over
